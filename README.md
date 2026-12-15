@@ -20,7 +20,8 @@ runtime.
 - Two PPO baselines: a single-file PPO that reproduces KartSim's trainer
   (checkpoints load in KartSim's panel), and Stable-Baselines3 PPO.
 - A **pretrained policy** on the Hugging Face Hub, evaluation that matches how
-  KartSim times a race, ghost (`.ksv`) export and bit-exact action replay.
+  KartSim times a race, ghost (`.ksv`) export, bit-exact action replay and
+  standard fingering (指法) export for the game's AI leaderboard.
 - No KartSim code or game data in this repository: `kartsim-gym setup` fetches
   the pinned simulator and only the ~70 MB of resources one track needs. See
   [NOTICE.md](NOTICE.md).
@@ -57,6 +58,7 @@ kartsim-gym train-ppo --minutes 60 --out runs/ppo     # single-file PPO (torch)
 kartsim-gym train-sb3 --minutes 60 --out runs/sb3     # Stable-Baselines3
 kartsim-gym evaluate --checkpoint runs/ppo/best.pt --ksv best.ksv --actions best.json
 kartsim-gym replay best.json                          # reproduces the race to the millisecond
+kartsim-gym export-fingering --checkpoint runs/ppo/best.pt --out best-fingering.json
 ```
 
 ## The environment
@@ -104,6 +106,43 @@ Mac, and about 1k on the free Colab runtime (measured with `just colab-test`:
 the first finished race, 152.3 s, came after 5.2 minutes of training from
 scratch). On Colab, loading the pretrained policy or fine-tuning it is the fast
 path; a Colab Pro high-RAM runtime (8 vCPU) trains several times faster.
+
+## Fingering export (指法, AI 榜)
+
+`kartsim-gym export-fingering` writes a checkpoint's deterministic race as a
+standard fingering file (`kart-ai-live-trajectory-v1`, defined in KartSim's
+`FINGERING_STANDARD.md`): the key events of every 16 ms physics tick. The
+game's AI 榜 (AI leaderboard) and KartSim's training panel read this file
+directly. The file comes from KartSim's own tools, run from your checkout.
+This is the same path as the panel's "导出指法":
+
+1. `kart-train/webclone/live/export_policy.py` turns the checkpoint into a
+   driver JSON. kartsim-gym first converts the checkpoint to the minimal
+   `train.py` layout that script reads (actor, normaliser, `heads`, explicit
+   `args.repeat`). This step needs the `torch` extra.
+2. `bench/race-probe.ts` (`faithful=1 racers=1`) drives one race and records it,
+   using the AI 榜's rule: 自动双喷 (automatic dual boost) is off, and the
+   environment taps the booster key at the first tick that arms each dual boost.
+   The taps are written into the file as ordinary key events, so the file
+   drives the same race in the game.
+3. `rl/fingering.py check` validates the file. Then `bench/trajectory-to-ksv.ts`
+   (the panel's "指法转 KSV") replays it and reports its race time.
+
+```bash
+kartsim-gym export-fingering                                 # pretrained policy from the Hub
+kartsim-gym check-fingering village_R01-fingering.json --replay
+```
+
+For the pretrained `village_R01` policy, the file has 6415 ticks, 4502 key
+events and 33 dual-boost taps. `fingering.py check` reports "符合指法标准。可以直接上传游戏的 AI 榜。"
+The replay finishes in `raceMs` 102 624 ms. That is the same race as the 102.640 s
+timed race: the file and the replay use the page's clock, which reads 0 on the
+start tick, so they are one 16 ms tick shorter than the trainer's clock
+(`race_s` in the output converts back). Two exports produce the same ticks.
+If you remove the 33 taps, the race does not finish. The validated file names
+the practice kart (item 0), the kart these policies train on. Before you
+upload, check that the AI 榜 lets you select that kart. Fingering files are
+outputs: do not commit them.
 
 ## How it depends on KartSim
 

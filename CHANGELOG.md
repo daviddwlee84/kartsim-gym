@@ -19,6 +19,11 @@ User-visible changes and migration notes are recorded here.
   it cannot; `evaluate --engine native`; `doctor` reports `native_built`.
 - `just parity`: JS vs native byte-for-byte test (`tests/test_native_parity.py`),
   also run by CI on Linux x86-64.
+- `kartsim-gym export-fingering`: a checkpoint's deterministic race as a standard
+  fingering file (`kart-ai-live-trajectory-v1`, AI 榜 rule with dual-boost taps),
+  produced by KartSim's own `export_policy.py` and `race-probe.ts`, then checked
+  and replayed. `kartsim-gym check-fingering [--replay]` runs KartSim's
+  `fingering.py check` and optionally drives the file in the simulator.
 
 ### Changed
 

@@ -56,6 +56,7 @@ src/kartsim_gym/
   integrations/     sb3.py: SB3 VecEnv adapter
   baselines/        args.py (torch-free), ppo.py (single file), sb3_ppo.py
   evaluate.py       timed races, KSV ghost, action save / replay
+  fingering.py      standard 指法 export / check / replay via upstream tools
   hub.py            Hugging Face Hub push / download + model card
   _log.py           loguru setup; called by entry points, never at import
   settings.py       pydantic-settings; defaults < .env < environment
@@ -111,28 +112,34 @@ just docs-sync
 
 ```console
 $ kartsim-gym --help
-usage: kartsim-gym [-h] {setup,doctor,smoke,bench,train-ppo,train-sb3,evaluate,replay,hub-push,info}
+usage: kartsim-gym [-h] {setup,doctor,smoke,bench,train-ppo,train-sb3,evaluate,replay,export-fingering,check-fingering,hub-push,info}
 
 ╭─ options ────────────────────────────────────────────────────────────────────────────────────╮
-│ -h, --help     show this help message and exit                                               │
+│ -h, --help            show this help message and exit                                        │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────╯
 ╭─ subcommands ────────────────────────────────────────────────────────────────────────────────╮
 │ (required)                                                                                   │
-│   • setup      Clone KartSim (pinned, no LFS), install its npm packages, fetch the packs the │
-│                tracks need, bundle.                                                          │
-│   • doctor     Check Python, Node.js, the KartSim checkout, the workspace and optional       │
-│                extras. Changes nothing.                                                      │
-│   • smoke      Gymnasium check_env plus a random-action episode; proves the install works    │
-│                end to end.                                                                   │
-│   • bench      Simulation throughput with random actions, for a few worker counts.           │
-│   • train-ppo  Train the single-file PPO (KartSim's trainer, re-implemented). Needs the      │
-│                torch extra.                                                                  │
-│   • train-sb3  Train Stable-Baselines3 PPO. Needs the sb3 extra.                             │
-│   • evaluate   Timed races from the official start: one deterministic, plus sampled ones.    │
-│   • replay     Re-run a saved action sequence open-loop and check it reproduces the race.    │
-│   • hub-push   Upload a folder (best.pt, eval.json, ...) to the Hugging Face Hub with a      │
-│                generated model card.                                                         │
-│   • info       Print the resolved configuration as JSON.                                     │
+│   • setup             Clone KartSim (pinned, no LFS), install its npm packages, fetch the    │
+│                       packs the tracks need, bundle.                                         │
+│   • doctor            Check Python, Node.js, the KartSim checkout, the workspace and         │
+│                       optional extras. Changes nothing.                                      │
+│   • smoke             Gymnasium check_env plus a random-action episode; proves the install   │
+│                       works end to end.                                                      │
+│   • bench             Simulation throughput with random actions, for a few worker counts.    │
+│   • train-ppo         Train the single-file PPO (KartSim's trainer, re-implemented). Needs   │
+│                       the torch extra.                                                       │
+│   • train-sb3         Train Stable-Baselines3 PPO. Needs the sb3 extra.                      │
+│   • evaluate          Timed races from the official start: one deterministic, plus sampled   │
+│                       ones.                                                                  │
+│   • replay            Re-run a saved action sequence open-loop and check it reproduces the   │
+│                       race.                                                                  │
+│   • export-fingering  Export a checkpoint's deterministic race as a standard fingering (指法)  │
+│                       JSON for the AI 榜.                                                     │
+│   • check-fingering   Check a fingering file with KartSim's `fingering.py check`; optionally │
+│                       replay it in the simulator.                                            │
+│   • hub-push          Upload a folder (best.pt, eval.json, ...) to the Hugging Face Hub with │
+│                       a generated model card.                                                │
+│   • info              Print the resolved configuration as JSON.                              │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────╯
 ```
 
@@ -325,6 +332,48 @@ Re-run a saved action sequence open-loop and check it reproduces the race.
 ╭─ options ────────────────────────────────────────────────────────────────╮
 │ -h, --help  show this help message and exit                              │
 ╰──────────────────────────────────────────────────────────────────────────╯
+```
+
+### `export-fingering`
+
+```console
+$ kartsim-gym export-fingering --help
+usage: kartsim-gym export-fingering [-h] [EXPORT-FINGERING OPTIONS]
+
+Export a checkpoint's deterministic race as a standard fingering (指法) JSON for the AI 榜.
+
+╭─ options ────────────────────────────────────────────────────────────────────────────────────╮
+│ -h, --help         show this help message and exit                                           │
+│ --checkpoint STR   A best.pt / last.pt (KartSim format) or hf://<repo>/<file>. Needs the     │
+│                    torch extra. (default: hf://daviddwlee84/kartsim-ppo-village_R01/best.pt) │
+│ --track STR        (default: village_R01)                                                    │
+│ --out {None}|PATH  Where to write the file (default: <track>-fingering.json). (default:      │
+│                    None)                                                                     │
+│ --seconds FLOAT    Game-time limit of the race (at most 300). (default: 300.0)               │
+│ --allow-unfinished, --no-allow-unfinished                                                    │
+│                    Write the file even when the race does not finish. (default: False)       │
+│ --check, --no-check                                                                          │
+│                    Also run KartSim's `fingering.py check` and replay the file in the        │
+│                    simulator. (default: True)                                                │
+╰──────────────────────────────────────────────────────────────────────────────────────────────╯
+```
+
+### `check-fingering`
+
+```console
+$ kartsim-gym check-fingering --help
+usage: kartsim-gym check-fingering [-h] PATH [--replay | --no-replay]
+
+Check a fingering file with KartSim's `fingering.py check`; optionally replay it in the simulator.
+
+╭─ positional arguments ───────────────────────────────────────────────────────────────────────╮
+│ PATH                   A kart-ai-live-trajectory-v1 JSON. (required)                         │
+╰──────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ options ────────────────────────────────────────────────────────────────────────────────────╮
+│ -h, --help             show this help message and exit                                       │
+│ --replay, --no-replay  Also drive the file in the simulator (AI 榜 dual-boost rule) and       │
+│                        report its race time. (default: False)                                │
+╰──────────────────────────────────────────────────────────────────────────────────────────────╯
 ```
 
 ### `hub-push`

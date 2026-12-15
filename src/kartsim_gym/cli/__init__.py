@@ -17,8 +17,10 @@ import tyro
 from kartsim_gym._log import configure
 from kartsim_gym.cli.commands import (
     Bench,
+    CheckFingering,
     Doctor,
     Evaluate,
+    ExportFingering,
     HubPush,
     Info,
     Replay,
@@ -29,7 +31,20 @@ from kartsim_gym.cli.commands import (
 )
 from kartsim_gym.settings import Settings
 
-Command = Setup | Doctor | Smoke | Bench | TrainPpo | TrainSb3 | Evaluate | Replay | HubPush | Info
+Command = (
+    Setup
+    | Doctor
+    | Smoke
+    | Bench
+    | TrainPpo
+    | TrainSb3
+    | Evaluate
+    | Replay
+    | ExportFingering
+    | CheckFingering
+    | HubPush
+    | Info
+)
 
 __all__ = ["Command", "main"]
 

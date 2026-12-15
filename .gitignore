@@ -30,3 +30,6 @@ runs/
 *.1s
 *.rho
 *.rho5
+# Fingering (指法) exports are race recordings: never commit them.
+*fingering*.json
+kart-profiles.json

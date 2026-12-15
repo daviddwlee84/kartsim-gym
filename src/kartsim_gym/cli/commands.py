@@ -334,6 +334,74 @@ class Replay:
 
 
 @dataclasses.dataclass(frozen=True)
+class ExportFingering:
+    """Export a checkpoint's deterministic race as a standard fingering (指法) JSON for the AI 榜."""
+
+    checkpoint: str = "hf://daviddwlee84/kartsim-ppo-village_R01/best.pt"
+    """A best.pt / last.pt (KartSim format) or hf://<repo>/<file>. Needs the torch extra."""
+    track: str = "village_R01"
+    out: Path | None = None
+    """Where to write the file (default: <track>-fingering.json)."""
+    seconds: float = 300.0
+    """Game-time limit of the race (at most 300)."""
+    allow_unfinished: bool = False
+    """Write the file even when the race does not finish."""
+    check: bool = True
+    """Also run KartSim's `fingering.py check` and replay the file in the simulator."""
+
+    def run(self) -> int:
+        from kartsim_gym import fingering, runtime
+
+        path = _resolve_checkpoint(self.checkpoint)
+        ws = runtime.workspace((self.track,))
+        out = self.out or Path(f"{self.track}-fingering.json")
+        summary = fingering.export(
+            path, out, ws, self.track, seconds=self.seconds, allow_unfinished=self.allow_unfinished
+        ).summary() | {"checkpoint": str(path)}
+        code = 0
+        if self.check:
+            check_code, text, _ = fingering.check(out, ws.upstream)
+            _err(text)
+            summary["check"] = {"exit_code": check_code, "text": text}
+            code = 0 if check_code == 0 else 4
+            if summary["state"] == "finished":
+                summary["replay"] = fingering.replay(out, ws)
+                code = code or (0 if summary["replay"]["reproduced"] else 4)
+        _emit(summary)
+        return code
+
+
+@dataclasses.dataclass(frozen=True)
+class CheckFingering:
+    """Check a fingering file with KartSim's `fingering.py check`; optionally replay it in the simulator."""
+
+    path: tyro.conf.Positional[Path]
+    """A kart-ai-live-trajectory-v1 JSON."""
+    replay: bool = False
+    """Also drive the file in the simulator (AI 榜 dual-boost rule) and report its race time."""
+
+    def run(self) -> int:
+        from kartsim_gym import _upstream, fingering, runtime
+
+        settings = Settings()
+        upstream = _upstream.locate(settings.home, settings.kartsim_root, allow_clone=False)
+        code, text, report = fingering.check(self.path, upstream)
+        _err(text)
+        result: dict[str, object] = {"exit_code": code, "text": text, "report": report}
+        ok = code == 0
+        if self.replay and ok:
+            ws = runtime.workspace((str(report["track"]),))
+            try:
+                replayed = fingering.replay(self.path, ws)
+            except fingering.FingeringError as error:
+                replayed = {"error": str(error), "reproduced": False}
+            result["replay"] = replayed
+            ok = bool(replayed["reproduced"])
+        _emit(result)
+        return 0 if ok else 4
+
+
+@dataclasses.dataclass(frozen=True)
 class HubPush:
     """Upload a folder (best.pt, eval.json, ...) to the Hugging Face Hub with a generated model card."""
 
