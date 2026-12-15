@@ -67,3 +67,25 @@ build:
 # a PyPI API token in Actions secrets.
 publish: build
     uv publish
+
+# --- Google Colab (official CLI: https://pypi.org/project/google-colab-cli/) ---
+
+# Install the Colab CLI, then sign in once with `colab usage`.
+colab-install:
+    uv tool install google-colab-cli
+    @echo "now sign in: colab usage"
+
+# Installs kartsim-gym at the pushed HEAD, short training budgets; extra flags pass
+# through (--keep, --gpu T4). No OS keyring (SSH, sandbox)? add --no-keyring, which
+# reads ~/.config/colab-cli/token.json. Results: runs/colab-<time>/summary.json.
+# Run notebooks/colab/quickstart.ipynb cell by cell on a fresh Colab CPU runtime.
+colab-test *ARGS:
+    @git fetch -q origin && git branch -r --contains HEAD | grep -q . || { echo "HEAD is not pushed: Colab installs kartsim-gym from GitHub" >&2; exit 1; }
+    uv run --script scripts/colab_notebook.py --ref "$(git rev-parse HEAD)" \
+        --param MINUTES=5 --param FINETUNE_MINUTES=3 --param SB3_MINUTES=3 \
+        --fetch runs/ppo-colab/progress.csv --fetch runs/ppo-colab/summary.json \
+        --fetch pretrained.ksv --fetch pretrained-actions.json {{ARGS}}
+
+# Colab sessions still running (they bill compute units while idle).
+colab-sessions:
+    colab sessions

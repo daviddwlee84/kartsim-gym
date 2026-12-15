@@ -140,6 +140,14 @@ KARTSIM_ROOT=/path/to/KartSim just test   # include simulator tests (marker `kar
 Tests marked `kartsim` run against the real simulator and are skipped when no
 workspace is prepared; CI runs them in a separate job.
 
+The notebook itself is tested on a real Colab runtime with the official
+[Colab CLI](https://pypi.org/project/google-colab-cli/): `just colab-install`
+once (then `colab usage` to sign in), and `just colab-test` runs every cell of
+`notebooks/colab/quickstart.ipynb` on a fresh CPU runtime against the pushed
+`HEAD`, with short training budgets, and stops the runtime afterwards. Each
+cell's output and a `summary.json` (timings, compute units) land in
+`runs/colab-<time>/`.
+
 ## License
 
 MIT for the code in this repository. KartSim and the game resources keep their
