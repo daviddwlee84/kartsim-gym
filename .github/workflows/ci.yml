@@ -71,3 +71,7 @@ jobs:
           KARTSIM_GYM_PARITY_CHECKPOINT: hf://daviddwlee84/kartsim-ppo-village_R01/best.pt
       - run: uv run kartsim-gym bench --workers 1 2 --seconds 5
       - run: uv run kartsim-gym bench --workers 1 2 --seconds 5 --engine native
+      - run: |
+          for engine in js native; do
+            uv run kartsim-gym evaluate --sampled 0 --engine "$engine" | grep -E '"(deterministic_s|engine)"'
+          done

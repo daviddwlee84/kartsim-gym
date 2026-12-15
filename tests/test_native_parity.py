@@ -93,7 +93,9 @@ def test_native_race_time_matches_js(native) -> None:
     js = race(policy, native, TRACK, engine="js")
     cpp = race(policy, native, TRACK, engine="native")
     assert cpp.engine == "native"
-    assert (cpp.outcome, cpp.seconds, cpp.progress) == (js.outcome, js.seconds, js.progress)
+    assert (cpp.outcome, cpp.seconds, cpp.progress) == (js.outcome, js.seconds, js.progress), (
+        f"js {js.outcome} {js.seconds} s, native {cpp.outcome} {cpp.seconds} s"
+    )
     assert cpp.actions == js.actions
     assert cpp.telemetry == js.telemetry
 
