@@ -1,0 +1,124 @@
+[project]
+name = "kartsim-gym"
+version = "0.1.0"
+description = "Gymnasium environments for KartSim, a headless KartRider time-attack simulator."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "Da-Wei Lee" }]
+keywords = ["gymnasium", "reinforcement-learning", "racing", "kartrider", "kartsim", "ppo"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Development Status :: 3 - Alpha",
+]
+
+# Keep runtime dependency floors at the lowest version whose API you actually
+# use (do not leave `uv add`'s `>=<released-today>` default or add `<` upper
+# caps). Exact reproducibility for dev and CI lives in `uv.lock`.
+dependencies = [
+    "tyro>=0.8",
+    "loguru>=0.7",
+    "pydantic-settings>=2.0",
+    "gymnasium>=1.1",
+    "numpy>=1.26",
+]
+
+# Without this table there is no command to run, and `uv tool install` gives
+# the user nothing. Console scripts are the point of packaging a tool.
+[project.scripts]
+kartsim-gym = "kartsim_gym.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/daviddwlee84/kartsim-gym"
+Issues = "https://github.com/daviddwlee84/kartsim-gym/issues"
+
+[project.optional-dependencies]
+sb3 = [
+    "stable-baselines3>=2.4",
+]
+torch = [
+    "torch>=2.2",
+]
+hub = [
+    "huggingface-hub>=0.25",
+]
+all = ["kartsim-gym[sb3,torch,hub]"]
+
+# PEP 735 dependency groups, NOT [project.optional-dependencies]: an extra is
+# published to PyPI and installable by your users; a group is local-only dev
+# tooling. `uv sync` installs the `dev` group by default.
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "ruff>=0.9",
+    # ty is pre-1.0 (0.0.x): diagnostics can change between any two patch
+    # releases. Pin exactly (ty==0.0.N) once you pick one, or replace this
+    # line with "mypy>=1.14" and point `just types` at it.
+    "ty>=0.0.1",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/kartsim_gym"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+# Coding-agent directories are off-limits to the formatter. Agent transcripts
+# and plans are records, not source -- and since ruff 0.16 `ruff format` also
+# formats Python inside Markdown code blocks, so it rewrites them. `.agents/`
+# and `.claude/` additionally hold skills installed by `npx skills`: vendored
+# third-party code that no rule set can keep format-clean. `.claude` is listed
+# even though `.agents` is, because `.claude/skills/<name>` symlinks into
+# `.agents` and reaches the same bytes by the other path.
+extend-exclude = [
+    ".agents",
+    ".claude",
+    ".codex",
+    ".cursor",
+    ".opencode",
+    ".specify",
+    ".specstory",
+]
+# Required, not optional: ruff ignores exclude/extend-exclude for paths passed
+# explicitly on the command line, and pre-commit passes every changed file
+# explicitly. Without this the excludes above protect `ruff format .` and
+# silently do nothing under the ruff pre-commit hook.
+force-exclude = true
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "UP", "B", "SIM", "C4", "RUF"]
+# The formatter owns code line length; prose in docstrings and comments may run a little long.
+ignore = ["E501"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["pathlib.Path"]
+
+[tool.ruff.lint.per-file-ignores]
+# marimo notebooks are real .py files: cells are functions with intentionally
+# unused names and imports that cannot be hoisted to the top of the file.
+"notebooks/*" = ["E402", "F401", "B018"]
+
+[tool.ty.src]
+# The torch training loops trip ty on nn.Module buffers (typed Tensor | Module); they are covered by smoke runs.
+exclude = ["src/kartsim_gym/baselines/ppo.py", "src/kartsim_gym/baselines/sb3_ppo.py"]
+
+[tool.pytest.ini_options]
+addopts = "-q --strict-markers --strict-config"
+testpaths = ["tests"]
+markers = ["kartsim: needs a prepared KartSim workspace (kartsim-gym setup); skipped otherwise"]
+
+[tool.coverage.run]
+source = ["src"]
+# Training loops and framework adapters are exercised by the smoke runs, not unit tests.
+omit = ["*/baselines/ppo.py", "*/baselines/sb3_ppo.py", "*/integrations/sb3.py", "*/hub.py"]
+branch = true
+
+[tool.coverage.report]
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError"]

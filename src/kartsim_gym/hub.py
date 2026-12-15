@@ -1,0 +1,100 @@
+"""Share checkpoints on the Hugging Face Hub (needs the ``hub`` extra).
+
+A model repository holds one KartSim-format checkpoint (``best.pt``, from
+:mod:`kartsim_gym.baselines.ppo`), optionally an SB3 ``model.zip`` + ``vecnormalize.pkl``,
+an ``eval.json`` and a model card. No game resource is ever uploaded.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+from kartsim_gym._upstream import KARTSIM_COMMIT
+
+DEFAULT_REPO = "daviddwlee84/kartsim-ppo-village_R01"
+
+
+def model_card(repo_id: str, track: str, evaluation: dict[str, Any], notes: str = "") -> str:
+    det = evaluation.get("deterministic_s")
+    rate = evaluation.get("finish_rate")
+    return f"""---
+library_name: pytorch
+tags:
+- reinforcement-learning
+- gymnasium
+- kartsim
+- kartrider
+- ppo
+---
+
+# {repo_id.split("/")[-1]}
+
+PPO policy for the **{track}** time attack in [KartSim](https://github.com/kbl13350/KartSim), trained with
+[kartsim-gym](https://github.com/daviddwlee84/kartsim-gym).
+
+| | |
+|---|---|
+| Track | `{track}` (practice kart, solo, CN speed standard) |
+| Deterministic race | {f"{det:.3f} s" if det else "did not finish"} |
+| Finish rate (deterministic + sampled races) | {f"{rate:.0%}" if rate is not None else "-"} |
+| KartSim commit | `{KARTSIM_COMMIT}` |
+| Observation / actions | 82 state features / heads `[4, 3, 2, 2, 2]` (96 flat ids) |
+| Decision interval | 32 ms (repeat 2) |
+
+The checkpoint uses KartSim's own format (`{{"policy", "heads", "state", "args"}}`), so it also loads in
+KartSim's `train.py --race` and its training panel.
+
+```python
+import kartsim_gym
+from kartsim_gym.hub import download
+from kartsim_gym.baselines.ppo import load
+from kartsim_gym.evaluate import race
+from kartsim_gym import runtime
+
+policy, _ = load(download("{repo_id}"))
+print(race(policy.as_policy(), runtime.workspace(("{track}",)), "{track}"))
+```
+
+{notes}
+
+## Not affiliated
+
+KartSim is a community reconstruction of KartRider; this model is a research artifact trained in that
+simulator. It contains no game resources. KartRider is a trademark of its owners.
+"""
+
+
+def push(
+    folder: Path,
+    repo_id: str = DEFAULT_REPO,
+    *,
+    track: str = "village_R01",
+    evaluation: dict[str, Any] | None = None,
+    private: bool = False,
+    notes: str = "",
+) -> str:
+    """Upload every file in ``folder`` plus a generated README.md; returns the repo URL."""
+    from huggingface_hub import HfApi
+
+    folder = Path(folder)
+    evaluation = evaluation or json.loads((folder / "eval.json").read_text("utf-8"))
+    (folder / "README.md").write_text(model_card(repo_id, track, evaluation, notes), "utf-8")
+    api = HfApi()
+    api.create_repo(repo_id, repo_type="model", private=private, exist_ok=True)
+    api.upload_folder(
+        folder_path=str(folder),
+        repo_id=repo_id,
+        repo_type="model",
+        commit_message="kartsim-gym checkpoint",
+    )
+    return f"https://huggingface.co/{repo_id}"
+
+
+def download(
+    repo_id: str = DEFAULT_REPO, filename: str = "best.pt", revision: str | None = None
+) -> Path:
+    from huggingface_hub import hf_hub_download
+
+    return Path(hf_hub_download(repo_id, filename, revision=revision))

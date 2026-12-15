@@ -1,0 +1,364 @@
+"""One frozen dataclass per subcommand; ``run()`` returns the exit code.
+
+Machine-readable results go to stdout as JSON; progress goes to stderr.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import json
+import platform
+import shutil
+import sys
+import time
+from pathlib import Path
+from typing import Literal
+
+import tyro
+
+from kartsim_gym.baselines.args import PpoArgs, Sb3Args
+from kartsim_gym.settings import Settings
+
+
+def _emit(payload: object) -> None:
+    print(json.dumps(payload, indent=2, ensure_ascii=False, default=str))
+
+
+def _err(message: str) -> None:
+    print(message, file=sys.stderr)
+
+
+@dataclasses.dataclass(frozen=True)
+class Info:
+    """Print the resolved configuration as JSON."""
+
+    def run(self) -> int:
+        from kartsim_gym import KARTSIM_COMMIT, __version__
+
+        _emit(
+            {
+                "version": __version__,
+                "kartsim_commit": KARTSIM_COMMIT,
+                "settings": Settings().model_dump(mode="json"),
+            }
+        )
+        return 0
+
+
+@dataclasses.dataclass(frozen=True)
+class Doctor:
+    """Check Python, Node.js, the KartSim checkout, the workspace and optional extras. Changes nothing."""
+
+    track: str = "village_R01"
+
+    def run(self) -> int:
+        from kartsim_gym import _node, _upstream
+        from kartsim_gym.build import Workspace
+        from kartsim_gym.evaluate import cpu_count
+
+        settings = Settings()
+        report: dict[str, object] = {
+            "python": sys.version.split()[0],
+            "platform": f"{platform.system()} {platform.machine()}",
+            "cpus": cpu_count(),
+            "home": str(settings.home),
+        }
+        problems: list[str] = []
+        node = shutil.which("node")
+        report["node"] = {"path": node, "major": _node.node_major(node) if node else None}
+        try:
+            upstream = _upstream.locate(settings.home, settings.kartsim_root, allow_clone=False)
+            ws = Workspace.for_upstream(upstream, settings.home)
+            report["kartsim"] = {
+                "root": str(upstream.root),
+                "commit": upstream.commit,
+                "pinned": upstream.pinned,
+                "expected": _upstream.KARTSIM_COMMIT,
+            }
+            report["workspace"] = {
+                "root": str(ws.root),
+                "track_ready": ws.is_ready(self.track),
+                "packs_mb": round(ws.store.downloaded_bytes() / 1e6, 1)
+                if ws.store.directory.exists()
+                else 0,
+            }
+            if not upstream.pinned:
+                problems.append("KartSim is not at the pinned commit")
+            if not ws.is_ready(self.track):
+                problems.append(f"{self.track} is not prepared: run `kartsim-gym setup`")
+        except _upstream.UpstreamError as error:
+            problems.append(str(error))
+        extras = {}
+        for module in ("torch", "stable_baselines3", "huggingface_hub"):
+            try:
+                __import__(module)
+                extras[module] = True
+            except ImportError:
+                extras[module] = False
+        report["extras"] = extras
+        report["compiler"] = shutil.which("clang++") or shutil.which("g++")
+        report["problems"] = problems
+        _emit(report)
+        return 0 if not problems else 4
+
+
+@dataclasses.dataclass(frozen=True)
+class Setup:
+    """Clone KartSim (pinned, no LFS), install its npm packages, fetch the packs the tracks need, bundle."""
+
+    tracks: tuple[str, ...] = ("village_R01",)
+    kartsim_root: Path | None = None
+    """Use this KartSim checkout instead of cloning one (also: env var KARTSIM_ROOT)."""
+    no_node_download: bool = False
+    """Fail instead of downloading Node.js when no Node.js >= 22 is on PATH."""
+    native: bool = False
+    """Also build the C++ engine (needs a C++ compiler) and check it runs the first track."""
+
+    def run(self) -> int:
+        from kartsim_gym import _upstream
+        from kartsim_gym.build import Workspace
+
+        settings = Settings()
+        started = time.time()
+        upstream = _upstream.locate(
+            settings.home,
+            self.kartsim_root or settings.kartsim_root,
+            strict=settings.strict_upstream,
+        )
+        ws = Workspace.for_upstream(upstream, settings.home)
+        ws.setup(self.tracks, settings.home, allow_node_download=not self.no_node_download)
+        result: dict[str, object] = {
+            "kartsim": str(upstream.root),
+            "commit": upstream.commit,
+            "workspace": str(ws.root),
+            "tracks": {t: ws.track_info(t).get("name") for t in self.tracks},
+            "packs_mb": round(ws.store.downloaded_bytes() / 1e6, 1),
+            "seconds": round(time.time() - started, 1),
+        }
+        if self.native:
+            from kartsim_gym.backend import BackendError, KRL1Process
+            from kartsim_gym.config import EnvConfig
+
+            try:
+                with KRL1Process(ws, self.tracks[0], 1, 1, EnvConfig(), engine="native") as proc:
+                    proc.reset()
+                result["native"] = "ok"
+            except BackendError as error:
+                result["native"] = f"unavailable: {error}"
+        _emit(result)
+        return 0
+
+
+@dataclasses.dataclass(frozen=True)
+class Smoke:
+    """Gymnasium check_env plus a random-action episode; proves the install works end to end."""
+
+    track: str = "village_R01"
+
+    def run(self) -> int:
+        import gymnasium as gym
+        from gymnasium.utils.env_checker import check_env
+
+        import kartsim_gym  # noqa: F401  (registers the env)
+
+        env = gym.make("KartSim/TimeAttack-v0", track=self.track)
+        check_env(env.unwrapped, skip_render_check=True)
+        env.reset(seed=0)
+        steps, info = 0, {}
+        while True:
+            _, _, terminated, truncated, info = env.step(env.action_space.sample())
+            steps += 1
+            if terminated or truncated:
+                break
+        env.close()
+        _emit(
+            {
+                "check_env": "ok",
+                "random_episode_steps": steps,
+                "outcome": info.get("outcome"),
+                "progress_m": round(info.get("progress", 0.0), 1),
+            }
+        )
+        return 0
+
+
+@dataclasses.dataclass(frozen=True)
+class Bench:
+    """Simulation throughput with random actions, for a few worker counts."""
+
+    track: str = "village_R01"
+    workers: tuple[int, ...] = (1, 2)
+    envs_per_worker: int = 32
+    seconds: float = 10.0
+    engine: Literal["js", "native"] = "js"
+
+    def run(self) -> int:
+        import numpy as np
+
+        from kartsim_gym import KartSimVectorEnv
+
+        rows = []
+        for workers in self.workers:
+            env = KartSimVectorEnv(
+                self.track,
+                num_workers=workers,
+                envs_per_worker=self.envs_per_worker,
+                engine=self.engine,
+            )
+            env.reset(seed=0)
+            rng = np.random.default_rng(0)
+            highs = np.array([4, 3, 2, 2, 2])
+            batch = [rng.integers(0, highs, size=(env.num_envs, 5)) for _ in range(64)]
+            steps, started = 0, time.time()
+            while time.time() - started < self.seconds:
+                env.step(batch[steps % 64])
+                steps += 1
+            elapsed = time.time() - started
+            rows.append(
+                {
+                    "workers": workers,
+                    "envs": env.num_envs,
+                    "engines": sorted(env.engines),
+                    "decisions_per_s": round(steps * env.num_envs / elapsed),
+                    "x_real_time": round(
+                        steps * env.num_envs / elapsed * env.config.decision_seconds()
+                    ),
+                }
+            )
+            env.close()
+            _err(f"{rows[-1]}")
+        _emit({"track": self.track, "engine": self.engine, "results": rows})
+        return 0
+
+
+@dataclasses.dataclass
+class TrainPpo(PpoArgs):
+    """Train the single-file PPO (KartSim's trainer, re-implemented). Needs the torch extra."""
+
+    def run(self) -> int:
+        from kartsim_gym.baselines import ppo
+
+        _emit(ppo.train(self))
+        return 0
+
+
+@dataclasses.dataclass
+class TrainSb3(Sb3Args):
+    """Train Stable-Baselines3 PPO. Needs the sb3 extra."""
+
+    def run(self) -> int:
+        from kartsim_gym.baselines import sb3_ppo
+
+        _emit(sb3_ppo.train(self))
+        return 0
+
+
+@dataclasses.dataclass(frozen=True)
+class Evaluate:
+    """Timed races from the official start: one deterministic, plus sampled ones."""
+
+    checkpoint: str = "hf://daviddwlee84/kartsim-ppo-village_R01/best.pt"
+    """A best.pt / last.pt (KartSim format), an SB3 model.zip, or hf://<repo>/<file>."""
+    track: str = "village_R01"
+    sampled: int = 4
+    """Extra races with sampled (stochastic) actions, for P50/P95 and finish rate."""
+    ksv: Path | None = None
+    """Also record the deterministic race as a KartSim ghost (.ksv) file."""
+    actions: Path | None = None
+    """Also save the deterministic race's actions as JSON (replay with `kartsim-gym replay`)."""
+    out: Path | None = None
+    """Write the JSON report here as well."""
+
+    def run(self) -> int:
+        from kartsim_gym import runtime
+        from kartsim_gym.config import EnvConfig
+        from kartsim_gym.evaluate import Report, race, save_actions
+
+        path = _resolve_checkpoint(self.checkpoint)
+        deterministic, sampled = _policies(path)
+        ws = runtime.workspace((self.track,))
+        first = race(deterministic, ws, self.track, ksv=self.ksv)
+        races = [first] + [race(sampled, ws, self.track) for _ in range(self.sampled)]
+        summary = Report(self.track, races).summary() | {"checkpoint": str(path)}
+        if self.ksv:
+            summary["ksv"] = str(self.ksv)
+        if self.actions:
+            save_actions(first, self.actions, track=self.track, config=EnvConfig())
+            summary["actions"] = str(self.actions)
+        if self.out:
+            Path(self.out).write_text(json.dumps(summary, indent=2, ensure_ascii=False), "utf-8")
+        _emit(summary)
+        return 0
+
+
+@dataclasses.dataclass(frozen=True)
+class Replay:
+    """Re-run a saved action sequence open-loop and check it reproduces the race."""
+
+    actions: tyro.conf.Positional[Path]
+    """JSON written by `kartsim-gym evaluate --actions`."""
+
+    def run(self) -> int:
+        from kartsim_gym import runtime
+        from kartsim_gym.evaluate import replay
+
+        payload = json.loads(Path(self.actions).read_text("utf-8"))
+        result = replay(self.actions, runtime.workspace((payload["track"],)))
+        same = result.outcome == payload["outcome"] and result.seconds == payload["seconds"]
+        _emit(
+            {
+                "outcome": result.outcome,
+                "seconds": result.seconds,
+                "recorded_seconds": payload["seconds"],
+                "reproduced": same,
+            }
+        )
+        return 0 if same else 4
+
+
+@dataclasses.dataclass(frozen=True)
+class HubPush:
+    """Upload a folder (best.pt, eval.json, ...) to the Hugging Face Hub with a generated model card."""
+
+    folder: tyro.conf.Positional[Path]
+    repo_id: str = "daviddwlee84/kartsim-ppo-village_R01"
+    track: str = "village_R01"
+    private: bool = False
+    dry_run: bool = False
+
+    def run(self) -> int:
+        from kartsim_gym import hub
+
+        files = sorted(p.name for p in Path(self.folder).iterdir() if p.is_file())
+        if self.dry_run:
+            _err(f"would upload {files} to {self.repo_id} (private={self.private})")
+            return 0
+        _emit(
+            {
+                "url": hub.push(self.folder, self.repo_id, track=self.track, private=self.private),
+                "files": files,
+            }
+        )
+        return 0
+
+
+def _resolve_checkpoint(spec: str) -> Path:
+    if spec.startswith("hf://"):
+        from kartsim_gym import hub
+
+        repo, _, filename = spec[len("hf://") :].rpartition("/")
+        return hub.download(repo, filename)
+    return Path(spec)
+
+
+def _policies(path: Path):
+    """(deterministic, sampled) numpy policies from a checkpoint file."""
+    if path.suffix == ".zip":
+        from kartsim_gym.baselines import sb3_ppo
+
+        model, norm = sb3_ppo.load(path)
+        return sb3_ppo.sb3_policy(model, norm, True), sb3_ppo.sb3_policy(model, norm, False)
+    from kartsim_gym.baselines import ppo
+
+    policy, _ = ppo.load(path)
+    return policy.as_policy(True), policy.as_policy(False)

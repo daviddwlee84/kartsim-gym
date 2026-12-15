@@ -1,0 +1,358 @@
+# kartsim-gym - agent guide
+
+`CLAUDE.md` is a symlink to this file. Edit either path; never replace the
+symlink with a real file.
+
+## Ground rules
+
+- **Use `just`.** `just --list` is the complete, supported command surface. If
+  you need an operation that is not there, add a recipe rather than inventing a
+  one-off command.
+- **Never call `pip`.** Dependencies change through `uv add` / `uv remove`,
+  which update `pyproject.toml` and `uv.lock` together. A `uv pip install` is
+  erased by the next `uv sync`.
+- **`just check` must pass before you claim a change is done.** It is exactly
+  what CI runs.
+- **Dev tooling goes in `[dependency-groups]`, runtime deps in
+  `[project.dependencies]`.** `uv add --dev <pkg>` for the former.
+- **Secrets live in `.env`, which is gitignored.** When you add a setting, add
+  it to `settings.py` *and* to `.env.example` with a placeholder value.
+
+## Version and release policy
+
+- Keep the package version only in `[project].version` in `pyproject.toml`.
+  Runtime surfaces read the package's metadata-backed `__version__`.
+- Before 1.0: incompatible public API/CLI/config/format changes bump minor;
+  compatible features and fixes bump patch. This is our project convention.
+  From 1.0: breaking = major, feature = minor, fix = patch.
+- Add user-visible changes to `CHANGELOG.md` under `Unreleased` with the change.
+  Docs/tests/internal refactors alone do not require a bump.
+- At release time, update version, lockfile, and dated changelog together;
+  run `uv sync`, `just check`, and `uv build`. Verify a fresh wheel install's
+  metadata and `__version__` equal the release version (never `unknown`).
+- Tag the landed release commit `vX.Y.Z`; never retag published releases.
+  Feature commits do not automatically trigger releases or publication.
+
+## Layout
+
+src layout, so `uv run pytest` imports the INSTALLED package rather than the
+working directory. `notebooks/` and `scripts/` may import the package; the
+package imports neither.
+
+```
+src/kartsim_gym/
+  _upstream.py      KARTSIM_COMMIT pin; locate / sparse-clone KartSim (never vendored)
+  _node.py          find or download Node.js >= 22
+  assets.py         fetch game packs on demand (sha256-checked); never commit them
+  build.py          Workspace: copy client, npm ci, bundle bench TS, extract tracks
+  protocol.py       KRL1 binary framing (pure functions)
+  backend.py        one env-server process (JS or native)
+  config.py         EnvConfig -> env-server argv, presets base/pace/polish
+  actions.py        MultiDiscrete <-> KartSim's flat 96 actions
+  observation.py    names of the 82 observation features
+  env.py            KartSimEnv (gym.Env, one race)
+  vector_env.py     KartSimVectorEnv (gymnasium VectorEnv, SAME_STEP autoreset)
+  integrations/     sb3.py: SB3 VecEnv adapter
+  baselines/        args.py (torch-free), ppo.py (single file), sb3_ppo.py
+  evaluate.py       timed races, KSV ghost, action save / replay
+  hub.py            Hugging Face Hub push / download + model card
+  _log.py           loguru setup; called by entry points, never at import
+  settings.py       pydantic-settings; defaults < .env < environment
+  cli/              one dataclass per subcommand
+notebooks/colab/    quickstart.ipynb (Open in Colab)
+tests/              unit tests run anywhere; `kartsim` marker needs a workspace
+scripts/            repo helpers, NOT importable from the package
+```
+
+## Hard constraints
+
+- **Never commit KartSim code or game data.** KartSim has no license and its
+  resources are copyrighted. No vendored upstream files, no `*.rho`, `*.rho5`,
+  `*-track.1s`, `kart-profiles.json`, checkpoints or recordings in git.
+- **Parity with upstream is the contract.** `config.EnvConfig.argv` must keep
+  matching `train.Worker`; `tests/test_integration.py::test_parity_with_upstream_worker`
+  proves it byte for byte. Run it (needs `kartsim-gym setup`) after touching
+  `config.py`, `protocol.py`, `backend.py` or the pin.
+- **No silent engine fallback.** A native request that falls back to JS must
+  raise unless the caller opted in.
+
+## Conventions worth knowing
+
+- **Logging.** Library modules use
+  `logging.getLogger(__name__)` and never configure anything. Only entry points
+  call `_log.configure()`. A library that calls `loguru.logger.add()` hijacks
+  the logging of every program that imports it.
+- **Commands are data.** Each subcommand is a frozen dataclass with a `run()`
+  returning an exit code, so tests exercise it without parsing argv.
+- **Exit codes.** `0` success, `1` unexpected error, `2` usage error (tyro),
+  `4` validation error. Documented in `src/kartsim_gym/cli/__init__.py`
+  and asserted in `tests/test_cli.py`.
+- **No `just`?** Every recipe is a plain `uv run ...`. The
+  [taskipy](https://github.com/taskipy/taskipy) alternative puts the same
+  commands under `[tool.taskipy.tasks]` in `pyproject.toml`, at the cost of a
+  runtime dependency that cannot run before the environment exists.
+
+## After changing the CLI
+
+Command names, flags, defaults, and docstrings are documented below from
+`--help`. Regenerate and commit:
+
+```bash
+just docs-sync
+```
+
+`just check` runs `just docs-check`, which fails when this block is stale.
+
+## CLI reference
+
+<!-- BEGIN CLI (generated by scripts/sync_agent_docs.py - do not edit) -->
+
+```console
+$ kartsim-gym --help
+usage: kartsim-gym [-h] {setup,doctor,smoke,bench,train-ppo,train-sb3,evaluate,replay,hub-push,info}
+
+╭─ options ────────────────────────────────────────────────────────────────────────────────────╮
+│ -h, --help     show this help message and exit                                               │
+╰──────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ subcommands ────────────────────────────────────────────────────────────────────────────────╮
+│ (required)                                                                                   │
+│   • setup      Clone KartSim (pinned, no LFS), install its npm packages, fetch the packs the │
+│                tracks need, bundle.                                                          │
+│   • doctor     Check Python, Node.js, the KartSim checkout, the workspace and optional       │
+│                extras. Changes nothing.                                                      │
+│   • smoke      Gymnasium check_env plus a random-action episode; proves the install works    │
+│                end to end.                                                                   │
+│   • bench      Simulation throughput with random actions, for a few worker counts.           │
+│   • train-ppo  Train the single-file PPO (KartSim's trainer, re-implemented). Needs the      │
+│                torch extra.                                                                  │
+│   • train-sb3  Train Stable-Baselines3 PPO. Needs the sb3 extra.                             │
+│   • evaluate   Timed races from the official start: one deterministic, plus sampled ones.    │
+│   • replay     Re-run a saved action sequence open-loop and check it reproduces the race.    │
+│   • hub-push   Upload a folder (best.pt, eval.json, ...) to the Hugging Face Hub with a      │
+│                generated model card.                                                         │
+│   • info       Print the resolved configuration as JSON.                                     │
+╰──────────────────────────────────────────────────────────────────────────────────────────────╯
+```
+
+### `setup`
+
+```console
+$ kartsim-gym setup --help
+usage: kartsim-gym setup [-h] [SETUP OPTIONS]
+
+Clone KartSim (pinned, no LFS), install its npm packages, fetch the packs the tracks need, bundle.
+
+╭─ options ────────────────────────────────────────────────────────────────────────────────────╮
+│ -h, --help                show this help message and exit                                    │
+│ --tracks [STR [STR ...]]  (default: village_R01)                                             │
+│ --kartsim-root {None}|PATH                                                                   │
+│                           Use this KartSim checkout instead of cloning one (also: env var    │
+│                           KARTSIM_ROOT). (default: None)                                     │
+│ --no-node-download, --no-no-node-download                                                    │
+│                           Fail instead of downloading Node.js when no Node.js >= 22 is on    │
+│                           PATH. (default: False)                                             │
+│ --native, --no-native     Also build the C++ engine (needs a C++ compiler) and check it runs │
+│                           the first track. (default: False)                                  │
+╰──────────────────────────────────────────────────────────────────────────────────────────────╯
+```
+
+### `doctor`
+
+```console
+$ kartsim-gym doctor --help
+usage: kartsim-gym doctor [-h] [--track STR]
+
+Check Python, Node.js, the KartSim checkout, the workspace and optional extras. Changes nothing.
+
+╭─ options ────────────────────────────────────╮
+│ -h, --help   show this help message and exit │
+│ --track STR  (default: village_R01)          │
+╰──────────────────────────────────────────────╯
+```
+
+### `smoke`
+
+```console
+$ kartsim-gym smoke --help
+usage: kartsim-gym smoke [-h] [--track STR]
+
+Gymnasium check_env plus a random-action episode; proves the install works end to end.
+
+╭─ options ────────────────────────────────────╮
+│ -h, --help   show this help message and exit │
+│ --track STR  (default: village_R01)          │
+╰──────────────────────────────────────────────╯
+```
+
+### `bench`
+
+```console
+$ kartsim-gym bench --help
+usage: kartsim-gym bench [-h] [BENCH OPTIONS]
+
+Simulation throughput with random actions, for a few worker counts.
+
+╭─ options ────────────────────────────────────────╮
+│ -h, --help       show this help message and exit │
+│ --track STR      (default: village_R01)          │
+│ --workers [INT [INT ...]]                        │
+│                  (default: 1 2)                  │
+│ --envs-per-worker INT                            │
+│                  (default: 32)                   │
+│ --seconds FLOAT  (default: 10.0)                 │
+│ --engine {js,native}                             │
+│                  (default: js)                   │
+╰──────────────────────────────────────────────────╯
+```
+
+### `train-ppo`
+
+```console
+$ kartsim-gym train-ppo --help
+usage: kartsim-gym train-ppo [-h] [TRAIN-PPO OPTIONS]
+
+Train the single-file PPO (KartSim's trainer, re-implemented). Needs the torch extra.
+
+╭─ options ────────────────────────────────────────────────────────────────────────────────────╮
+│ -h, --help       show this help message and exit                                             │
+│ --track STR      (default: village_R01)                                                      │
+│ --out PATH       (default: runs/ppo)                                                         │
+│ --minutes FLOAT  Wall-clock training budget for the whole chain. (default: 60.0)             │
+│ --chain STR      kartsim (base -> pace -> polish), base, race (pace -> polish) or polish.    │
+│                  (default: kartsim)                                                          │
+│ --init {None}|PATH                                                                           │
+│                  Start from this KartSim-format checkpoint (fine-tuning). (default: None)    │
+│ --num-workers INT                                                                            │
+│                  Env processes; 0 = one per CPU core (at most 16). (default: 0)              │
+│ --envs-per-worker INT                                                                        │
+│                  (default: 32)                                                               │
+│ --rollout INT    (default: 256)                                                              │
+│ --epochs INT     (default: 4)                                                                │
+│ --minibatch INT  (default: 4096)                                                             │
+│ --lr FLOAT       (default: 0.0003)                                                           │
+│ --gamma FLOAT    (default: 0.997)                                                            │
+│ --lam FLOAT      (default: 0.95)                                                             │
+│ --clip FLOAT     (default: 0.2)                                                              │
+│ --entropy FLOAT  (default: 0.01)                                                             │
+│ --max-kl FLOAT   (default: 0.03)                                                             │
+│ --eval-every INT                                                                             │
+│                  Rounds between timed races (deterministic, official start). (default: 10)   │
+│ --seed INT       (default: 1)                                                                │
+│ --engine STR     (default: js)                                                               │
+│ --threads INT    Torch threads; 0 = leave one core per env process free when possible.       │
+│                  (default: 0)                                                                │
+│ --hidden INT     (default: 256)                                                              │
+│ --target-seconds {None}|FLOAT                                                                │
+│                  Stop early once the deterministic race is this fast. (default: None)        │
+│ --config-overrides [STR FLOAT [STR FLOAT ...]]                                               │
+│                  (default: )                                                                 │
+╰──────────────────────────────────────────────────────────────────────────────────────────────╯
+```
+
+### `train-sb3`
+
+```console
+$ kartsim-gym train-sb3 --help
+usage: kartsim-gym train-sb3 [-h] [TRAIN-SB3 OPTIONS]
+
+Train Stable-Baselines3 PPO. Needs the sb3 extra.
+
+╭─ options ────────────────────────────────────────────────────────────────────────────────────╮
+│ -h, --help             show this help message and exit                                       │
+│ --track STR            (default: village_R01)                                                │
+│ --out PATH             (default: runs/sb3)                                                   │
+│ --minutes FLOAT        (default: 60.0)                                                       │
+│ --preset STR           Reward preset for the whole run: base, pace, polish or default.       │
+│                        (default: base)                                                       │
+│ --init {None}|PATH     Continue from an SB3 ``model.zip`` (its ``vecnormalize.pkl`` must sit │
+│                        next to it). (default: None)                                          │
+│ --num-workers INT      (default: 0)                                                          │
+│ --envs-per-worker INT  (default: 32)                                                         │
+│ --n-steps INT          (default: 256)                                                        │
+│ --batch-size INT       (default: 4096)                                                       │
+│ --n-epochs INT         (default: 4)                                                          │
+│ --lr FLOAT             (default: 0.0003)                                                     │
+│ --gamma FLOAT          (default: 0.997)                                                      │
+│ --gae-lambda FLOAT     (default: 0.95)                                                       │
+│ --ent-coef FLOAT       (default: 0.01)                                                       │
+│ --target-kl FLOAT      (default: 0.03)                                                       │
+│ --eval-minutes FLOAT   Wall-clock minutes between timed races. (default: 2.0)                │
+│ --seed INT             (default: 1)                                                          │
+│ --device STR           (default: cpu)                                                        │
+╰──────────────────────────────────────────────────────────────────────────────────────────────╯
+```
+
+### `evaluate`
+
+```console
+$ kartsim-gym evaluate --help
+usage: kartsim-gym evaluate [-h] [EVALUATE OPTIONS]
+
+Timed races from the official start: one deterministic, plus sampled ones.
+
+╭─ options ────────────────────────────────────────────────────────────────────────────────────╮
+│ -h, --help             show this help message and exit                                       │
+│ --checkpoint STR       A best.pt / last.pt (KartSim format), an SB3 model.zip, or            │
+│                        hf://<repo>/<file>. (default:                                         │
+│                        hf://daviddwlee84/kartsim-ppo-village_R01/best.pt)                    │
+│ --track STR            (default: village_R01)                                                │
+│ --sampled INT          Extra races with sampled (stochastic) actions, for P50/P95 and finish │
+│                        rate. (default: 4)                                                    │
+│ --ksv {None}|PATH      Also record the deterministic race as a KartSim ghost (.ksv) file.    │
+│                        (default: None)                                                       │
+│ --actions {None}|PATH  Also save the deterministic race's actions as JSON (replay with       │
+│                        `kartsim-gym replay`). (default: None)                                │
+│ --out {None}|PATH      Write the JSON report here as well. (default: None)                   │
+╰──────────────────────────────────────────────────────────────────────────────────────────────╯
+```
+
+### `replay`
+
+```console
+$ kartsim-gym replay --help
+usage: kartsim-gym replay [-h] PATH
+
+Re-run a saved action sequence open-loop and check it reproduces the race.
+
+╭─ positional arguments ───────────────────────────────────────────────────╮
+│ PATH        JSON written by `kartsim-gym evaluate --actions`. (required) │
+╰──────────────────────────────────────────────────────────────────────────╯
+╭─ options ────────────────────────────────────────────────────────────────╮
+│ -h, --help  show this help message and exit                              │
+╰──────────────────────────────────────────────────────────────────────────╯
+```
+
+### `hub-push`
+
+```console
+$ kartsim-gym hub-push --help
+usage: kartsim-gym hub-push [-h] [HUB-PUSH OPTIONS] PATH
+
+Upload a folder (best.pt, eval.json, ...) to the Hugging Face Hub with a generated model card.
+
+╭─ positional arguments ───────────────────────────────────────────────────╮
+│ PATH                     folder (required)                               │
+╰──────────────────────────────────────────────────────────────────────────╯
+╭─ options ────────────────────────────────────────────────────────────────╮
+│ -h, --help               show this help message and exit                 │
+│ --repo-id STR            (default: daviddwlee84/kartsim-ppo-village_R01) │
+│ --track STR              (default: village_R01)                          │
+│ --private, --no-private  (default: False)                                │
+│ --dry-run, --no-dry-run  (default: False)                                │
+╰──────────────────────────────────────────────────────────────────────────╯
+```
+
+### `info`
+
+```console
+$ kartsim-gym info --help
+usage: kartsim-gym info [-h]
+
+Print the resolved configuration as JSON.
+
+╭─ options ───────────────────────────────────╮
+│ -h, --help  show this help message and exit │
+╰─────────────────────────────────────────────╯
+```
+
+<!-- END CLI -->

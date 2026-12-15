@@ -1,0 +1,136 @@
+# kartsim-gym
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/daviddwlee84/kartsim-gym/blob/main/notebooks/colab/quickstart.ipynb)
+[![CI](https://github.com/daviddwlee84/kartsim-gym/actions/workflows/ci.yml/badge.svg)](https://github.com/daviddwlee84/kartsim-gym/actions/workflows/ci.yml)
+
+[Gymnasium](https://gymnasium.farama.org/) environments for **KartRider time
+attack**, built on [KartSim](https://github.com/kbl13350/KartSim): a
+reconstruction of the game's physics with a headless, deterministic,
+batched environment server.
+
+KartSim ships its own web training panel and PPO trainer. kartsim-gym puts a
+standard RL API in front of the same simulator, so you can use any algorithm or
+library, and run it anywhere Python runs, including the free Google Colab CPU
+runtime.
+
+- `gym.make("KartSim/TimeAttack-v0")` and a native `gymnasium.vector.VectorEnv`
+  (many races per process, several processes), with same-step autoreset.
+- **Byte-identical to KartSim's trainer**: same observations, rewards and
+  episode ends as `kart-train/webclone/rl/train.py`, checked in the test suite.
+- Two PPO baselines: a single-file PPO that reproduces KartSim's trainer
+  (checkpoints load in KartSim's panel), and Stable-Baselines3 PPO.
+- A **pretrained policy** on the Hugging Face Hub, evaluation that matches how
+  KartSim times a race, ghost (`.ksv`) export and bit-exact action replay.
+- No KartSim code or game data in this repository: `kartsim-gym setup` fetches
+  the pinned simulator and only the ~70 MB of resources one track needs. See
+  [NOTICE.md](NOTICE.md).
+
+## Quick start
+
+Requires Python 3.11+, `git`, and Node.js 22+ (downloaded automatically into
+the cache when missing).
+
+```bash
+pip install "kartsim-gym[all] @ git+https://github.com/daviddwlee84/kartsim-gym"
+kartsim-gym setup --tracks village_R01   # ~1 min: clone KartSim (no LFS), npm ci, fetch packs, bundle
+kartsim-gym smoke                        # Gymnasium check_env + a random episode
+kartsim-gym evaluate                     # race the pretrained policy from the Hub
+```
+
+```python
+import gymnasium as gym
+import kartsim_gym
+
+env = gym.make("KartSim/TimeAttack-v0", track="village_R01")
+obs, info = env.reset(seed=0)
+obs, reward, terminated, truncated, info = env.step(env.action_space.sample())
+
+# For training: 4 processes x 32 races = 128 parallel races
+vec = kartsim_gym.KartSimVectorEnv("village_R01", num_workers=4, envs_per_worker=32)
+```
+
+Train (the wall-clock budget covers KartSim's whole `base -> pace -> polish`
+curriculum):
+
+```bash
+kartsim-gym train-ppo --minutes 60 --out runs/ppo     # single-file PPO (torch)
+kartsim-gym train-sb3 --minutes 60 --out runs/sb3     # Stable-Baselines3
+kartsim-gym evaluate --checkpoint runs/ppo/best.pt --ksv best.ksv --actions best.json
+kartsim-gym replay best.json                          # reproduces the race to the millisecond
+```
+
+## The environment
+
+| | |
+|---|---|
+| Observation | `Box(82,)` float32, kart-local so one policy can drive any track: 33 kart-state features (speed, slip, drift, nitro gauge, ...), the next 5 route gates in the kart's frame, 11 road rays (distance + wall flag), laps/distance to the finish. Names: `kartsim_gym.observation.NAMES`. |
+| Action | `MultiDiscrete([4, 3, 2, 2, 2])`: steer (none, left, right, both), accelerator (none, forward, back), drift, booster, exceed. `action_mode="discrete"` gives KartSim's flat `Discrete(96)`. |
+| Decision | Every `repeat=2` physics ticks (32 ms). |
+| Reward | Metres of route progress, wall/fall/stuck penalties, optional nitro-gauge and finish-time shaping; computed inside the simulator, configured by `EnvConfig` / presets `base`, `pace`, `polish`. |
+| Episode | Ends on finish (2 laps on `village_R01`), fall, stuck, no progress, or the step limit (truncation). |
+| Determinism | Fixed by the seed at `reset(seed=...)`: same seed, same actions, same bytes. |
+
+`EnvConfig` mirrors the arguments of KartSim's environment server (see
+`kartsim_gym/config.py` for each field and the slot it fills). Evaluation
+always uses the official standing start, 2 laps and no practice shaping, like
+KartSim's own timed races.
+
+## Results
+
+On `village_R01` (城镇 高速公路 / Village Highway, 2 laps, 7.4 km). KartSim's
+published best for this track is about 97.8 s.
+
+| Policy | Training | Deterministic race | Finish rate (sampled) |
+|---|---|---|---|
+| Pretrained single-file PPO (Hub: [`daviddwlee84/kartsim-ppo-village_R01`](https://huggingface.co/daviddwlee84/kartsim-ppo-village_R01)) | 3 h, 8 processes on an M-series Mac | see the model card | see the model card |
+| single-file PPO, from scratch | 4 min, 6 processes | 138.3 s | 4/4 |
+
+Simulator throughput (JS engine, random actions, Apple M-series): ~19k
+decisions/s per process, ~33k with 4 processes; PPO training runs at about
+14k decisions/s overall with 6 processes. The free Colab runtime has 2 cores:
+expect roughly a quarter of that.
+
+## How it depends on KartSim
+
+kartsim-gym pins one KartSim commit (`kartsim_gym.KARTSIM_COMMIT`) and finds
+it in this order:
+
+1. `KARTSIM_ROOT` (an existing checkout, such as a git submodule);
+2. `~/.cache/kartsim-gym/KartSim-<sha>` (a previous clone);
+3. a sparse, shallow clone of that commit with Git LFS disabled (~275 MB).
+
+Build products (a copy of KartSim's client, `node_modules`, bundles, extracted
+tracks, downloaded packs) go to `~/.cache/kartsim-gym/work-<sha>`, never into
+the KartSim checkout. `kartsim-gym doctor` reports what was found.
+A checkout at a different commit gets a warning
+(`KARTSIM_GYM_STRICT_UPSTREAM=1` makes it an error): the protocol is checked at
+start-up (82 observations, 96 actions), but rewards may differ.
+
+To move the pin: change `KARTSIM_COMMIT`, run `kartsim-gym setup` and the full
+test suite (the parity test compares against the new trainer), then note the
+change in `CHANGELOG.md`.
+
+## Engines
+
+The default engine is KartSim's JavaScript reference physics. KartSim's C++
+port (`engine="native"`, `kartsim-gym setup --native`) is several times faster
+but only validated by upstream on Apple Silicon, and upstream silently falls
+back to JS for features it has not ported. kartsim-gym refuses that fallback
+unless you pass `engine_fallback=True`, so you always know which physics you
+trained on (`vec.engines`).
+
+## Development
+
+```bash
+uv sync --all-extras
+just check                     # ruff format + lint, ty, pytest, CLI docs sync
+KARTSIM_ROOT=/path/to/KartSim just test   # include simulator tests (marker `kartsim`)
+```
+
+Tests marked `kartsim` run against the real simulator and are skipped when no
+workspace is prepared; CI runs them in a separate job.
+
+## License
+
+MIT for the code in this repository. KartSim and the game resources keep their
+own terms: see [NOTICE.md](NOTICE.md).
