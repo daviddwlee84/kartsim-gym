@@ -90,8 +90,9 @@ Clone KartSim (pinned, no LFS), install its npm packages, fetch the packs the tr
 │ --no-node-download, --no-no-node-download                                                    │
 │                           Fail instead of downloading Node.js when no Node.js >= 22 is on    │
 │                           PATH. (default: False)                                             │
-│ --native, --no-native     Also build the C++ engine (needs a C++ compiler) and check it runs │
-│                           the first track. (default: False)                                  │
+│ --native, --no-native     Also build the C++ engine into the workspace (KartSim's build.sh;  │
+│                           needs a C++ compiler), check its math against Node.js and that it  │
+│                           runs the first track; exit code 4 if not. (default: False)         │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────╯
 ```
 
@@ -242,6 +243,8 @@ Timed races from the official start: one deterministic, plus sampled ones.
 │ --actions {None}|PATH  Also save the deterministic race's actions as JSON (replay with       │
 │                        `kartsim-gym replay`). (default: None)                                │
 │ --out {None}|PATH      Write the JSON report here as well. (default: None)                   │
+│ --engine {js,native}   Physics engine; native never falls back to JS (and cannot record      │
+│                        --ksv). (default: js)                                                 │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────╯
 ```
 

@@ -97,6 +97,8 @@ class Doctor:
                 extras[module] = False
         report["extras"] = extras
         report["compiler"] = shutil.which("clang++") or shutil.which("g++")
+        if "workspace" in report:
+            report["native_built"] = ws.native_binary.is_file()  # `setup --native` builds it
         report["problems"] = problems
         _emit(report)
         return 0 if not problems else 4
@@ -112,7 +114,7 @@ class Setup:
     no_node_download: bool = False
     """Fail instead of downloading Node.js when no Node.js >= 22 is on PATH."""
     native: bool = False
-    """Also build the C++ engine (needs a C++ compiler) and check it runs the first track."""
+    """Also build the C++ engine into the workspace (KartSim's build.sh; needs a C++ compiler), check its math against Node.js and that it runs the first track; exit code 4 if not."""
 
     def run(self) -> int:
         from kartsim_gym import _upstream
@@ -136,17 +138,25 @@ class Setup:
             "seconds": round(time.time() - started, 1),
         }
         if self.native:
-            from kartsim_gym.backend import BackendError, KRL1Process
-            from kartsim_gym.config import EnvConfig
-
-            try:
-                with KRL1Process(ws, self.tracks[0], 1, 1, EnvConfig(), engine="native") as proc:
-                    proc.reset()
-                result["native"] = "ok"
-            except BackendError as error:
-                result["native"] = f"unavailable: {error}"
+            return _setup_native(ws, self.tracks[0], result)
         _emit(result)
         return 0
+
+
+def _setup_native(ws, track: str, result: dict[str, object]) -> int:
+    from kartsim_gym.backend import BackendError, KRL1Process
+    from kartsim_gym.build import BuildError
+    from kartsim_gym.config import EnvConfig
+
+    try:
+        program, math = ws.build_native()
+        with KRL1Process(ws, track, 1, 1, EnvConfig(), engine="native") as proc:
+            proc.reset()
+        native = {"ok": True, "binary": str(program), "math_check": math.splitlines()}
+    except (BuildError, BackendError) as error:
+        native = {"ok": False, "error": str(error)}
+    _emit(result | {"native": native})
+    return 0 if native["ok"] else 4
 
 
 @dataclasses.dataclass(frozen=True)
@@ -268,6 +278,8 @@ class Evaluate:
     """Also save the deterministic race's actions as JSON (replay with `kartsim-gym replay`)."""
     out: Path | None = None
     """Write the JSON report here as well."""
+    engine: Literal["js", "native"] = "js"
+    """Physics engine; native never falls back to JS (and cannot record --ksv)."""
 
     def run(self) -> int:
         from kartsim_gym import runtime
@@ -277,9 +289,14 @@ class Evaluate:
         path = _resolve_checkpoint(self.checkpoint)
         deterministic, sampled = _policies(path)
         ws = runtime.workspace((self.track,))
-        first = race(deterministic, ws, self.track, ksv=self.ksv)
-        races = [first] + [race(sampled, ws, self.track) for _ in range(self.sampled)]
-        summary = Report(self.track, races).summary() | {"checkpoint": str(path)}
+        first = race(deterministic, ws, self.track, engine=self.engine, ksv=self.ksv)
+        races = [first] + [
+            race(sampled, ws, self.track, engine=self.engine) for _ in range(self.sampled)
+        ]
+        summary = Report(self.track, races).summary() | {
+            "checkpoint": str(path),
+            "engine": first.engine,
+        }
         if self.ksv:
             summary["ksv"] = str(self.ksv)
         if self.actions:

@@ -44,7 +44,8 @@ src/kartsim_gym/
   _upstream.py      KARTSIM_COMMIT pin; locate / sparse-clone KartSim (never vendored)
   _node.py          find or download Node.js >= 22
   assets.py         fetch game packs on demand (sha256-checked); never commit them
-  build.py          Workspace: copy client, npm ci, bundle bench TS, extract tracks
+  build.py          Workspace: copy client, npm ci, bundle bench TS, extract tracks;
+                    copy + build kart-native (native engine) inside the workspace
   protocol.py       KRL1 binary framing (pure functions)
   backend.py        one env-server process (JS or native)
   config.py         EnvConfig -> env-server argv, presets base/pace/polish
@@ -74,7 +75,8 @@ scripts/            repo helpers, NOT importable from the package
   proves it byte for byte. Run it (needs `kartsim-gym setup`) after touching
   `config.py`, `protocol.py`, `backend.py` or the pin.
 - **No silent engine fallback.** A native request that falls back to JS must
-  raise unless the caller opted in.
+  raise unless the caller opted in. `just parity` (JS vs native, byte for byte)
+  must pass after touching `backend.py`, the native build or the pin.
 
 ## Conventions worth knowing
 
@@ -151,8 +153,9 @@ Clone KartSim (pinned, no LFS), install its npm packages, fetch the packs the tr
 │ --no-node-download, --no-no-node-download                                                    │
 │                           Fail instead of downloading Node.js when no Node.js >= 22 is on    │
 │                           PATH. (default: False)                                             │
-│ --native, --no-native     Also build the C++ engine (needs a C++ compiler) and check it runs │
-│                           the first track. (default: False)                                  │
+│ --native, --no-native     Also build the C++ engine into the workspace (KartSim's build.sh;  │
+│                           needs a C++ compiler), check its math against Node.js and that it  │
+│                           runs the first track; exit code 4 if not. (default: False)         │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────╯
 ```
 
@@ -303,6 +306,8 @@ Timed races from the official start: one deterministic, plus sampled ones.
 │ --actions {None}|PATH  Also save the deterministic race's actions as JSON (replay with       │
 │                        `kartsim-gym replay`). (default: None)                                │
 │ --out {None}|PATH      Write the JSON report here as well. (default: None)                   │
+│ --engine {js,native}   Physics engine; native never falls back to JS (and cannot record      │
+│                        --ksv). (default: js)                                                 │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────╯
 ```
 

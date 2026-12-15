@@ -10,14 +10,19 @@ Workspace layout (the same relative paths KartSim's tools expect)::
                                                node_modules, bundled *.mjs, <track>-track.1s
     <workspace>/webclone/site/__p3553/         resource index (archive-index, resources)
     <workspace>/webclone/site/p3553/           resource packs (fetched on demand)
+    <workspace>/kart-native/                   build copy of KartSim/kart-native; build/ holds
+                                               kart-native-env (``setup --native``)
 """
 
 from __future__ import annotations
 
 import ast
+import contextlib
 import importlib.util
+import io
 import json
 import logging
+import os
 import shutil
 import subprocess
 import sys
@@ -39,6 +44,8 @@ PLACED = {
     "result_r01.ksv": ("evidence", "result_r01.ksv"),
 }
 PRACTICE_KART = 0
+# A KART_NATIVE_DIR set by the user wins over the workspace's copy of kart-native.
+_USER_NATIVE_DIR = os.environ.get("KART_NATIVE_DIR")
 
 
 class BuildError(RuntimeError):
@@ -111,6 +118,18 @@ class Workspace:
                 self.site / "p3553", manifest, self.upstream.commit or KARTSIM_COMMIT
             )
         return self._store
+
+    @property
+    def native_dir(self) -> Path:
+        return Path(_USER_NATIVE_DIR) if _USER_NATIVE_DIR else self.root / "kart-native"
+
+    @property
+    def native_binary(self) -> Path:
+        return (
+            self.native_dir
+            / "build"
+            / ("kart-native-env.exe" if os.name == "nt" else "kart-native-env")
+        )
 
     def env(self) -> dict[str, str]:
         if self.node_bin is None:
@@ -306,3 +325,50 @@ class Workspace:
             self.prepare_track(track)
             if warm:
                 self.warm(track)
+
+    # ---- native engine ------------------------------------------------------------------
+    def sync_native(self) -> Path:
+        """Copy KartSim/kart-native into the workspace so its build/ never lands in the checkout."""
+        if _USER_NATIVE_DIR:
+            return self.native_dir
+        source = self.upstream.native
+        if not (source / "src" / "server.cpp").is_file():
+            raise BuildError(f"{source} has no C++ engine sources (src/server.cpp)")
+        for path in sorted(source.rglob("*")):
+            relative = path.relative_to(source)
+            if relative.parts[0] == "build" or not path.is_file():
+                continue
+            target = self.native_dir / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            _copy_if_changed(path, target)
+        return self.native_dir
+
+    def native_engine(self) -> ModuleType:
+        """KartSim's ``rl/native_engine.py``, pointed at the workspace's copy of kart-native."""
+        os.environ["KART_NATIVE_DIR"] = str(self.sync_native())
+        os.environ["PATH"] = self.env()["PATH"]  # native_engine runs node and sh from os.environ
+        module = _load_module(self.upstream.rl / "native_engine.py", "_kartsim_native_engine")
+        module._told.clear()
+        return module
+
+    def build_native(self, *, check: bool = True) -> tuple[Path, str]:
+        """Compile kart-native-env and bundle the scene dumper the way KartSim's trainer does.
+
+        ``check`` builds with ``build.sh check`` instead, which also runs KartSim's test of the
+        C++ ``Math.*`` against this machine's Node.js, bit for bit (V8 fuses multiply-adds on
+        arm64 and not on x86-64). Returns the program and the math check's report.
+        """
+        module = self.native_engine()
+        report = ""
+        if check:
+            report = self.run("sh", str(self.native_dir / "build.sh"), "check", cwd=self.native_dir)
+        told = io.StringIO()
+        with contextlib.redirect_stdout(told):
+            program = module.binary(build=True)
+            dumper = module.dumper(self.client) if program else None
+            stale = module.changed_sources(self.client)
+        if program is None or dumper is None:
+            raise BuildError(f"cannot build the native engine: {told.getvalue().strip() or '?'}")
+        if stale:
+            raise BuildError(f"the C++ port is older than these JS sources: {stale}")
+        return Path(program), report.strip()

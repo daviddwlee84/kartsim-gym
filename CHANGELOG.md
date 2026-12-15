@@ -14,3 +14,13 @@ User-visible changes and migration notes are recorded here.
 - Evaluation with KSV ghost export and bit-exact action replay.
 - Hugging Face Hub push/download (`hub-push --notes`); Colab quickstart notebook.
 - Pretrained `village_R01` policy on the Hub: 102.640 s, 21/21 races finished.
+- `kartsim-gym setup --native` builds KartSim's C++ engine into the workspace
+  (KartSim's `build.sh`, plus its math check against Node.js) and exits 4 when
+  it cannot; `evaluate --engine native`; `doctor` reports `native_built`.
+- `just parity`: JS vs native byte-for-byte test (`tests/test_native_parity.py`),
+  also run by CI on Linux x86-64.
+
+### Changed
+
+- `evaluate.race(engine="native")` raises instead of falling back to JS
+  (`fallback=True` opts in); `Race.engine` records the engine that ran.
