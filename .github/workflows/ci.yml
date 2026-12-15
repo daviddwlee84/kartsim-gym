@@ -18,10 +18,10 @@ jobs:
         # Oldest supported (requires-python floor) and the pinned dev version.
         python-version: ["3.11", "3.13"]
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v10
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
           python-version: ${{ matrix.python-version }}
@@ -42,18 +42,18 @@ jobs:
     # Real KartSim: clone the pinned commit, fetch ~70 MB of packs (cached), run every test.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v10
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
           python-version: "3.12"
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Pinned KartSim commit
         id: pin
         run: echo "sha=$(grep -oE '[0-9a-f]{40}' src/kartsim_gym/_upstream.py | head -1)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ~/.cache/kartsim-gym
           key: kartsim-${{ steps.pin.outputs.sha }}-${{ hashFiles('src/kartsim_gym/build.py', 'src/kartsim_gym/assets.py') }}
