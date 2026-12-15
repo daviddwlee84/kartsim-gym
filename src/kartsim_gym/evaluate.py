@@ -37,6 +37,8 @@ class Race:
     telemetry: dict[str, float] = field(default_factory=dict)
     actions: list[int] = field(default_factory=list, repr=False)
     """Flat action ids, one per decision (for fingering export)."""
+    engine: str = "js"
+    """The engine that actually ran the race."""
 
     @property
     def finished(self) -> bool:
@@ -50,13 +52,19 @@ def race(
     config: EnvConfig | None = None,
     *,
     engine: Engine = "js",
+    fallback: bool = False,
     ksv: Path | None = None,
     ksv_name: str = "kartsim-gym",
 ) -> Race:
-    """One race from the official start. ``ksv`` records it as a KartSim ghost file (JS engine only)."""
+    """One race from the official start. ``ksv`` records it as a KartSim ghost file (JS engine only).
+
+    ``engine="native"`` raises when the C++ engine cannot run the race, unless ``fallback``.
+    """
     config = config or EnvConfig()
     extra: dict[str, str] = {}
     if ksv is not None:
+        if engine == "native" and not fallback:
+            raise ValueError("a KSV ghost is recorded by the JS engine only; pass engine='js'")
         look = workspace.client / "result_r01.ksv"
         extra = {
             "KART_KSV": str(Path(ksv).resolve()),
@@ -66,7 +74,15 @@ def race(
         }
         engine = "js"
     with KRL1Process(
-        workspace, track, 1, 999, config, mode="eval", engine=engine, fallback=True, extra_env=extra
+        workspace,
+        track,
+        1,
+        999,
+        config,
+        mode="eval",
+        engine=engine,
+        fallback=fallback,
+        extra_env=extra,
     ) as proc:
         obs = proc.reset()
         taken: list[int] = []
@@ -83,7 +99,13 @@ def race(
                 outcome = OUTCOMES[int(block.outcome[0])]
                 seconds = float(block.race_ms[0]) / 1000.0 if outcome == "finished" else None
                 return Race(
-                    outcome, seconds, float(block.progress[0]), len(taken), proc.telemetry(), taken
+                    outcome,
+                    seconds,
+                    float(block.progress[0]),
+                    len(taken),
+                    proc.telemetry(),
+                    taken,
+                    proc.engine,
                 )
             obs = block.obs
 

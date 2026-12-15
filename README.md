@@ -128,11 +128,30 @@ change in `CHANGELOG.md`.
 ## Engines
 
 The default engine is KartSim's JavaScript reference physics. KartSim's C++
-port (`engine="native"`, `kartsim-gym setup --native`) is several times faster
-but only validated by upstream on Apple Silicon, and upstream silently falls
-back to JS for features it has not ported. kartsim-gym refuses that fallback
-unless you pass `engine_fallback=True`, so you always know which physics you
-trained on (`vec.engines`).
+port (`engine="native"`) answers the same protocol and is about 3x faster.
+`kartsim-gym setup --native` builds it with KartSim's own `build.sh` into the
+workspace (`<workspace>/kart-native/build/`, never the KartSim checkout), runs
+KartSim's check of its `Math.*` against your Node.js, and starts it once; it
+exits with code 4 if any of that fails. Upstream silently falls back to JS for
+races it cannot run natively (a KSV ghost recording, a JS source changed since
+the port); kartsim-gym raises instead unless you pass `engine_fallback=True`,
+so you always know which physics you trained on (`vec.engines`,
+`evaluate --engine native` reports `"engine"`).
+
+`just parity [CHECKPOINT]` builds it and runs `tests/test_native_parity.py`:
+the same config, seed and random actions in both engines (base/pace/polish
+rewards, train and eval mode, 4-16 races, 1,500 steps, 118 race ends),
+comparing every byte of every answer and reporting the first differing step,
+field and index; with a checkpoint it also races the policy on both engines.
+
+| Platform | Math check | Step parity (54k decisions) | `best.pt` race | 1 process | 2 processes |
+|---|---|---|---|---|---|
+| Apple M-series, arm64 (JS / native) | 0 of 5.2 M different | identical | 102.640 s / 102.640 s | ~18k / ~58k decisions/s | ~34k / ~109k |
+| GitHub Actions `ubuntu-latest`, x86-64, clang++ (JS / native) | 0 of 5.2 M different | identical | 102.640 s / 102.640 s | ~8-12k / ~31-44k | ~15-21k / ~61-84k |
+
+(`kartsim-gym bench --workers 1 2 --engine js|native`, 32 races per process,
+on a shared machine; the Linux row is two CI runs. CI runs the build and the
+parity test on every push. Windows is untested.)
 
 ## Development
 

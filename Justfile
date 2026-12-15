@@ -60,6 +60,13 @@ docs-check:
 completion SHELL OUT:
     uv run kartsim-gym --tyro-write-completion {{SHELL}} {{OUT}}
 
+# Build the C++ engine (KartSim's build.sh, into the workspace) and prove it answers like JS,
+# byte for byte. CHECKPOINT (a best.pt or hf://...) also races that policy on both engines.
+parity CHECKPOINT="":
+    uv run kartsim-gym setup --native
+    KARTSIM_GYM_REQUIRE_NATIVE=1 KARTSIM_GYM_PARITY_CHECKPOINT="{{CHECKPOINT}}" \
+        uv run pytest -m kartsim tests/test_native_parity.py -v -rs
+
 build:
     uv build
 

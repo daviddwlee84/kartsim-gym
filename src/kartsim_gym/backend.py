@@ -1,8 +1,8 @@
 """One KartSim env-server process: ``N`` races on one track, driven over KRL1.
 
 ``engine="js"`` runs ``node env-server.mjs`` (the reference). ``engine="native"`` runs the
-C++ server from ``KartSim/kart-native`` via KartSim's own ``native_engine`` helper, which
-builds it, dumps the race scene and answers the same protocol. KartSim falls back to JS
+C++ server from a workspace copy of ``KartSim/kart-native`` via KartSim's own ``native_engine``
+helper, which builds it, dumps the race scene and answers the same protocol. KartSim falls back to JS
 silently when a race needs it; here that is an error unless ``fallback=True``.
 """
 
@@ -23,7 +23,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from kartsim_gym import protocol
-from kartsim_gym.build import Workspace, _load_module
+from kartsim_gym.build import Workspace
 from kartsim_gym.config import EnvConfig, Mode
 
 log = logging.getLogger(__name__)
@@ -199,10 +199,7 @@ _native_lock = threading.Lock()
 def _native_command(workspace: Workspace, argv: list[str], env: dict[str, str]) -> list[str] | str:
     """KartSim's native_engine.command(), or the reason it declined."""
     with _native_lock:
-        os.environ.setdefault("KART_NATIVE_DIR", str(workspace.upstream.native))
-        os.environ["PATH"] = env["PATH"]  # native_engine runs node from os.environ
-        module = _load_module(workspace.upstream.rl / "native_engine.py", "_kartsim_native_engine")
-        module._told.clear()
+        module = workspace.native_engine()  # builds into the workspace, never the KartSim checkout
         captured = io.StringIO()
         with contextlib.redirect_stdout(captured):
             command = module.command(workspace.client, argv, env)

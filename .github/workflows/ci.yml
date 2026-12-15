@@ -58,8 +58,20 @@ jobs:
           path: ~/.cache/kartsim-gym
           key: kartsim-${{ steps.pin.outputs.sha }}-${{ hashFiles('src/kartsim_gym/build.py', 'src/kartsim_gym/assets.py') }}
           restore-keys: kartsim-${{ steps.pin.outputs.sha }}-
-      - run: uv sync --locked --extra torch
-      - run: uv run kartsim-gym setup --tracks village_R01
+      - run: uv sync --locked --extra torch --extra hub
+      # --native: KartSim's C++ engine, built into the (cached) workspace, plus its Math.* check
+      # against this runner's Node.js. Upstream only ran it on Apple Silicon; this is x86-64.
+      - run: uv run kartsim-gym setup --tracks village_R01 --native
       - run: uv run kartsim-gym smoke
-      - run: uv run pytest --cov --cov-report=term-missing
+      # Includes tests/test_native_parity.py: JS vs native byte for byte, and the published
+      # policy's race time on both engines.
+      - run: uv run pytest --cov --cov-report=term-missing -rs
+        env:
+          KARTSIM_GYM_REQUIRE_NATIVE: "1"
+          KARTSIM_GYM_PARITY_CHECKPOINT: hf://daviddwlee84/kartsim-ppo-village_R01/best.pt
       - run: uv run kartsim-gym bench --workers 1 2 --seconds 5
+      - run: uv run kartsim-gym bench --workers 1 2 --seconds 5 --engine native
+      - run: |
+          for engine in js native; do
+            uv run kartsim-gym evaluate --sampled 0 --engine "$engine" | grep -E '"(deterministic_s|engine)"'
+          done
