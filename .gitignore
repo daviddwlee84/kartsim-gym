@@ -33,3 +33,8 @@ runs/
 # Fingering (指法) exports are race recordings: never commit them.
 *fingering*.json
 kart-profiles.json
+
+# Local MLflow stores (KARTSIM_GYM_MLFLOW / --mlflow without a tracking server).
+mlflow.db
+mlruns/
+mlartifacts/

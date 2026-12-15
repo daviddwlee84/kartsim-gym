@@ -31,10 +31,11 @@ import numpy as np
 import torch
 from torch import nn
 
-from kartsim_gym import KartSimVectorEnv, actions, runtime
+from kartsim_gym import KartSimVectorEnv, actions, runtime, tracking
+from kartsim_gym import manifest as run_manifest
 from kartsim_gym.baselines.args import PpoArgs as Args
 from kartsim_gym.config import preset
-from kartsim_gym.evaluate import Race, cpu_count, race
+from kartsim_gym.evaluate import EVAL_SEED, Race, cpu_count, race
 
 HEADS = list(actions.HEADS)
 
@@ -158,7 +159,16 @@ CHAINS = {
 
 
 def train(args: Args) -> dict[str, Any]:
-    """Train; returns a summary. Writes ``best.pt``, ``last.pt``, ``progress.csv`` and ``summary.json``."""
+    """Train; returns a summary. Writes ``best.pt``, ``last.pt``, ``progress.csv``, ``summary.json``
+    and ``manifest.json`` (see :mod:`kartsim_gym.manifest`); logs to MLflow with ``args.mlflow``."""
+    with tracking.start(
+        args.mlflow, run_name=f"ppo-{args.track}", tags={"kind": "train-ppo"}
+    ) as tracker:
+        return _train(args, tracker)
+
+
+def _train(args: Args, tracker: tracking.Tracker) -> dict[str, Any]:
+    run_started = time.time()
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
     cores = cpu_count()
@@ -167,6 +177,19 @@ def train(args: Args) -> dict[str, Any]:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     ws = runtime.workspace((args.track,))
+    seeds: dict[str, Any] = {
+        "torch": args.seed,
+        "numpy": args.seed,
+        "stage_resets": [],
+        "eval": EVAL_SEED,
+    }
+    record = run_manifest.collect(
+        "train-ppo", workspace=ws, track=args.track, args=args, seeds=seeds
+    )
+    manifest_path = run_manifest.write(out / run_manifest.FILENAME, record)
+    tracker.log_params({"args": record["command"]["args"]})
+    throughput = run_manifest.Throughput()  # training env servers, warm-up included
+    eval_throughput, eval_races = run_manifest.Throughput(), 0
 
     if args.init:
         policy, checkpoint = load(args.init)
@@ -244,6 +267,18 @@ def train(args: Args) -> dict[str, Any]:
         )
         obs_np, _ = env.reset(seed=args.seed * 1000 + index)
         B, T, D = env.num_envs, args.rollout, obs_np.shape[1]
+        seeds["stage_resets"].append(args.seed * 1000 + index)
+        record["envs"] += [
+            run_manifest.describe_vector_env(env, stage.preset),
+            run_manifest.eval_env_record(
+                ws, args.track, config.replace(laps=0), f"eval:{stage.preset}"
+            ),
+        ]
+        record["seeds"] = seeds
+        run_manifest.write(manifest_path, record)
+        if index == 0:
+            static = run_manifest.provenance(record)
+            tracker.log_params({"run": {k: v for k, v in static.items() if k != "presets"}})
         print(
             f"stage {stage.preset}: track={args.track} envs={B} ({workers}x{args.envs_per_worker}) "
             f"engines={env.engines} lapLength={env.lap_length:.0f} m laps={env.laps}",
@@ -258,6 +293,7 @@ def train(args: Args) -> dict[str, Any]:
                 obs = torch.from_numpy(env.step(a.numpy())[0])
                 warm.append(obs)
             policy.update_norm(torch.cat(warm))
+            throughput.add(len(warm) - 1, B, config.repeat)
             obs = torch.from_numpy(env.reset()[0])
             warmed = True
         returns_acc = np.zeros(B, dtype=np.float64)
@@ -337,10 +373,13 @@ def train(args: Args) -> dict[str, Any]:
                     break
             policy.update_norm(flat_obs)
             state["steps"] += T * B
+            throughput.add(T, B, config.repeat)
             state["rounds"] += 1
             race_row: list[Any] = ["", "", ""]
             if state["rounds"] % args.eval_every == 0 or time.time() >= stage_end:
                 last_race = race(policy.as_policy(True), ws, args.track, config.replace(laps=0))
+                eval_throughput.add(last_race.decisions, 1, config.repeat)
+                eval_races += 1
                 race_row = [
                     last_race.outcome,
                     f"{last_race.seconds:.3f}" if last_race.seconds else "",
@@ -384,6 +423,24 @@ def train(args: Args) -> dict[str, Any]:
                         f"{state['best']:.3f}" if state["best"] else "",
                     ]
                 )
+            tracker.log_metrics(
+                {
+                    "round": state["rounds"],
+                    "stage": index,
+                    "minutes": minutes,
+                    "sps": sps,
+                    "episodes": len(ep_progress),
+                    "mean_progress_m": mean_progress,
+                    "finished": finished,
+                    "entropy": np.mean(entropies),
+                    "kl": np.mean(kls),
+                    "value_loss": np.mean(v_losses),
+                    "race_s": race_row[1],
+                    "race_m": race_row[2],
+                    "best_s": state["best"],
+                },
+                step=state["steps"],
+            )
             if race_row[0]:
                 print(
                     f"round {state['rounds']} {minutes:6.1f} min {state['steps']:>11,} decisions "
@@ -407,8 +464,19 @@ def train(args: Args) -> dict[str, Any]:
         "last_race": dataclasses.asdict(last_race) | {"actions": None} if last_race else None,
         "workers": workers,
         "envs": workers * args.envs_per_worker,
+        "totals": throughput.totals(time.time() - run_started)
+        | {"eval_races": eval_races, "eval_decisions": eval_throughput.decisions},
     }
     (out / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), "utf-8")
+    record["totals"], record["results"] = summary["totals"], summary
+    run_manifest.write(manifest_path, record)
+    tracker.log_metrics(
+        {f"totals/{k}": v for k, v in summary["totals"].items()}, step=state["steps"]
+    )
+    for name in ("manifest.json", "summary.json", "progress.csv", "best_actions.json"):
+        tracker.log_artifact(out / name)
+    for name in ("best.pt", "last.pt"):
+        tracker.log_artifact(out / name, "checkpoints")
     return summary
 
 

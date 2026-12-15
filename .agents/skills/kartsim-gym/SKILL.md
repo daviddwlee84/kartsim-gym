@@ -138,17 +138,20 @@ usage: kartsim-gym bench [-h] [BENCH OPTIONS]
 
 Simulation throughput with random actions, for a few worker counts.
 
-╭─ options ────────────────────────────────────────╮
-│ -h, --help       show this help message and exit │
-│ --track STR      (default: village_R01)          │
-│ --workers [INT [INT ...]]                        │
-│                  (default: 1 2)                  │
-│ --envs-per-worker INT                            │
-│                  (default: 32)                   │
-│ --seconds FLOAT  (default: 10.0)                 │
-│ --engine {js,native}                             │
-│                  (default: js)                   │
-╰──────────────────────────────────────────────────╯
+╭─ options ────────────────────────────────────────────────────────────────────────────────────╮
+│ -h, --help       show this help message and exit                                             │
+│ --track STR      (default: village_R01)                                                      │
+│ --workers [INT [INT ...]]                                                                    │
+│                  (default: 1 2)                                                              │
+│ --envs-per-worker INT                                                                        │
+│                  (default: 32)                                                               │
+│ --seconds FLOAT  (default: 10.0)                                                             │
+│ --engine {js,native}                                                                         │
+│                  (default: js)                                                               │
+│ --manifest {None}|PATH                                                                       │
+│                  Write the run manifest (hosts, env-server argv, per-row throughput) here;   │
+│                  None to skip. (default: runs/bench/manifest.json)                           │
+╰──────────────────────────────────────────────────────────────────────────────────────────────╯
 ```
 
 ### `train-ppo`
@@ -192,6 +195,9 @@ Train the single-file PPO (KartSim's trainer, re-implemented). Needs the torch e
 │                  Stop early once the deterministic race is this fast. (default: None)        │
 │ --config-overrides [STR FLOAT [STR FLOAT ...]]                                               │
 │                  (default: )                                                                 │
+│ --mlflow, --no-mlflow                                                                        │
+│                  Log params, per-update metrics and artifacts to MLflow (mlflow extra; or    │
+│                  KARTSIM_GYM_MLFLOW=1). (default: False)                                     │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────╯
 ```
 
@@ -225,6 +231,8 @@ Train Stable-Baselines3 PPO. Needs the sb3 extra.
 │ --eval-minutes FLOAT   Wall-clock minutes between timed races. (default: 2.0)                │
 │ --seed INT             (default: 1)                                                          │
 │ --device STR           (default: cpu)                                                        │
+│ --mlflow, --no-mlflow  Log params, per-update metrics and artifacts to MLflow (mlflow extra; │
+│                        or KARTSIM_GYM_MLFLOW=1). (default: False)                            │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────╯
 ```
 
@@ -237,20 +245,22 @@ usage: kartsim-gym evaluate [-h] [EVALUATE OPTIONS]
 Timed races from the official start: one deterministic, plus sampled ones.
 
 ╭─ options ────────────────────────────────────────────────────────────────────────────────────╮
-│ -h, --help             show this help message and exit                                       │
-│ --checkpoint STR       A best.pt / last.pt (KartSim format), an SB3 model.zip, or            │
-│                        hf://<repo>/<file>. (default:                                         │
-│                        hf://daviddwlee84/kartsim-ppo-village_R01/best.pt)                    │
-│ --track STR            (default: village_R01)                                                │
-│ --sampled INT          Extra races with sampled (stochastic) actions, for P50/P95 and finish │
-│                        rate. (default: 4)                                                    │
-│ --ksv {None}|PATH      Also record the deterministic race as a KartSim ghost (.ksv) file.    │
-│                        (default: None)                                                       │
-│ --actions {None}|PATH  Also save the deterministic race's actions as JSON (replay with       │
-│                        `kartsim-gym replay`). (default: None)                                │
-│ --out {None}|PATH      Write the JSON report here as well. (default: None)                   │
-│ --engine {js,native}   Physics engine; native never falls back to JS (and cannot record      │
-│                        --ksv). (default: js)                                                 │
+│ -h, --help              show this help message and exit                                      │
+│ --checkpoint STR        A best.pt / last.pt (KartSim format), an SB3 model.zip, or           │
+│                         hf://<repo>/<file>. (default:                                        │
+│                         hf://daviddwlee84/kartsim-ppo-village_R01/best.pt)                   │
+│ --track STR             (default: village_R01)                                               │
+│ --sampled INT           Extra races with sampled (stochastic) actions, for P50/P95 and       │
+│                         finish rate. (default: 4)                                            │
+│ --ksv {None}|PATH       Also record the deterministic race as a KartSim ghost (.ksv) file.   │
+│                         (default: None)                                                      │
+│ --actions {None}|PATH   Also save the deterministic race's actions as JSON (replay with      │
+│                         `kartsim-gym replay`). (default: None)                               │
+│ --out {None}|PATH       Write the JSON report here as well. (default: None)                  │
+│ --engine {js,native}    Physics engine; native never falls back to JS (and cannot record     │
+│                         --ksv). (default: js)                                                │
+│ --manifest {None}|PATH  Write the run manifest here (default with --out: <out                │
+│                         stem>.manifest.json next to it). (default: None)                     │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────╯
 ```
 

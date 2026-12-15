@@ -24,6 +24,16 @@ User-visible changes and migration notes are recorded here.
   produced by KartSim's own `export_policy.py` and `race-probe.ts`, then checked
   and replayed. `kartsim-gym check-fingering [--replay]` runs KartSim's
   `fingering.py check` and optionally drives the file in the simulator.
+- Run manifests: `train-ppo`, `train-sb3`, `bench` and `evaluate` write a
+  `manifest.json` (code and KartSim commits, engine per process, exact env-server
+  argv, KRL1 header, sha256 of the track and resource packs, host, seeds,
+  command line) with throughput totals (wall-clock, decisions, physics ticks,
+  simulated seconds, rates), also added to `summary.json` and bench rows.
+  `hub-push` shows the manifest's provenance in the model card.
+- Optional MLflow tracking (`mlflow` extra, `--mlflow` or `KARTSIM_GYM_MLFLOW=1`,
+  `MLFLOW_TRACKING_URI`): params, per-update metrics, manifest and checkpoints.
+- `just update-upstream <sha>`: move the KartSim pin and run the regression
+  gates (setup, doctor, KRL1 header, upstream parity, smoke, bench); never commits.
 
 ### Changed
 

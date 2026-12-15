@@ -201,21 +201,29 @@ class Bench:
     envs_per_worker: int = 32
     seconds: float = 10.0
     engine: Literal["js", "native"] = "js"
+    manifest: Path | None = Path("runs/bench/manifest.json")
+    """Write the run manifest (hosts, env-server argv, per-row throughput) here; None to skip."""
 
     def run(self) -> int:
         import numpy as np
 
-        from kartsim_gym import KartSimVectorEnv
+        from kartsim_gym import KartSimVectorEnv, runtime
+        from kartsim_gym import manifest as run_manifest
 
-        rows = []
+        bench_started = time.time()
+        ws = runtime.workspace((self.track,))
+        record = run_manifest.collect("bench", workspace=ws, track=self.track, args=self)
+        rows, total = [], run_manifest.Throughput()
         for workers in self.workers:
             env = KartSimVectorEnv(
                 self.track,
                 num_workers=workers,
                 envs_per_worker=self.envs_per_worker,
                 engine=self.engine,
+                workspace=ws,
             )
             env.reset(seed=0)
+            record["envs"].append(run_manifest.describe_vector_env(env, f"workers={workers}"))
             rng = np.random.default_rng(0)
             highs = np.array([4, 3, 2, 2, 2])
             batch = [rng.integers(0, highs, size=(env.num_envs, 5)) for _ in range(64)]
@@ -224,6 +232,9 @@ class Bench:
                 env.step(batch[steps % 64])
                 steps += 1
             elapsed = time.time() - started
+            counted = run_manifest.Throughput()
+            counted.add(steps, env.num_envs, env.config.repeat)
+            total.add(steps, env.num_envs, env.config.repeat)
             rows.append(
                 {
                     "workers": workers,
@@ -234,10 +245,15 @@ class Bench:
                         steps * env.num_envs / elapsed * env.config.decision_seconds()
                     ),
                 }
+                | counted.totals(elapsed)
             )
             env.close()
             _err(f"{rows[-1]}")
-        _emit({"track": self.track, "engine": self.engine, "results": rows})
+        result = {"track": self.track, "engine": self.engine, "results": rows}
+        if self.manifest:
+            record["totals"], record["results"] = total.totals(time.time() - bench_started), rows
+            result["manifest"] = str(run_manifest.write(self.manifest, record))
+        _emit(result)
         return 0
 
 
@@ -280,12 +296,16 @@ class Evaluate:
     """Write the JSON report here as well."""
     engine: Literal["js", "native"] = "js"
     """Physics engine; native never falls back to JS (and cannot record --ksv)."""
+    manifest: Path | None = None
+    """Write the run manifest here (default with --out: <out stem>.manifest.json next to it)."""
 
     def run(self) -> int:
+        from kartsim_gym import manifest as run_manifest
         from kartsim_gym import runtime
         from kartsim_gym.config import EnvConfig
         from kartsim_gym.evaluate import Report, race, save_actions
 
+        started = time.time()
         path = _resolve_checkpoint(self.checkpoint)
         deterministic, sampled = _policies(path)
         ws = runtime.workspace((self.track,))
@@ -302,6 +322,13 @@ class Evaluate:
         if self.actions:
             save_actions(first, self.actions, track=self.track, config=EnvConfig())
             summary["actions"] = str(self.actions)
+        target = self.manifest or (
+            Path(self.out).with_name(Path(self.out).stem + ".manifest.json") if self.out else None
+        )
+        if target:
+            summary["manifest"] = str(
+                run_manifest.write(target, _eval_manifest(self, ws, path, races, summary, started))
+            )
         if self.out:
             Path(self.out).write_text(json.dumps(summary, indent=2, ensure_ascii=False), "utf-8")
         _emit(summary)
@@ -419,6 +446,8 @@ class HubPush:
         files = sorted(p.name for p in Path(self.folder).iterdir() if p.is_file())
         if self.dry_run:
             _err(f"would upload {files} to {self.repo_id} (private={self.private})")
+            if "manifest.json" in files:
+                _emit({"provenance": hub.card_provenance(self.folder)})
             return 0
         _emit(
             {
@@ -427,6 +456,52 @@ class HubPush:
             }
         )
         return 0
+
+
+def _eval_manifest(command, ws, checkpoint: Path, races, summary, started: float) -> dict:
+    from kartsim_gym import manifest as run_manifest
+    from kartsim_gym.config import EnvConfig
+
+    throughput = run_manifest.Throughput()
+    for result in races:
+        throughput.add(result.decisions, 1, EnvConfig().repeat)
+    trained = checkpoint.parent / run_manifest.FILENAME
+    if not trained.is_file() and command.checkpoint.startswith("hf://"):
+        repo = command.checkpoint[len("hf://") :].rpartition("/")[0]
+        try:  # a Hub repo pushed with its training manifest
+            from kartsim_gym import hub
+
+            trained = hub.download(repo, run_manifest.FILENAME)
+        except Exception:  # no manifest in that repo, or offline
+            pass
+    if not trained.is_file():  # SB3 layout: <out>/best/model.zip, manifest in <out>
+        trained = checkpoint.parent.parent / run_manifest.FILENAME
+    try:
+        trained_under = run_manifest.provenance(run_manifest.load(trained))
+    except (OSError, ValueError):
+        trained_under = None
+    record = run_manifest.collect(
+        "evaluate",
+        workspace=ws,
+        track=command.track,
+        args=command,
+        seeds={"eval": run_manifest.EVAL_SEED, "sampled": "unseeded (torch / numpy global RNG)"},
+        envs=[
+            run_manifest.eval_env_record(
+                ws, command.track, engine_requested=command.engine, engine=races[0].engine
+            )
+        ],
+        extra={
+            "checkpoint": {
+                "spec": command.checkpoint,
+                "sha256": run_manifest.file_sha256(checkpoint),
+                "trained_under": trained_under,
+            }
+        },
+    )
+    record["totals"] = throughput.totals(time.time() - started) | {"races": len(races)}
+    record["results"] = summary
+    return record
 
 
 def _resolve_checkpoint(spec: str) -> Path:

@@ -21,10 +21,11 @@ from stable_baselines3 import PPO
 from stable_baselines3.common.callbacks import BaseCallback
 from stable_baselines3.common.vec_env import VecNormalize
 
-from kartsim_gym import KartSimVectorEnv, runtime
+from kartsim_gym import KartSimVectorEnv, runtime, tracking
+from kartsim_gym import manifest as run_manifest
 from kartsim_gym.baselines.args import Sb3Args as Args
 from kartsim_gym.config import preset
-from kartsim_gym.evaluate import cpu_count, race
+from kartsim_gym.evaluate import EVAL_SEED, cpu_count, race
 from kartsim_gym.integrations.sb3 import KartSimSB3VecEnv
 
 INITIAL_BIAS = [0.0, 0.0, 0.0, -4.6, 0, 1.5, -0.5, 0.75, -0.75, 0.5, -0.5, 0.75, -0.75]
@@ -45,12 +46,40 @@ def sb3_policy(model: PPO, norm: VecNormalize, deterministic: bool = True):
 class TimedRaces(BaseCallback):
     """Score the policy every few minutes and keep the fastest model."""
 
-    def __init__(self, args: Args, workspace: Any, out: Path, deadline: float):
+    def __init__(
+        self,
+        args: Args,
+        workspace: Any,
+        out: Path,
+        deadline: float,
+        tracker: tracking.Tracker | None = None,
+        on_start: Any = None,
+    ):
         super().__init__()
         self.args, self.workspace, self.out, self.deadline = args, workspace, out, deadline
         self.next_race = time.time() + args.eval_minutes * 60
         self.best: float | None = None
         self.history: list[dict[str, Any]] = []
+        self.tracker = tracker or tracking.Tracker()
+        self.on_start = on_start
+        self.eval_decisions = 0
+        self._rollout_started = (time.time(), 0)
+
+    def _on_training_start(self) -> None:
+        if self.on_start is not None:  # the env servers run now: SB3 has reset the env
+            self.on_start()
+
+    def _on_rollout_start(self) -> None:
+        self._rollout_started = (time.time(), self.num_timesteps)
+
+    def _on_rollout_end(self) -> None:
+        # train/* still holds the previous update's values (SB3 dumps them after this hook).
+        started, steps = self._rollout_started
+        metrics = {
+            k: v for k, v in self.logger.name_to_value.items() if k.startswith(("train/", "race/"))
+        }
+        metrics["sps"] = (self.num_timesteps - steps) / max(1e-9, time.time() - started)
+        self.tracker.log_metrics(metrics, step=self.num_timesteps)
 
     def _race(self) -> None:
         norm = self.model.get_vec_normalize_env()
@@ -62,6 +91,10 @@ class TimedRaces(BaseCallback):
             "progress": result.progress,
         }
         self.history.append(row)
+        self.eval_decisions += result.decisions
+        self.tracker.log_metrics(
+            {"race_m": result.progress, "race_s": result.seconds}, step=self.num_timesteps
+        )
         self.logger.record("race/progress_m", result.progress)
         if result.seconds is not None:
             self.logger.record("race/seconds", result.seconds)
@@ -87,20 +120,45 @@ class TimedRaces(BaseCallback):
 
 
 def train(args: Args) -> dict[str, Any]:
+    """Train; writes ``best/``, ``last/``, ``summary.json`` and ``manifest.json``."""
+    with tracking.start(
+        args.mlflow, run_name=f"sb3-{args.track}", tags={"kind": "train-sb3"}
+    ) as tracker:
+        return _train(args, tracker)
+
+
+def _train(args: Args, tracker: tracking.Tracker) -> dict[str, Any]:
+    run_started = time.time()
     out = Path(args.out)
     (out / "best").mkdir(parents=True, exist_ok=True)
     workers = args.num_workers or max(1, min(16, cpu_count()))
     ws = runtime.workspace((args.track,))
-    venv = KartSimSB3VecEnv(
-        KartSimVectorEnv(
-            args.track,
-            num_workers=workers,
-            envs_per_worker=args.envs_per_worker,
-            config=preset(args.preset),
-            workspace=ws,
-            seed=args.seed,
-        )
+    config = preset(args.preset)
+    kart_env = KartSimVectorEnv(
+        args.track,
+        num_workers=workers,
+        envs_per_worker=args.envs_per_worker,
+        config=config,
+        workspace=ws,
+        seed=args.seed,
     )
+    venv = KartSimSB3VecEnv(kart_env)
+    seeds = {"sb3": args.seed, "env_reset": args.seed, "eval": EVAL_SEED}
+    record = run_manifest.collect(
+        "train-sb3", workspace=ws, track=args.track, args=args, seeds=seeds
+    )
+    manifest_path = run_manifest.write(out / run_manifest.FILENAME, record)
+    tracker.log_params({"args": record["command"]["args"]})
+
+    def describe_env() -> None:
+        record["envs"] = [
+            run_manifest.describe_vector_env(kart_env, args.preset),
+            run_manifest.eval_env_record(ws, args.track, label="eval"),
+        ]
+        run_manifest.write(manifest_path, record)
+        static = run_manifest.provenance(record)
+        tracker.log_params({"run": {k: v for k, v in static.items() if k != "presets"}})
+
     if args.init:
         norm = VecNormalize.load(str(Path(args.init).with_name("vecnormalize.pkl")), venv)
         model = PPO.load(args.init, env=norm, device=args.device)
@@ -135,7 +193,8 @@ def train(args: Args) -> dict[str, Any]:
             model.policy.action_net.bias.copy_(torch.tensor(INITIAL_BIAS))
     started = time.time()
     deadline = started + args.minutes * 60
-    callback = TimedRaces(args, ws, out, deadline)
+    callback = TimedRaces(args, ws, out, deadline, tracker, describe_env)
+    initial_timesteps = 0 if args.init is None else int(model.num_timesteps)
     model.learn(
         total_timesteps=10**12,
         callback=callback,
@@ -144,6 +203,12 @@ def train(args: Args) -> dict[str, Any]:
     )
     model.save(out / "last" / "model.zip")
     norm.save(str(out / "last" / "vecnormalize.pkl"))
+    throughput = run_manifest.Throughput()
+    throughput.add(
+        (int(model.num_timesteps) - initial_timesteps) // venv.num_envs,
+        venv.num_envs,
+        config.repeat,
+    )
     summary = {
         "track": args.track,
         "timesteps": int(model.num_timesteps),
@@ -151,9 +216,21 @@ def train(args: Args) -> dict[str, Any]:
         "best_s": callback.best,
         "races": callback.history,
         "envs": venv.num_envs,
+        "totals": throughput.totals(time.time() - run_started)
+        | {"eval_races": len(callback.history), "eval_decisions": callback.eval_decisions},
     }
     (out / "summary.json").write_text(json.dumps(summary, indent=2), "utf-8")
     norm.close()
+    record["totals"], record["results"] = summary["totals"], summary
+    run_manifest.write(manifest_path, record)
+    tracker.log_metrics(
+        {f"totals/{k}": v for k, v in summary["totals"].items()}, step=model.num_timesteps
+    )
+    for name in ("manifest.json", "summary.json"):
+        tracker.log_artifact(out / name)
+    for folder in ("best", "last"):
+        for name in ("model.zip", "vecnormalize.pkl"):
+            tracker.log_artifact(out / folder / name, f"checkpoints/{folder}")
     return summary
 
 

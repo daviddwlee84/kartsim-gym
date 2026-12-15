@@ -40,6 +40,8 @@ class PpoArgs:
     target_seconds: float | None = None
     """Stop early once the deterministic race is this fast."""
     config_overrides: dict[str, float] = field(default_factory=dict)
+    mlflow: bool = False
+    """Log params, per-update metrics and artifacts to MLflow (mlflow extra; or KARTSIM_GYM_MLFLOW=1)."""
 
 
 @dataclass
@@ -67,3 +69,5 @@ class Sb3Args:
     """Wall-clock minutes between timed races."""
     seed: int = 1
     device: str = "cpu"
+    mlflow: bool = False
+    """Log params, per-update metrics and artifacts to MLflow (mlflow extra; or KARTSIM_GYM_MLFLOW=1)."""

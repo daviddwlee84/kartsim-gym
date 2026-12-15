@@ -160,9 +160,66 @@ A checkout at a different commit gets a warning
 (`KARTSIM_GYM_STRICT_UPSTREAM=1` makes it an error): the protocol is checked at
 start-up (82 observations, 96 actions), but rewards may differ.
 
-To move the pin: change `KARTSIM_COMMIT`, run `kartsim-gym setup` and the full
-test suite (the parity test compares against the new trainer), then note the
-change in `CHANGELOG.md`.
+To move the pin, see [Moving the KartSim pin](#moving-the-kartsim-pin).
+
+## Reproducibility
+
+KartSim changes physics, rewards and the observation schema between commits,
+and a checkpoint alone does not say which version it was trained under. So
+`train-ppo`, `train-sb3`, `bench` and `evaluate --out` each write a
+`manifest.json` (`evaluate` writes `<out>.manifest.json`; `bench` writes
+`runs/bench/manifest.json`, `--manifest` to change either) holding:
+
+- kartsim-gym's version and git commit (`-dirty` with uncommitted changes), the
+  pinned KartSim commit and the one actually checked out;
+- per env-server process: engine requested and engine that ran, seed, the exact
+  `env-server` argv and the KRL1 header (obs dim, actions, lap length); tick
+  length, action repeat, workers x races and the full `EnvConfig` per stage;
+- sha256 of the extracted track, `kart-profiles.json`, the bundled
+  `env-server.mjs` and every resource pack in the workspace: hashes only, never
+  the data, so the file is safe to publish;
+- Python, Node.js, OS and CPU, seeds and the command line (no install or
+  checkout paths; the home directory is written as `~`);
+- `totals`: wall-clock, env steps, decisions, physics ticks, simulated seconds,
+  decisions/s and ticks/s. `summary.json` and the bench rows carry the same
+  totals, so throughput compares across repeat and worker settings.
+
+`evaluate` also records the checkpoint's sha256 and, when the checkpoint sits
+next to its training `manifest.json`, what it was trained under. `hub-push`
+uploads `manifest.json` with the checkpoint and shows its key fields in the
+model card (`--dry-run` prints them).
+
+**Experiment tracking (optional).** With the `mlflow` extra
+(`pip install "kartsim-gym[mlflow]"`), `train-ppo --mlflow` / `train-sb3 --mlflow`
+(or `KARTSIM_GYM_MLFLOW=1`) log the arguments and provenance as params, every
+update's metrics (decisions/s, entropy, KL, losses, race times), and the
+manifest, summary, progress log and checkpoints as artifacts. The server is
+MLflow's `MLFLOW_TRACKING_URI` (also read from `.env`); unset, runs go to
+`./mlflow.db` and `./mlruns`. Without the flag, MLflow is never imported.
+
+### Moving the KartSim pin
+
+```bash
+just update-upstream <sha> --dry-run                    # the plan; changes nothing
+just update-upstream <sha> --kartsim-root /path/to/KartSim   # a checkout already at <sha>
+just update-upstream <sha>                              # or clone <sha> into the cache
+```
+
+The recipe rewrites `KARTSIM_COMMIT`, prepares a workspace for that commit
+(`~/.cache/kartsim-gym/work-<sha>`), then runs the regression gates in fresh
+interpreters with `KARTSIM_GYM_STRICT_UPSTREAM=1`: `setup`, `doctor`, the KRL1
+header (82 observations, 96 actions, a lap length), the byte-for-byte parity
+test against the new `train.Worker` (needs the `torch` extra), `smoke` and a
+3-second `bench`. It prints a pass/fail table and exits 4 on any failure, and it
+never commits nor moves an existing checkout. When every gate passes: add a
+`CHANGELOG.md` entry and commit the one-line pin change.
+
+If KartSim is a git submodule of a superproject that also holds this package,
+its gitlink moves *with* the pin: after the kartsim-gym commit is pushed, check
+out `<sha>` in the KartSim submodule (`GIT_LFS_SKIP_SMUDGE=1`), then record both
+gitlinks (KartSim at `<sha>`, kartsim-gym at the pin commit) in a single outer
+commit, so no checkout of the superproject ever pairs a pin with a different
+KartSim.
 
 ## Engines
 

@@ -67,6 +67,12 @@ parity CHECKPOINT="":
     KARTSIM_GYM_REQUIRE_NATIVE=1 KARTSIM_GYM_PARITY_CHECKPOINT="{{CHECKPOINT}}" \
         uv run pytest -m kartsim tests/test_native_parity.py -v -rs
 
+# Gates: setup, doctor, KRL1 header, upstream parity, smoke, short bench. --dry-run prints
+# the plan; --kartsim-root PATH uses a checkout already at SHA. README: "Moving the KartSim pin".
+# Move the KartSim pin to SHA and run the regression gates. Never commits.
+update-upstream SHA *ARGS:
+    uv run python scripts/update_upstream.py {{SHA}} {{ARGS}}
+
 build:
     uv build
 

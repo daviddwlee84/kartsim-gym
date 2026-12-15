@@ -58,12 +58,15 @@ src/kartsim_gym/
   evaluate.py       timed races, KSV ghost, action save / replay
   fingering.py      standard 指法 export / check / replay via upstream tools
   hub.py            Hugging Face Hub push / download + model card
+  manifest.py       run manifest.json: commits, engines, argv, KRL1 header, hashes, totals
+  tracking.py       optional MLflow tracking (no-op and import-free when off)
   _log.py           loguru setup; called by entry points, never at import
   settings.py       pydantic-settings; defaults < .env < environment
   cli/              one dataclass per subcommand
 notebooks/colab/    quickstart.ipynb (Open in Colab)
 tests/              unit tests run anywhere; `kartsim` marker needs a workspace
 scripts/            repo helpers, NOT importable from the package
+                    (update_upstream.py: `just update-upstream <sha>`, pin move + gates)
 ```
 
 ## Hard constraints
@@ -75,6 +78,8 @@ scripts/            repo helpers, NOT importable from the package
   matching `train.Worker`; `tests/test_integration.py::test_parity_with_upstream_worker`
   proves it byte for byte. Run it (needs `kartsim-gym setup`) after touching
   `config.py`, `protocol.py`, `backend.py` or the pin.
+  Move the pin only with `just update-upstream <sha>` (it runs that test and the
+  other gates); it never commits.
 - **No silent engine fallback.** A native request that falls back to JS must
   raise unless the caller opted in. `just parity` (JS vs native, byte for byte)
   must pass after touching `backend.py`, the native build or the pin.
@@ -202,17 +207,20 @@ usage: kartsim-gym bench [-h] [BENCH OPTIONS]
 
 Simulation throughput with random actions, for a few worker counts.
 
-╭─ options ────────────────────────────────────────╮
-│ -h, --help       show this help message and exit │
-│ --track STR      (default: village_R01)          │
-│ --workers [INT [INT ...]]                        │
-│                  (default: 1 2)                  │
-│ --envs-per-worker INT                            │
-│                  (default: 32)                   │
-│ --seconds FLOAT  (default: 10.0)                 │
-│ --engine {js,native}                             │
-│                  (default: js)                   │
-╰──────────────────────────────────────────────────╯
+╭─ options ────────────────────────────────────────────────────────────────────────────────────╮
+│ -h, --help       show this help message and exit                                             │
+│ --track STR      (default: village_R01)                                                      │
+│ --workers [INT [INT ...]]                                                                    │
+│                  (default: 1 2)                                                              │
+│ --envs-per-worker INT                                                                        │
+│                  (default: 32)                                                               │
+│ --seconds FLOAT  (default: 10.0)                                                             │
+│ --engine {js,native}                                                                         │
+│                  (default: js)                                                               │
+│ --manifest {None}|PATH                                                                       │
+│                  Write the run manifest (hosts, env-server argv, per-row throughput) here;   │
+│                  None to skip. (default: runs/bench/manifest.json)                           │
+╰──────────────────────────────────────────────────────────────────────────────────────────────╯
 ```
 
 ### `train-ppo`
@@ -256,6 +264,9 @@ Train the single-file PPO (KartSim's trainer, re-implemented). Needs the torch e
 │                  Stop early once the deterministic race is this fast. (default: None)        │
 │ --config-overrides [STR FLOAT [STR FLOAT ...]]                                               │
 │                  (default: )                                                                 │
+│ --mlflow, --no-mlflow                                                                        │
+│                  Log params, per-update metrics and artifacts to MLflow (mlflow extra; or    │
+│                  KARTSIM_GYM_MLFLOW=1). (default: False)                                     │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────╯
 ```
 
@@ -289,6 +300,8 @@ Train Stable-Baselines3 PPO. Needs the sb3 extra.
 │ --eval-minutes FLOAT   Wall-clock minutes between timed races. (default: 2.0)                │
 │ --seed INT             (default: 1)                                                          │
 │ --device STR           (default: cpu)                                                        │
+│ --mlflow, --no-mlflow  Log params, per-update metrics and artifacts to MLflow (mlflow extra; │
+│                        or KARTSIM_GYM_MLFLOW=1). (default: False)                            │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────╯
 ```
 
@@ -301,20 +314,22 @@ usage: kartsim-gym evaluate [-h] [EVALUATE OPTIONS]
 Timed races from the official start: one deterministic, plus sampled ones.
 
 ╭─ options ────────────────────────────────────────────────────────────────────────────────────╮
-│ -h, --help             show this help message and exit                                       │
-│ --checkpoint STR       A best.pt / last.pt (KartSim format), an SB3 model.zip, or            │
-│                        hf://<repo>/<file>. (default:                                         │
-│                        hf://daviddwlee84/kartsim-ppo-village_R01/best.pt)                    │
-│ --track STR            (default: village_R01)                                                │
-│ --sampled INT          Extra races with sampled (stochastic) actions, for P50/P95 and finish │
-│                        rate. (default: 4)                                                    │
-│ --ksv {None}|PATH      Also record the deterministic race as a KartSim ghost (.ksv) file.    │
-│                        (default: None)                                                       │
-│ --actions {None}|PATH  Also save the deterministic race's actions as JSON (replay with       │
-│                        `kartsim-gym replay`). (default: None)                                │
-│ --out {None}|PATH      Write the JSON report here as well. (default: None)                   │
-│ --engine {js,native}   Physics engine; native never falls back to JS (and cannot record      │
-│                        --ksv). (default: js)                                                 │
+│ -h, --help              show this help message and exit                                      │
+│ --checkpoint STR        A best.pt / last.pt (KartSim format), an SB3 model.zip, or           │
+│                         hf://<repo>/<file>. (default:                                        │
+│                         hf://daviddwlee84/kartsim-ppo-village_R01/best.pt)                   │
+│ --track STR             (default: village_R01)                                               │
+│ --sampled INT           Extra races with sampled (stochastic) actions, for P50/P95 and       │
+│                         finish rate. (default: 4)                                            │
+│ --ksv {None}|PATH       Also record the deterministic race as a KartSim ghost (.ksv) file.   │
+│                         (default: None)                                                      │
+│ --actions {None}|PATH   Also save the deterministic race's actions as JSON (replay with      │
+│                         `kartsim-gym replay`). (default: None)                               │
+│ --out {None}|PATH       Write the JSON report here as well. (default: None)                  │
+│ --engine {js,native}    Physics engine; native never falls back to JS (and cannot record     │
+│                         --ksv). (default: js)                                                │
+│ --manifest {None}|PATH  Write the run manifest here (default with --out: <out                │
+│                         stem>.manifest.json next to it). (default: None)                     │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────╯
 ```
 

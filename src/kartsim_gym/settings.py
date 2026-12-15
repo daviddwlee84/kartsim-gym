@@ -38,3 +38,12 @@ class Settings(BaseSettings):
 
     log_level: str = "INFO"
     log_json: bool = False
+
+    mlflow: bool = False
+    """Log every training run to MLflow (needs the ``mlflow`` extra); ``--mlflow`` does it per run."""
+
+    mlflow_experiment: str = "kartsim-gym"
+    """MLflow experiment the runs are logged under."""
+
+    mlflow_tracking_uri: str | None = Field(default=None, validation_alias="MLFLOW_TRACKING_URI")
+    """MLflow's own ``MLFLOW_TRACKING_URI``, also honoured from ``.env``; unset = ``./mlflow.db``."""

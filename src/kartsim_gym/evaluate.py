@@ -26,6 +26,9 @@ from kartsim_gym.protocol import OUTCOMES
 
 Policy = Callable[[NDArray[np.float32]], NDArray[np.int64]]
 
+EVAL_SEED = 999
+"""Seed of the one-race env server a timed race runs in."""
+
 
 @dataclass
 class Race:
@@ -77,7 +80,7 @@ def race(
         workspace,
         track,
         1,
-        999,
+        EVAL_SEED,
         config,
         mode="eval",
         engine=engine,

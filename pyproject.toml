@@ -43,6 +43,12 @@ torch = [
 hub = [
     "huggingface-hub>=0.25",
 ]
+# Experiment tracking (`--mlflow`); sqlalchemy + alembic back the default ./mlflow.db store.
+mlflow = [
+    "alembic>=1.8",
+    "mlflow-skinny>=2.10",
+    "sqlalchemy>=1.4",
+]
 all = ["kartsim-gym[sb3,torch,hub]"]
 
 # PEP 735 dependency groups, NOT [project.optional-dependencies]: an extra is
@@ -106,8 +112,8 @@ extend-immutable-calls = ["pathlib.Path"]
 "notebooks/*" = ["E402", "F401", "B018"]
 
 [tool.ty.analysis]
-# Optional extras (sb3, hub): the lint job installs only the core dependencies.
-allowed-unresolved-imports = ["stable_baselines3.**", "huggingface_hub.**", "huggingface_hub"]
+# Optional extras (sb3, hub, mlflow): the lint job installs only the core dependencies.
+allowed-unresolved-imports = ["torch", "torch.**", "stable_baselines3.**", "huggingface_hub.**", "huggingface_hub", "mlflow", "mlflow.**"]
 
 [tool.ty.src]
 # The torch training loops trip ty on nn.Module buffers (typed Tensor | Module); they are covered by smoke runs.
