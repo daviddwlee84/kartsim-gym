@@ -269,16 +269,18 @@ usage: kartsim-gym hub-push [-h] [HUB-PUSH OPTIONS] PATH
 
 Upload a folder (best.pt, eval.json, ...) to the Hugging Face Hub with a generated model card.
 
-╭─ positional arguments ───────────────────────────────────────────────────╮
-│ PATH                     folder (required)                               │
-╰──────────────────────────────────────────────────────────────────────────╯
-╭─ options ────────────────────────────────────────────────────────────────╮
-│ -h, --help               show this help message and exit                 │
-│ --repo-id STR            (default: daviddwlee84/kartsim-ppo-village_R01) │
-│ --track STR              (default: village_R01)                          │
-│ --private, --no-private  (default: False)                                │
-│ --dry-run, --no-dry-run  (default: False)                                │
-╰──────────────────────────────────────────────────────────────────────────╯
+╭─ positional arguments ───────────────────────────────────────────────────────────────────────╮
+│ PATH                     folder (required)                                                   │
+╰──────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ options ────────────────────────────────────────────────────────────────────────────────────╮
+│ -h, --help               show this help message and exit                                     │
+│ --repo-id STR            (default: daviddwlee84/kartsim-ppo-village_R01)                     │
+│ --track STR              (default: village_R01)                                              │
+│ --private, --no-private  (default: False)                                                    │
+│ --notes {None}|PATH      Markdown file inserted into the model card (training details,       │
+│                          caveats). (default: None)                                           │
+│ --dry-run, --no-dry-run  (default: False)                                                    │
+╰──────────────────────────────────────────────────────────────────────────────────────────────╯
 ```
 
 ### `info`

@@ -16,9 +16,14 @@ from kartsim_gym._upstream import KARTSIM_COMMIT
 DEFAULT_REPO = "daviddwlee84/kartsim-ppo-village_R01"
 
 
-def model_card(repo_id: str, track: str, evaluation: dict[str, Any], notes: str = "") -> str:
+def _seconds(value: float | None) -> str:
+    return f"{value:.3f} s" if value else "-"
+
+
+def model_card(repo_id: str, track: str, evaluation: dict[str, Any], notes: str | None = "") -> str:
     det = evaluation.get("deterministic_s")
     rate = evaluation.get("finish_rate")
+    races = evaluation.get("races")
     return f"""---
 library_name: pytorch
 tags:
@@ -38,7 +43,8 @@ PPO policy for the **{track}** time attack in [KartSim](https://github.com/kbl13
 |---|---|
 | Track | `{track}` (practice kart, solo, CN speed standard) |
 | Deterministic race | {f"{det:.3f} s" if det else "did not finish"} |
-| Finish rate (deterministic + sampled races) | {f"{rate:.0%}" if rate is not None else "-"} |
+| Finish rate ({races or "?"} races: 1 deterministic + sampled) | {f"{rate:.0%}" if rate is not None else "-"} |
+| Sampled races: best / P50 / P95 | {_seconds(evaluation.get("best_s"))} / {_seconds(evaluation.get("p50_s"))} / {_seconds(evaluation.get("p95_s"))} |
 | KartSim commit | `{KARTSIM_COMMIT}` |
 | Observation / actions | 82 state features / heads `[4, 3, 2, 2, 2]` (96 flat ids) |
 | Decision interval | 32 ms (repeat 2) |
@@ -57,7 +63,7 @@ policy, _ = load(download("{repo_id}"))
 print(race(policy.as_policy(), runtime.workspace(("{track}",)), "{track}"))
 ```
 
-{notes}
+{notes or ""}
 
 ## Not affiliated
 
@@ -73,7 +79,7 @@ def push(
     track: str = "village_R01",
     evaluation: dict[str, Any] | None = None,
     private: bool = False,
-    notes: str = "",
+    notes: str | None = "",
 ) -> str:
     """Upload every file in ``folder`` plus a generated README.md; returns the repo URL."""
     from huggingface_hub import HfApi

@@ -80,15 +80,25 @@ KartSim's own timed races.
 On `village_R01` (城镇 高速公路 / Village Highway, 2 laps, 7.4 km). KartSim's
 published best for this track is about 97.8 s.
 
-| Policy | Training | Deterministic race | Finish rate (sampled) |
-|---|---|---|---|
-| Pretrained single-file PPO (Hub: [`daviddwlee84/kartsim-ppo-village_R01`](https://huggingface.co/daviddwlee84/kartsim-ppo-village_R01)) | 3 h, 8 processes on an M-series Mac | see the model card | see the model card |
-| single-file PPO, from scratch | 4 min, 6 processes | 138.3 s | 4/4 |
+| Policy | Training | Deterministic race | Sampled races (20): P50 / P95 | Finish rate |
+|---|---|---|---|---|
+| Pretrained single-file PPO, [`best.pt` on the Hub](https://huggingface.co/daviddwlee84/kartsim-ppo-village_R01) | 3 h, 8 processes x 32 races, 160 M decisions, 10-core Apple M-series | **102.640 s** | 104.224 s / 105.072 s | 21/21 |
+| same run, `last.pt` | (end of training) | 103.168 s | 103.760 s / 104.528 s | 21/21 |
+| single-file PPO from scratch | 4 min, 6 processes | 138.3 s | 144.0 s / 146.8 s | 4/4 |
+| single-file PPO from scratch | 1.5 min, 2 processes (Colab-sized) | 184.0 s (first finish, at 1.1 min) | - | - |
 
-Simulator throughput (JS engine, random actions, Apple M-series): ~19k
-decisions/s per process, ~33k with 4 processes; PPO training runs at about
-14k decisions/s overall with 6 processes. The free Colab runtime has 2 cores:
-expect roughly a quarter of that.
+The pretrained policy is within 5% of KartSim's best; its race telemetry shows
+boost 87% of the time, 98 drifts and no wall contact.
+
+Simulator throughput (JS engine, random actions):
+
+| Machine | 1 process | 2 processes | 4 processes |
+|---|---|---|---|
+| Apple M-series (10 cores) | ~19k decisions/s | - | ~33k |
+| GitHub Actions `ubuntu-latest` (2 vCPU, like free Colab) | ~6.4k | ~10.9k | - |
+
+PPO training runs at about 15k decisions/s overall with 8 processes on the
+Mac, and about 3.5-4k with 2 processes (a free Colab runtime).
 
 ## How it depends on KartSim
 

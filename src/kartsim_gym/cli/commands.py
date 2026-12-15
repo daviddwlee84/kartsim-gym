@@ -324,6 +324,8 @@ class HubPush:
     repo_id: str = "daviddwlee84/kartsim-ppo-village_R01"
     track: str = "village_R01"
     private: bool = False
+    notes: Path | None = None
+    """Markdown file inserted into the model card (training details, caveats)."""
     dry_run: bool = False
 
     def run(self) -> int:
