@@ -86,6 +86,7 @@ published best for this track is about 97.8 s.
 | same run, `last.pt` | (end of training) | 103.168 s | 103.760 s / 104.528 s | 21/21 |
 | single-file PPO from scratch | 4 min, 6 processes | 138.3 s | 144.0 s / 146.8 s | 4/4 |
 | single-file PPO from scratch | 1.5 min, 2 processes (Colab-sized) | 184.0 s (first finish, at 1.1 min) | - | - |
+| single-file PPO from scratch, on Colab | 5 min, free CPU runtime | 152.3 s (first finish, at 5.2 min) | - | - |
 
 The pretrained policy is within 5% of KartSim's best; its race telemetry shows
 boost 87% of the time, 98 drifts and no wall contact.
@@ -95,10 +96,14 @@ Simulator throughput (JS engine, random actions):
 | Machine | 1 process | 2 processes | 4 processes |
 |---|---|---|---|
 | Apple M-series (10 cores) | ~19k decisions/s | - | ~33k |
-| GitHub Actions `ubuntu-latest` (2 vCPU, like free Colab) | ~6.4k | ~10.9k | - |
+| GitHub Actions `ubuntu-latest` (2 vCPU) | ~6.4k | ~10.9k | - |
+| Google Colab free CPU runtime (2 vCPU, 12 GB) | - | ~2-3k | - |
 
 PPO training runs at about 15k decisions/s overall with 8 processes on the
-Mac, and about 3.5-4k with 2 processes (a free Colab runtime).
+Mac, and about 1k on the free Colab runtime (measured with `just colab-test`:
+the first finished race, 152.3 s, came after 5.2 minutes of training from
+scratch). On Colab, loading the pretrained policy or fine-tuning it is the fast
+path; a Colab Pro high-RAM runtime (8 vCPU) trains several times faster.
 
 ## How it depends on KartSim
 

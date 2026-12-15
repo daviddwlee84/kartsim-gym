@@ -125,7 +125,7 @@ def main(argv: list[str] | None = None) -> int:
         action="append",
         default=[],
         metavar="REMOTE",
-        help="file to download afterwards, relative to /content (repeatable)",
+        help="file to download afterwards, relative to /content, into OUT/files/ (repeatable)",
     )
     parser.add_argument(
         "--out", type=Path, default=Path("runs") / f"colab-{time.strftime('%Y%m%d-%H%M%S')}"
@@ -189,7 +189,8 @@ def main(argv: list[str] | None = None) -> int:
                 failed = True
                 break
         for remote in args.fetch:
-            target = args.out / Path(remote).name
+            target = args.out / "files" / remote  # keep the path: names can collide
+            target.parent.mkdir(parents=True, exist_ok=True)
             proc = colab.run("download", "-s", args.session, f"/content/{remote}", str(target))
             log(f"fetched {remote}: {'ok' if proc.returncode == 0 else proc.stderr.strip()[-200:]}")
     finally:
