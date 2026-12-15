@@ -147,9 +147,11 @@ field and index; with a checkpoint it also races the policy on both engines.
 | Platform | Math check | Step parity (54k decisions) | `best.pt` race | 1 process | 2 processes |
 |---|---|---|---|---|---|
 | Apple M-series, arm64 (JS / native) | 0 of 5.2 M different | identical | 102.640 s / 102.640 s | ~18k / ~58k decisions/s | ~34k / ~109k |
+| GitHub Actions `ubuntu-latest`, x86-64, clang++ (JS / native) | 0 of 5.2 M different | identical | 102.640 s / 102.640 s | ~8-12k / ~31-44k | ~15-21k / ~61-84k |
 
 (`kartsim-gym bench --workers 1 2 --engine js|native`, 32 races per process,
-on a shared machine.)
+on a shared machine; the Linux row is two CI runs. CI runs the build and the
+parity test on every push. Windows is untested.)
 
 ## Development
 
