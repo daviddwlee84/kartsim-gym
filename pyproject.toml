@@ -105,6 +105,10 @@ extend-immutable-calls = ["pathlib.Path"]
 # unused names and imports that cannot be hoisted to the top of the file.
 "notebooks/*" = ["E402", "F401", "B018"]
 
+[tool.ty.analysis]
+# Optional extras (sb3, hub): the lint job installs only the core dependencies.
+allowed-unresolved-imports = ["stable_baselines3.**", "huggingface_hub.**", "huggingface_hub"]
+
 [tool.ty.src]
 # The torch training loops trip ty on nn.Module buffers (typed Tensor | Module); they are covered by smoke runs.
 exclude = ["src/kartsim_gym/baselines/ppo.py", "src/kartsim_gym/baselines/sb3_ppo.py"]
