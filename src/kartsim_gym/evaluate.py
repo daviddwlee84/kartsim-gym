@@ -58,10 +58,12 @@ def race(
     fallback: bool = False,
     ksv: Path | None = None,
     ksv_name: str = "kartsim-gym",
+    ksv_partial: bool = False,
 ) -> Race:
     """One race from the official start. ``ksv`` records it as a KartSim ghost file (JS engine only).
 
     ``engine="native"`` raises when the C++ engine cannot run the race, unless ``fallback``.
+    The ghost is written only for a finished race unless ``ksv_partial`` is set.
     """
     config = config or EnvConfig()
     extra: dict[str, str] = {}
@@ -75,6 +77,8 @@ def race(
             "KART_KSV_NAME": ksv_name,
             "KART_KSV_KART": str(config.kart),
         }
+        if ksv_partial:
+            extra["KART_KSV_PARTIAL"] = "1"
         engine = "js"
     with KRL1Process(
         workspace,

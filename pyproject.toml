@@ -49,7 +49,10 @@ mlflow = [
     "mlflow-skinny>=2.10",
     "sqlalchemy>=1.4",
 ]
-all = ["kartsim-gym[sb3,torch,hub]"]
+render = [
+    "matplotlib>=3.7",
+]
+all = ["kartsim-gym[sb3,torch,hub,render]"]
 
 # PEP 735 dependency groups, NOT [project.optional-dependencies]: an extra is
 # published to PyPI and installable by your users; a group is local-only dev
@@ -112,8 +115,20 @@ extend-immutable-calls = ["pathlib.Path"]
 "notebooks/*" = ["E402", "F401", "B018"]
 
 [tool.ty.analysis]
-# Optional extras (sb3, hub, mlflow): the lint job installs only the core dependencies.
-allowed-unresolved-imports = ["torch", "torch.**", "stable_baselines3.**", "huggingface_hub.**", "huggingface_hub", "mlflow", "mlflow.**"]
+# Optional extras (sb3, hub, mlflow, render): the lint job installs only the core dependencies.
+allowed-unresolved-imports = [
+    "torch",
+    "torch.**",
+    "stable_baselines3.**",
+    "huggingface_hub.**",
+    "huggingface_hub",
+    "mlflow",
+    "mlflow.**",
+    "matplotlib.**",
+    "matplotlib",
+    "PIL.**",
+    "PIL",
+]
 
 [tool.ty.src]
 # The torch training loops trip ty on nn.Module buffers (typed Tensor | Module); they are covered by smoke runs.

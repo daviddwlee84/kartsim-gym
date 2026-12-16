@@ -23,6 +23,7 @@ from kartsim_gym.cli.commands import (
     ExportFingering,
     HubPush,
     Info,
+    Render,
     Replay,
     Setup,
     Smoke,
@@ -42,6 +43,7 @@ Command = (
     | Replay
     | ExportFingering
     | CheckFingering
+    | Render
     | HubPush
     | Info
 )

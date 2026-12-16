@@ -58,7 +58,7 @@ jobs:
           path: ~/.cache/kartsim-gym
           key: kartsim-${{ steps.pin.outputs.sha }}-${{ hashFiles('src/kartsim_gym/build.py', 'src/kartsim_gym/assets.py') }}
           restore-keys: kartsim-${{ steps.pin.outputs.sha }}-
-      - run: uv sync --locked --extra torch --extra hub
+      - run: uv sync --locked --extra torch --extra hub --extra render
       # --native: KartSim's C++ engine, built into the (cached) workspace, plus its Math.* check
       # against this runner's Node.js. Upstream only ran it on Apple Silicon; this is x86-64.
       - run: uv run kartsim-gym setup --tracks village_R01 --native

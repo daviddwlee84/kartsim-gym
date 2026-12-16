@@ -34,6 +34,12 @@ User-visible changes and migration notes are recorded here.
   `MLFLOW_TRACKING_URI`): params, per-update metrics, manifest and checkpoints.
 - `just update-upstream <sha>`: move the KartSim pin and run the regression
   gates (setup, doctor, KRL1 header, upstream parity, smoke, bench); never commits.
+- `kartsim-gym render` / `kartsim_gym.render.render_race`: top-down race video
+  (MP4 via ffmpeg, GIF fallback) of a checkpoint, an action file or a `.ksv`
+  ghost, with clock, speed, lap and held keys; `--versus` draws more races on
+  the same map. New `render` extra (matplotlib), included in `all`. The
+  Colab notebook shows the pretrained race inline.
+- `evaluate.race(..., ksv_partial=True)` also writes the ghost of an unfinished race.
 
 ### Changed
 

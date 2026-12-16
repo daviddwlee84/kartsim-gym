@@ -103,3 +103,19 @@ def test_parity_with_upstream_worker(workspace) -> None:
     finally:
         ref.close()
         ours.close()
+
+
+def test_render_short_clip(workspace, tmp_path) -> None:
+    """A forward-only race, recorded as a ghost and drawn on the real road map."""
+    pytest.importorskip("matplotlib")
+    from kartsim_gym import render
+
+    forward = lambda obs: np.array([[0, 1, 0, 0, 0]])  # noqa: E731
+    trajectory = render.race_trajectory(forward, workspace, TRACK, label="forward")
+    assert len(trajectory.actions) > 0 and trajectory.t_ms[-1] > 2000
+    road = render.track_map(workspace, TRACK)
+    assert road.floor.shape[0] > 100 and road.laps == 2
+    x0, x1, y0, y1 = road.bounds()
+    assert np.all((trajectory.xy >= [x0 - 50, y0 - 50]) & (trajectory.xy <= [x1 + 50, y1 + 50]))
+    info = render.render(trajectory, road, tmp_path / "clip.mp4", height=240, duration_s=2)
+    assert info.bytes > 0 and info.frames == 41  # 2 s at 20 fps, from 1 s before START

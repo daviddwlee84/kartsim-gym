@@ -48,7 +48,7 @@ flag.
 
 ```console
 $ kartsim-gym --help
-usage: kartsim-gym [-h] {setup,doctor,smoke,bench,train-ppo,train-sb3,evaluate,replay,export-fingering,check-fingering,hub-push,info}
+usage: kartsim-gym [-h] {setup,doctor,smoke,bench,train-ppo,train-sb3,evaluate,replay,export-fingering,check-fingering,render,hub-push,info}
 
 ╭─ options ────────────────────────────────────────────────────────────────────────────────────╮
 │ -h, --help            show this help message and exit                                        │
@@ -73,6 +73,8 @@ usage: kartsim-gym [-h] {setup,doctor,smoke,bench,train-ppo,train-sb3,evaluate,r
 │                       JSON for the AI 榜.                                                     │
 │   • check-fingering   Check a fingering file with KartSim's `fingering.py check`; optionally │
 │                       replay it in the simulator.                                            │
+│   • render            Draw one race as a top-down video (MP4; GIF without ffmpeg). Needs the │
+│                       render extra.                                                          │
 │   • hub-push          Upload a folder (best.pt, eval.json, ...) to the Hugging Face Hub with │
 │                       a generated model card.                                                │
 │   • info              Print the resolved configuration as JSON.                              │
@@ -319,6 +321,36 @@ Check a fingering file with KartSim's `fingering.py check`; optionally replay it
 │ -h, --help             show this help message and exit                                       │
 │ --replay, --no-replay  Also drive the file in the simulator (AI 榜 dual-boost rule) and       │
 │                        report its race time. (default: False)                                │
+╰──────────────────────────────────────────────────────────────────────────────────────────────╯
+```
+
+### `render`
+
+```console
+$ kartsim-gym render --help
+usage: kartsim-gym render [-h] [RENDER OPTIONS]
+
+Draw one race as a top-down video (MP4; GIF without ffmpeg). Needs the render extra.
+
+╭─ options ────────────────────────────────────────────────────────────────────────────────────╮
+│ -h, --help                show this help message and exit                                    │
+│ --checkpoint {None}|STR   Race this checkpoint (best.pt, model.zip or hf://<repo>/<file>)    │
+│                           and draw it. (default: None)                                       │
+│ --actions {None}|PATH     Replay an actions file (`kartsim-gym evaluate --actions`) and draw │
+│                           it; its track wins. (default: None)                                │
+│ --ksv {None}|PATH         Draw a KartSim ghost file (no key display: a ghost has no inputs). │
+│                           (default: None)                                                    │
+│ --versus [STR [STR ...]]  More races drawn alongside the first: .ksv, actions .json or       │
+│                           checkpoints. (default: )                                           │
+│ --out PATH                .mp4 (needs ffmpeg) or .gif. (default: race.mp4)                   │
+│ --track STR               (default: village_R01)                                             │
+│ --fps FLOAT               (default: 20.0)                                                    │
+│ --speed FLOAT             Playback speed (2 = twice real time). (default: 1.0)               │
+│ --height INT              Video height in pixels; the width is 16:9. (default: 540)          │
+│ --start {None}|FLOAT      First race second to show (default: one second before START).      │
+│                           (default: None)                                                    │
+│ --duration {None}|FLOAT   Seconds of race to show (default: until two seconds after the      │
+│                           finish). (default: None)                                           │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────╯
 ```
 

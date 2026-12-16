@@ -77,6 +77,38 @@ kartsim-gym export-fingering --checkpoint runs/ppo/best.pt --out best-fingering.
 always uses the official standing start, 2 laps and no practice shaping, like
 KartSim's own timed races.
 
+## Watching a race
+
+`kartsim-gym render` draws a race as a top-down video: the road from the
+track's own geometry, the kart with a short trail, and a HUD with the race
+clock, speed, lap, progress, drift/boost state and the keys held at each
+moment (laid out like the KartSim client's AI key overlay). It needs the
+`render` extra (matplotlib; included in `all`) and `ffmpeg` for MP4, otherwise
+it writes a GIF.
+
+```bash
+kartsim-gym render --checkpoint runs/ppo/best.pt --out race.mp4      # race it, then draw it
+kartsim-gym render --actions best.json --versus runs/ppo/last.pt     # two karts on one map
+kartsim-gym render --ksv best.ksv --speed 2 --out race.gif           # a ghost (no key display)
+```
+
+```python
+from kartsim_gym.render import render_race
+
+video = render_race("best.json", "race.mp4", versus=["runs/ppo/last.pt"])
+```
+
+A checkpoint or action file is raced once (deterministic, official start) with
+the env server recording a ghost; the poses come from that ghost (10 per
+second, interpolated) and the keys from the race's actions. The road and the
+poses are read from the game files on your machine at run time. The video
+therefore shows copyrighted game data: keep it to yourself, do not commit or
+publish it. A 103 s race at the default 960x540 and 20 fps renders in 15.5 s
+on the free Colab CPU runtime (2 vCPU; 4.4 MB) and in 2 s on an Apple M4;
+`--speed 2` halves time and size.
+KartSim's own 3D race viewer can also replay a ghost in headless Chromium, but
+it needs about 670 MB more game packs and Playwright, so it is not packaged.
+
 ## Results
 
 On `village_R01` (城镇 高速公路 / Village Highway, 2 laps, 7.4 km). KartSim's

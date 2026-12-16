@@ -97,7 +97,7 @@ colab-test *ARGS:
     uv run --script scripts/colab_notebook.py --ref "$(git rev-parse HEAD)" \
         --param MINUTES=5 --param FINETUNE_MINUTES=3 --param SB3_MINUTES=3 \
         --fetch runs/ppo-colab/progress.csv --fetch runs/ppo-colab/summary.json \
-        --fetch pretrained.ksv --fetch pretrained-actions.json --fetch pretrained-fingering.json {{ARGS}}
+        --fetch pretrained.ksv --fetch pretrained-actions.json --fetch pretrained-fingering.json --fetch pretrained.mp4 {{ARGS}}
 
 # Colab sessions still running (they bill compute units while idle).
 colab-sessions:

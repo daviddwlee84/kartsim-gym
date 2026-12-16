@@ -429,6 +429,66 @@ class CheckFingering:
 
 
 @dataclasses.dataclass(frozen=True)
+class Render:
+    """Draw one race as a top-down video (MP4; GIF without ffmpeg). Needs the render extra."""
+
+    checkpoint: str | None = None
+    """Race this checkpoint (best.pt, model.zip or hf://<repo>/<file>) and draw it."""
+    actions: Path | None = None
+    """Replay an actions file (`kartsim-gym evaluate --actions`) and draw it; its track wins."""
+    ksv: Path | None = None
+    """Draw a KartSim ghost file (no key display: a ghost has no inputs)."""
+    versus: tuple[str, ...] = ()
+    """More races drawn alongside the first: .ksv, actions .json or checkpoints."""
+    out: Path = Path("race.mp4")
+    """.mp4 (needs ffmpeg) or .gif."""
+    track: str = "village_R01"
+    fps: float = 20.0
+    speed: float = 1.0
+    """Playback speed (2 = twice real time)."""
+    height: int = 540
+    """Video height in pixels; the width is 16:9."""
+    start: float | None = None
+    """First race second to show (default: one second before START)."""
+    duration: float | None = None
+    """Seconds of race to show (default: until two seconds after the finish)."""
+
+    def run(self) -> int:
+        from kartsim_gym import render, runtime
+
+        given = [s for s in (self.checkpoint, self.actions, self.ksv) if s is not None]
+        if len(given) != 1:
+            _err("give exactly one of --checkpoint, --actions or --ksv")
+            return 2
+        track = self.track
+        if self.actions is not None:
+            track = json.loads(Path(self.actions).read_text("utf-8"))["track"]
+        info = render.render_race(
+            given[0],
+            self.out,
+            track=track,
+            versus=self.versus,
+            workspace=runtime.workspace((track,)),
+            fps=self.fps,
+            speed=self.speed,
+            height=self.height,
+            start_s=self.start,
+            duration_s=self.duration,
+        )
+        _emit(
+            {
+                "out": str(info.path),
+                "frames": info.frames,
+                "fps": info.fps,
+                "render_s": round(info.seconds, 1),
+                "mb": round(info.bytes / 1e6, 2),
+                "races": info.races,
+            }
+        )
+        return 0
+
+
+@dataclasses.dataclass(frozen=True)
 class HubPush:
     """Upload a folder (best.pt, eval.json, ...) to the Hugging Face Hub with a generated model card."""
 
