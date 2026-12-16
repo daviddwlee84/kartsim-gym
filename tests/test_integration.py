@@ -118,4 +118,5 @@ def test_render_short_clip(workspace, tmp_path) -> None:
     x0, x1, y0, y1 = road.bounds()
     assert np.all((trajectory.xy >= [x0 - 50, y0 - 50]) & (trajectory.xy <= [x1 + 50, y1 + 50]))
     info = render.render(trajectory, road, tmp_path / "clip.mp4", height=240, duration_s=2)
-    assert info.bytes > 0 and info.frames == 41  # 2 s at 20 fps, from 1 s before START
+    # 2 s from 1 s before START: 41 frames at 20 fps, 25 for the GIF fallback (12 fps) without ffmpeg.
+    assert info.bytes > 0 and info.frames == round(2 * info.fps) + 1
