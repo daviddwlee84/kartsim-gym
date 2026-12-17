@@ -221,6 +221,73 @@ different kart is the closest), opponents or traffic (solo time attack only),
 and noise inside the simulator (eval races are deterministic; all randomness
 is ours or the start draw).
 
+## RL vs search
+
+How much does a TAS-style search on top of the policy's own action sequence
+gain, and at what cost? `kartsim-gym search` starts from the deterministic race
+(3208 decisions of 32 ms), changes one short window per candidate (shift a
+drift / steering / booster edge by 1-3 decisions, re-sample one head, insert or
+remove a booster tap, re-sample whole decisions), races it from the official
+start and keeps it if it finishes sooner. With `--checkpoint`, the policy drives
+again after the changed window (`--tail policy`); without one, the old
+decisions continue open loop (`--tail open`). The design and its reasons are
+in the docstring of `kartsim_gym/search.py`.
+
+```bash
+kartsim-gym setup --native
+kartsim-gym search --checkpoint hf://daviddwlee84/kartsim-ppo-village_R01/best.pt \
+    --engine native --workers 5 --envs-per-worker 16 --budget-seconds 2700 \
+    --out runs/search/village_R01
+```
+
+The env server cannot snapshot or restore a race, so every candidate is a whole
+race from the start. Candidates run as the races of eval-mode servers, 16 per
+process. A candidate is abandoned once it cannot win: past the incumbent's
+decision count, 5 m behind it at the same decision, or back in its exact state.
+The result is checked by `kartsim-gym replay` (JS engine, bit-exact) and
+exported as a fingering file under the AI 榜 rule (自动双喷 off, booster taps
+written as keys), then checked with `fingering.py check` and replayed.
+
+Measured on `village_R01` from the pretrained `best.pt` (10-core Apple M4,
+shared with another job; native engine; 16 races per process):
+
+| Run | Start | Result | Candidates | Wall-clock | Throughput |
+|---|---|---|---|---|---|
+| RL policy alone (deterministic race) | - | 102.640 s | - | - | - |
+| search, policy tail, 5 processes, seed 0 | 102.640 s | **101.984 s** (-0.656 s) | 137,406 (83 accepted) | 45 min | 50.9 candidates/s, 141k decisions/s |
+| then search, open-loop tail, 5 processes, seed 1 | 101.984 s | **101.968 s** (-0.016 s) | 68,297 (4 accepted) | 15 min | 75.9 candidates/s, 195k decisions/s |
+| search, policy tail, 1 process, JS engine | 102.640 s | 102.368 s | 606 | 2 min | 5.1 candidates/s, 14k decisions/s |
+| search, policy tail, 1 process, native engine | 102.640 s | 102.192 s | 1,773 | 2 min | 14.8 candidates/s, 39k decisions/s |
+
+Best time of the 45-minute run against wall-clock: 102.368 s after 1 min, 102.144 s
+after 5, 102.064 s after 10, 102.048 s after 15 and 20, 101.984 s after 30 (last
+improvement at 29 min, candidate 87,286). One hour of search on top of three
+hours of PPO training gains 0.67 s (0.65%). KartSim's published best on this track
+(about 97.8 s) is still 4.2 s faster. The search tunes the policy's race locally;
+it does not find a different line.
+
+Where the time came from: 75 of the 83 accepted changes lie in the last 400
+decisions (the final 13 s, often the 16 ms tie-break), and the few early ones
+(decisions 883, 1750, 1981, 2353, 2423) gave the largest single steps, up to
+80 ms. Edge shifts were accepted most (47 of 52,905), then head re-samples (22),
+booster taps (8) and whole-decision re-samples (6). Of all candidates, 69% were
+abandoned early (behind or too long), 30% converged back to the incumbent's state,
+and 1.2% raced to the line. The open-loop tail is cheaper per candidate (more of
+them converge), but on its own start it found little.
+
+Both results replay bit-exactly with `kartsim-gym replay` (JS). Exported under
+the AI 榜 rule, both drive the same race (33 dual-boost taps; 101.984 s and
+101.968 s), and `fingering.py check` accepts both. Under the rule they finish in
+the same time as in the trainer's environment (自动双喷 on), so here the search did
+not need to run under the AI 榜 rule. Check `summary.json`
+`fingering.survives_ai_rule` for any new result: when it is false, the search
+also exports the newest accepted sequence that survives the rule.
+
+Outputs (under `--out`, gitignored like every race recording): `actions.json`
+(replay it), `initial-actions.json`, `progress.csv` (best time against
+candidate evaluations, wall-clock seconds and simulated decisions),
+`summary.json`, `manifest.json` and `fingering.json`.
+
 ## Fingering export (指法, AI 榜)
 
 `kartsim-gym export-fingering` writes a checkpoint's deterministic race as a

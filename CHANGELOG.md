@@ -48,6 +48,13 @@ User-visible changes and migration notes are recorded here.
   runs a subset, `--list-tasks` prints the suite. Disturbances are Gymnasium
   wrappers in `kartsim_gym.wrappers` (`StickyActions`, `ActionNoise`,
   `DelayedActions`, `ObservationNoise`).
+- `kartsim-gym search` / `kartsim_gym.search`: seeded TAS-style local search over a
+  race's action sequence (edge shifts, head re-samples, booster taps; open-loop or
+  policy tail), racing candidates as the envs of eval-mode servers with early
+  abandonment. Writes the improved actions, `progress.csv` (best time vs evaluations,
+  wall-clock, simulated decisions), `summary.json` and a manifest; verifies the result
+  with `replay` (JS) and exports it as fingering under the AI 榜 rule
+  (`fingering.export_actions`: upstream race-probe with a scripted driver).
 
 ### Changed
 

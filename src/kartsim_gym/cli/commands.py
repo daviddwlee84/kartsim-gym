@@ -404,6 +404,45 @@ class Replay:
 
 
 @dataclasses.dataclass(frozen=True)
+class Search:
+    """TAS-style local search on a race's action sequence (see kartsim_gym.search); verified by replay."""
+
+    actions: Path | None = None
+    """Start from this actions file (`evaluate --actions`); else from --checkpoint's deterministic race."""
+    checkpoint: str | None = None
+    """Policy for the start race and the policy tail (best.pt or hf://<repo>/<file>; torch extra)."""
+    track: str = "village_R01"
+    budget_evals: int = 100_000
+    """Stop after this many candidate races (deterministic for a seed)."""
+    budget_seconds: float = 600.0
+    """Stop after this much wall-clock time (in-flight candidates are dropped)."""
+    engine: Literal["js", "native"] = "js"
+    """Engine of the search races (native: ~3x faster, never falls back); replay checks on JS."""
+    workers: int = 4
+    """Env-server processes; each races --envs-per-worker candidates at a time."""
+    envs_per_worker: int = 16
+    seed: int = 0
+    tail: Literal["auto", "open", "policy"] = "auto"
+    """After the changed window: the old decisions open loop, or the policy (auto: policy with a checkpoint)."""
+    margin: float = 5.0
+    """Abandon a candidate this many metres behind the incumbent at the same decision."""
+    grace: int = 30
+    """Decisions after the changed window before a candidate may be abandoned."""
+    span: int = 200
+    """Decisions in the cursor segment most windows are drawn from."""
+    patience: int = 1500
+    """Candidates without improvement before the cursor moves half a span on."""
+    out: Path = Path("runs/search")
+    fingering: bool = True
+    """Also export the result as a standard fingering file (AI 榜 rule), check and replay it."""
+
+    def run(self) -> int:
+        from kartsim_gym import search
+
+        return search.cli(self)
+
+
+@dataclasses.dataclass(frozen=True)
 class ExportFingering:
     """Export a checkpoint's deterministic race as a standard fingering (指法) JSON for the AI 榜."""
 

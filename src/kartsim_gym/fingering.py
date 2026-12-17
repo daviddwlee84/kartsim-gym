@@ -476,3 +476,116 @@ def expected_ms(data: Mapping[str, Any]) -> int:
     if isinstance(race.get("raceMs"), int | float):
         return int(race["raceMs"])
     return (len(data["ticks"]) - 1) * int(data["timing"]["tickMs"])
+
+
+# ---- an action sequence (kartsim-gym search / evaluate --actions) as fingering -----------------
+
+SCRIPTED_POLICY = "kartsim-gym-scripted-policy.ts"
+_PROBE_DIRS = ("bench", "live", "race")
+
+
+def scripted_driver(payload: Mapping[str, Any], *, track_name: str, laps: int) -> dict[str, Any]:
+    """The driver JSON race-probe reads, for a saved action sequence instead of a network."""
+    config = EnvConfig(**payload["config"])
+    return {
+        "format": 1,
+        "track": payload["track"],
+        "name": track_name,
+        "laps": int(laps),
+        "seconds": payload.get("seconds") or 0.0,
+        "source": "kartsim-gym actions",
+        "repeat": int(config.repeat),
+        "tickMs": TICK_MS,
+        "obsDim": 82,
+        **driver_fields(kart=config.kart, config=config),
+        "actions": [int(a) for a in payload["actions"]],
+    }
+
+
+def build_scripted_probe(workspace: Workspace) -> Path:
+    """race-probe bundled from a workspace copy of its sources, with ``live/live-policy.ts``
+    replaced by kartsim-gym's scripted driver. Built outside the checkout; nothing else changes."""
+    from importlib import resources
+
+    upstream = workspace.upstream
+    root = workspace.root / "webclone" / "local" / "kartsim-gym-scripted-probe"
+    src, out = root / "src", root / "build"
+    bundle = out / "race-probe.mjs"
+    helper = resources.files("kartsim_gym").joinpath("_js", SCRIPTED_POLICY).read_bytes()
+    sources = [p for d in _PROBE_DIRS for p in (upstream.webclone / d).rglob("*") if p.is_file()]
+    changed = False
+    for path in sources:
+        target = src / path.relative_to(upstream.webclone)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        changed |= _copy_if_changed(path, target)
+    policy = src / "live" / "live-policy.ts"
+    if policy.read_bytes() != helper:
+        policy.write_bytes(helper)
+        changed = True
+    if changed or not bundle.is_file():
+        log.info("bundling the scripted race-probe into %s", out)
+        workspace.run(
+            "node", str(src / "bench" / "build-race-probe.mjs"), str(workspace.client), str(out)
+        )
+    return bundle
+
+
+def export_actions(
+    actions: Path, out: Path, workspace: Workspace, *, seconds: float = MAX_SECONDS
+) -> Export:
+    """Drive a saved action sequence once in race-probe (AI 榜 rule) and write it as fingering.
+
+    The race runs with 自动双喷 off and the environment's booster taps, like
+    :func:`export`. Compare ``summary()["race_s"]`` with the actions file's ``seconds``: equal
+    means the sequence survives the AI 榜 rule unchanged."""
+    payload = json.loads(Path(actions).read_text("utf-8"))
+    track = payload["track"]
+    info = workspace.track_info(track)
+    rules = standard(workspace.upstream)
+    with tempfile.TemporaryDirectory(prefix="kartsim-gym-fingering-") as scratch:
+        tmp = Path(scratch)
+        driver, race_out, trajectory = tmp / "driver.json", tmp / "race.json", tmp / "keys.json"
+        driver.write_text(
+            json.dumps(
+                scripted_driver(
+                    payload,
+                    track_name=info.get("name") or track,
+                    laps=int(info.get("laps") or 2),
+                )
+            ),
+            "utf-8",
+        )
+        argv = race_probe_argv(
+            build_scripted_probe(workspace),
+            workspace.track_file(track),
+            driver,
+            race_out,
+            trajectory,
+            track=track,
+            seconds=seconds,
+        )
+        done = subprocess.run(
+            argv,
+            cwd=workspace.client,
+            env=workspace.env(),
+            capture_output=True,
+            text=True,
+            errors="replace",
+        )
+        if done.returncode != 0 or not trajectory.is_file():
+            raise FingeringError(f"race-probe failed:\n{(done.stdout + done.stderr)[-1500:]}")
+        data = json.loads(trajectory.read_text("utf-8"))
+    problems = rules.standard_problems(data)
+    if problems:
+        raise FingeringError("not a standard fingering file: " + "; ".join(problems))
+    from kartsim_gym import __version__
+
+    data["model"] = {
+        **(data.get("model") if isinstance(data.get("model"), dict) else {}),
+        "actions": Path(actions).name,
+        "actionsSha256": _sha256(Path(actions)),
+        "exporter": f"kartsim-gym {__version__} (action sequence)",
+    }
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(rules.encode(data))
+    return Export(out, data)

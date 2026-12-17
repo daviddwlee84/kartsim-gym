@@ -26,6 +26,7 @@ from kartsim_gym.cli.commands import (
     Info,
     Render,
     Replay,
+    Search,
     Setup,
     Smoke,
     TrainPpo,
@@ -43,6 +44,7 @@ Command = (
     | Evaluate
     | Benchmark
     | Replay
+    | Search
     | ExportFingering
     | CheckFingering
     | Render

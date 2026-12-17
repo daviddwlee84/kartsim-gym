@@ -58,11 +58,12 @@ src/kartsim_gym/
   evaluate.py       timed races, KSV ghost, action save / replay
   benchmark.py      kartsim-gym-benchmark-v1 suite: tasks, seeded episodes, scores, benchmark.json/.md
   wrappers.py       Gymnasium disturbance wrappers: sticky / noisy / delayed actions, obs noise
-  fingering.py      standard 指法 export / check / replay via upstream tools
+  fingering.py      standard 指法 export / check / replay via upstream tools (also of action files)
+  search.py         TAS-style local search over an action sequence (kartsim-gym search)
   hub.py            Hugging Face Hub push / download + model card
   manifest.py       run manifest.json: commits, engines, argv, KRL1 header, hashes, totals
   tracking.py       optional MLflow tracking (no-op and import-free when off)
-  render.py         top-down race video (matplotlib + Pillow + ffmpeg); _js/ Node helper bundled into the workspace
+  render.py         top-down race video (matplotlib + Pillow + ffmpeg); _js/ Node helpers bundled into the workspace
   _log.py           loguru setup; called by entry points, never at import
   settings.py       pydantic-settings; defaults < .env < environment
   cli/              one dataclass per subcommand
@@ -120,7 +121,7 @@ just docs-sync
 
 ```console
 $ kartsim-gym --help
-usage: kartsim-gym [-h] {setup,doctor,smoke,bench,train-ppo,train-sb3,evaluate,benchmark,replay,export-fingering,check-fingering,render,hub-push,info}
+usage: kartsim-gym [-h] {setup,doctor,smoke,bench,train-ppo,train-sb3,evaluate,benchmark,replay,search,export-fingering,check-fingering,render,hub-push,info}
 
 ╭─ options ────────────────────────────────────────────────────────────────────────────────────╮
 │ -h, --help            show this help message and exit                                        │
@@ -143,6 +144,8 @@ usage: kartsim-gym [-h] {setup,doctor,smoke,bench,train-ppo,train-sb3,evaluate,b
 │                       starts, disturbances, karts, tracks.                                   │
 │   • replay            Re-run a saved action sequence open-loop and check it reproduces the   │
 │                       race.                                                                  │
+│   • search            TAS-style local search on a race's action sequence (see                │
+│                       kartsim_gym.search); verified by replay.                               │
 │   • export-fingering  Export a checkpoint's deterministic race as a standard fingering (指法)  │
 │                       JSON for the AI 榜.                                                     │
 │   • check-fingering   Check a fingering file with KartSim's `fingering.py check`; optionally │
@@ -381,6 +384,54 @@ Re-run a saved action sequence open-loop and check it reproduces the race.
 ╭─ options ────────────────────────────────────────────────────────────────╮
 │ -h, --help  show this help message and exit                              │
 ╰──────────────────────────────────────────────────────────────────────────╯
+```
+
+### `search`
+
+```console
+$ kartsim-gym search --help
+usage: kartsim-gym search [-h] [SEARCH OPTIONS]
+
+TAS-style local search on a race's action sequence (see kartsim_gym.search); verified by replay.
+
+╭─ options ────────────────────────────────────────────────────────────────────────────────────╮
+│ -h, --help      show this help message and exit                                              │
+│ --actions {None}|PATH                                                                        │
+│                 Start from this actions file (`evaluate --actions`); else from               │
+│                 --checkpoint's deterministic race. (default: None)                           │
+│ --checkpoint {None}|STR                                                                      │
+│                 Policy for the start race and the policy tail (best.pt or                    │
+│                 hf://<repo>/<file>; torch extra). (default: None)                            │
+│ --track STR     (default: village_R01)                                                       │
+│ --budget-evals INT                                                                           │
+│                 Stop after this many candidate races (deterministic for a seed). (default:   │
+│                 100000)                                                                      │
+│ --budget-seconds FLOAT                                                                       │
+│                 Stop after this much wall-clock time (in-flight candidates are dropped).     │
+│                 (default: 600.0)                                                             │
+│ --engine {js,native}                                                                         │
+│                 Engine of the search races (native: ~3x faster, never falls back); replay    │
+│                 checks on JS. (default: js)                                                  │
+│ --workers INT   Env-server processes; each races --envs-per-worker candidates at a time.     │
+│                 (default: 4)                                                                 │
+│ --envs-per-worker INT                                                                        │
+│                 (default: 16)                                                                │
+│ --seed INT      (default: 0)                                                                 │
+│ --tail {auto,open,policy}                                                                    │
+│                 After the changed window: the old decisions open loop, or the policy (auto:  │
+│                 policy with a checkpoint). (default: auto)                                   │
+│ --margin FLOAT  Abandon a candidate this many metres behind the incumbent at the same        │
+│                 decision. (default: 5.0)                                                     │
+│ --grace INT     Decisions after the changed window before a candidate may be abandoned.      │
+│                 (default: 30)                                                                │
+│ --span INT      Decisions in the cursor segment most windows are drawn from. (default: 200)  │
+│ --patience INT  Candidates without improvement before the cursor moves half a span on.       │
+│                 (default: 1500)                                                              │
+│ --out PATH      (default: runs/search)                                                       │
+│ --fingering, --no-fingering                                                                  │
+│                 Also export the result as a standard fingering file (AI 榜 rule), check and   │
+│                 replay it. (default: True)                                                   │
+╰──────────────────────────────────────────────────────────────────────────────────────────────╯
 ```
 
 ### `export-fingering`
