@@ -22,6 +22,7 @@ import contextlib
 import json
 import logging
 import math
+import re
 import shutil
 import subprocess
 import tempfile
@@ -36,6 +37,8 @@ import numpy as np
 from numpy.typing import NDArray
 
 from kartsim_gym import actions as action_ids
+from kartsim_gym import fingering, observation
+from kartsim_gym import techniques as skills
 from kartsim_gym.config import TICK_S, EnvConfig
 
 if TYPE_CHECKING:
@@ -83,6 +86,18 @@ class Trajectory:
     outcome: str = "finished"
     actions: NDArray[np.int64] = field(default_factory=lambda: np.zeros(0, np.int64))
     decision_ms: float = 2 * TICK_S * 1000
+
+    held_keys: list[frozenset[int]] = field(default_factory=list)
+    events: list[skills.TechniqueEvent] = field(default_factory=list)
+    technique_locale: str = "zh-TW"
+    laps: int | None = None
+
+    def keys_at(self, t_ms: float) -> dict[str, bool]:
+        if not self.held_keys:
+            return keys_text(self.action_at(t_ms))
+        i = int(t_ms // self.decision_ms)
+        held = self.held_keys[i] if 0 <= i < len(self.held_keys) else frozenset()
+        return {name: key in held for key, name in skills.KEYS.items()}
 
     @property
     def end_ms(self) -> float:
@@ -324,13 +339,15 @@ def kart_shape(center: NDArray[np.float64], heading: float, length: float) -> ND
 
 
 # ---- workspace helpers (Node) --------------------------------------------------------------------
-def _helper(ws: Workspace) -> Path:
+def _helper(ws: Workspace, name: str = HELPER, *, dependency: Path | None = None) -> Path:
     """Copy our helper next to the KartSim client and bundle it with the client's esbuild script."""
-    source = resources.files("kartsim_gym").joinpath("_js", f"{HELPER}.ts").read_bytes()
-    ts, mjs = ws.client / f"{HELPER}.ts", ws.client / f"{HELPER}.mjs"
+    source = resources.files("kartsim_gym").joinpath("_js", f"{name}.ts").read_bytes()
+    ts, mjs = ws.client / f"{name}.ts", ws.client / f"{name}.mjs"
     if not ts.is_file() or ts.read_bytes() != source:
         ts.write_bytes(source)
-    if not mjs.is_file() or mjs.stat().st_mtime < ts.stat().st_mtime:
+    if not mjs.is_file() or mjs.stat().st_mtime < max(
+        ts.stat().st_mtime, dependency.stat().st_mtime if dependency else 0
+    ):
         ws.run("node", "esbuild-bench.mjs", ts.name, mjs.name)
     return mjs
 
@@ -383,6 +400,101 @@ def ksv_trajectory(ws: Workspace, path: Path, track: str, label: str | None = No
     )
 
 
+def _json_source(path: Path, player: bool | None = None) -> tuple[str, dict[str, Any], bool]:
+    data = json.loads(path.read_text("utf-8-sig"))
+    if not isinstance(data, dict):
+        raise RenderError("expected a JSON race object")
+    is_player = data.get("format") == fingering.FORMAT
+    if player is not None and player != is_player:
+        raise RenderError(
+            "expected a standard fingering" if player else "use --fingering for player input"
+        )
+    if is_player:
+        race = data.get("race")
+        track = race.get("trackId") if isinstance(race, dict) else None
+    else:
+        if not {"actions", "config"} <= data.keys():
+            raise RenderError("expected actions or standard fingering JSON")
+        track = data.get("track")
+    if not isinstance(track, str) or not re.fullmatch(r"[A-Za-z0-9_]{1,64}", track):
+        raise RenderError("missing or invalid track ID")
+    return track, data, is_player
+
+
+def json_track(path: Path, *, player: bool) -> str:
+    return _json_source(path, player)[0]
+
+
+def _player_trajectory(
+    ws: Workspace, path: Path, track: str, data: dict[str, Any], label: str | None, techniques: bool
+) -> Trajectory:
+    problems = fingering.standard(ws.upstream).standard_problems(data)
+    if problems:
+        raise RenderError("; ".join(problems))
+    helper = _helper(ws, "kartsim-gym-techniques", dependency=fingering.build_replay(ws))
+    with tempfile.TemporaryDirectory(prefix="kartsim-gym-player-") as temp:
+        ghost = Path(temp) / "player.ksv"
+        samples = Path(temp) / "trace.json"
+        done = subprocess.run(
+            [
+                "node",
+                helper.name,
+                path.resolve(),
+                ws.track_file(track).name,
+                "result_r01.ksv",
+                ghost,
+                samples,
+            ],
+            cwd=ws.client,
+            env=ws.env(),
+            capture_output=True,
+            text=True,
+        )
+        if done.returncode:
+            reason = next(
+                (x for x in done.stderr.splitlines() if x.startswith("Error:")), done.stderr[-500:]
+            )
+            raise RenderError(f"fingering replay failed: {reason}")
+        result = json.loads(samples.read_text("utf8"))
+        ticks = data["ticks"]
+        if result["consumed"] != sum(len(t["edges"]) for t in ticks) or result[
+            "timeMs"
+        ] != fingering.expected_ms(data):
+            raise RenderError("fingering replay did not reproduce time or event count")
+        race = ksv_trajectory(ws, ghost, track, label or path.stem)
+    race.finish_ms = result["timeMs"]
+    race.laps = data["race"]["laps"]
+    race.decision_ms = data["timing"]["tickMs"]
+    held: set[int] = set()
+    trace = []
+    for i, frame in enumerate(result["frames"]):
+        edges = tuple((e["action"], e["down"]) for e in ticks[i]["edges"])
+        for key, down in edges:
+            if down:
+                held.add(key)
+            else:
+                held.discard(key)
+        race.held_keys.append(frozenset(held))
+        if techniques:
+            trace.append(skills.Sample(round(i * race.decision_ms), edges, **frame))
+    race.events = skills.detect(trace)
+    return race
+
+
+def _ghost_events(race: Trajectory) -> list[skills.TechniqueEvent]:
+    # KSV camera codes differ from physics phases. There is no exceed bit.
+    return skills.detect(
+        [
+            skills.Sample(
+                int(t),
+                phase=10 if int(status) & DUAL_BOOSTER else {7: 1, 3: 2}.get(int(status) & 7, 0),
+            )
+            for t, status in zip(race.t_ms, race.status, strict=True)
+            if t >= 0
+        ]
+    )
+
+
 def race_trajectory(
     policy: Policy,
     ws: Workspace,
@@ -390,14 +502,29 @@ def race_trajectory(
     config: EnvConfig | None = None,
     *,
     label: str = "policy",
+    techniques: bool = False,
 ) -> Trajectory:
     """Race ``policy`` once (deterministic env, official start), recording the ghost and the keys."""
     from kartsim_gym.evaluate import race
 
     config = config or EnvConfig()
+    observations: list[NDArray[np.float32]] = []
+
+    def observed(obs: NDArray[np.float32]) -> NDArray[np.int64]:
+        observations.append(obs[0, : len(observation.CAR)].copy())
+        return policy(obs)
+
     with tempfile.TemporaryDirectory(prefix="kartsim-gym-race-") as scratch:
         ghost = Path(scratch) / "race.ksv"
-        result = race(policy, ws, track, config, ksv=ghost, ksv_name=label[:16], ksv_partial=True)
+        result = race(
+            observed if techniques else policy,
+            ws,
+            track,
+            config,
+            ksv=ghost,
+            ksv_name=label[:16],
+            ksv_partial=True,
+        )
         if not ghost.is_file():
             raise RenderError(f"the env server wrote no ghost for this race ({result.outcome})")
         trajectory = ksv_trajectory(ws, ghost, track, label)
@@ -405,12 +532,28 @@ def race_trajectory(
     trajectory.outcome = result.outcome
     trajectory.actions = np.asarray(result.actions, dtype=np.int64)
     trajectory.decision_ms = config.decision_seconds() * 1000
+    if techniques:
+        trace = []
+        before = keys_text(None)
+        for i, obs in enumerate(observations):
+            # A pre-decision observation describes the preceding decision, not the next one.
+            keys = keys_text(result.actions[i - 1] if i else None)
+            edges = tuple(
+                (key, keys[name]) for key, name in skills.KEYS.items() if before[name] != keys[name]
+            )
+            trace.append(
+                skills.Sample.decision(round(i * trajectory.decision_ms), obs.tolist(), edges)
+            )
+            before = keys
+        trajectory.events = skills.detect(trace)
     return trajectory
 
 
-def actions_trajectory(ws: Workspace, path: Path, label: str | None = None) -> Trajectory:
+def actions_trajectory(
+    ws: Workspace, path: Path, label: str | None = None, *, techniques: bool = False
+) -> Trajectory:
     """Replay a ``kartsim-gym evaluate --actions`` file and record it."""
-    payload = json.loads(Path(path).read_text("utf-8"))
+    payload = json.loads(Path(path).read_text("utf-8-sig"))
     sequence = iter(payload["actions"])
 
     def scripted(_: NDArray[np.float32]) -> NDArray[np.int64]:
@@ -422,11 +565,17 @@ def actions_trajectory(ws: Workspace, path: Path, label: str | None = None) -> T
         payload["track"],
         EnvConfig(**payload["config"]),
         label=label or Path(path).stem,
+        techniques=techniques,
     )
 
 
 def checkpoint_trajectory(
-    ws: Workspace, spec: str | Path, track: str, label: str | None = None
+    ws: Workspace,
+    spec: str | Path,
+    track: str,
+    label: str | None = None,
+    *,
+    techniques: bool = False,
 ) -> Trajectory:
     """Race a checkpoint (``best.pt``, SB3 ``model.zip`` or ``hf://<repo>/<file>``) deterministically."""
     spec = str(spec)
@@ -447,11 +596,16 @@ def checkpoint_trajectory(
 
         policy = ppo.load(path)[0].as_policy(True)
     default = Path(spec).parent.name + "/" + Path(spec).stem if "/" in spec else Path(spec).stem
-    return race_trajectory(policy, ws, track, label=label or default)
+    return race_trajectory(policy, ws, track, label=label or default, techniques=techniques)
 
 
 def load_race(
-    ws: Workspace, source: str | Path | Trajectory, track: str, label: str | None = None
+    ws: Workspace,
+    source: str | Path | Trajectory,
+    track: str,
+    label: str | None = None,
+    *,
+    techniques: bool = False,
 ) -> Trajectory:
     """A :class:`Trajectory` from a ``.ksv`` ghost, an actions ``.json`` or a checkpoint."""
     if isinstance(source, Trajectory):
@@ -459,13 +613,18 @@ def load_race(
     text = str(source)
     suffix = Path(text).suffix.lower()
     if suffix == ".ksv":
-        return ksv_trajectory(ws, Path(text), track, label)
+        race = ksv_trajectory(ws, Path(text), track, label)
+        if techniques:
+            race.events = _ghost_events(race)
+        return race
     if suffix == ".json":
-        recorded = json.loads(Path(text).read_text("utf-8")).get("track")
+        recorded, data, player = _json_source(Path(text))
         if recorded != track:
             raise RenderError(f"{text} is a race on {recorded}, not {track}")
-        return actions_trajectory(ws, Path(text), label)
-    return checkpoint_trajectory(ws, text, track, label)
+        if player:
+            return _player_trajectory(ws, Path(text), track, data, label, techniques)
+        return actions_trajectory(ws, Path(text), label, techniques=techniques)
+    return checkpoint_trajectory(ws, text, track, label, techniques=techniques)
 
 
 # ---- drawing ------------------------------------------------------------------------------------
@@ -483,6 +642,39 @@ class VideoInfo:
 
 def _ffmpeg() -> str | None:
     return shutil.which("ffmpeg")
+
+
+def _technique_font(locale: str, fallback: Any) -> tuple[dict[str, str], Any]:
+    from matplotlib import font_manager
+    from PIL import ImageFont
+
+    labels = skills.LABELS[locale]
+    if locale == "en":
+        return labels, fallback
+    preferred = {
+        "zh-TW": ("PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", "STHeiti"),
+        "zh-CN": ("PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "STHeiti"),
+        "ko": ("Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", "NanumGothic"),
+    }[locale]
+    glyphs = set("".join(labels.values())) - {" "}
+
+    def rank(path: str) -> int:
+        name = Path(path).stem.lower().replace(" ", "").replace("-", "")
+        return next(
+            (i for i, family in enumerate(preferred) if family.lower().replace(" ", "") in name),
+            len(preferred),
+        )
+
+    paths = {entry.fname for entry in font_manager.fontManager.ttflist}
+    for path in sorted(paths, key=lambda path: (rank(path), path)):
+        try:
+            charmap = font_manager.get_font(path).get_charmap()
+            if all(ord(char) in charmap for char in glyphs):
+                return labels, ImageFont.truetype(path, fallback.size)
+        except (OSError, ValueError, RuntimeError):
+            continue
+    log.warning("No font covers %s technique names; using English", locale)
+    return skills.LABELS["en"], fallback
 
 
 class _Painter:
@@ -519,7 +711,7 @@ class _Painter:
         self.speeds = [r.speed_kmh() for r in self.races]
         self.progress = [track_map.progress(r.xy) for r in self.races]
         self.lap_length = track_map.lap_length or 1.0
-        self.laps = track_map.laps
+        self.laps = races[0].laps or track_map.laps
         height = max(240, height - height % 2)
         width = round(height * 16 / 9)
         width -= width % 2
@@ -598,9 +790,16 @@ class _Painter:
             "drift": (0.56, 0.33, 0.34, "SHIFT drift"),
             "boost": (0.56, 0.245, 0.34, "CTRL boost"),
         }
-        if any(action_ids.decode(int(a))[4] for a in np.unique(self.races[0].actions)):
+        main = self.races[0]
+        if main.events:
+            self.technique_names, self.technique_font = _technique_font(
+                main.technique_locale, self.f_state
+            )
+        if any(8 in keys for keys in main.held_keys) or any(
+            action_ids.decode(int(a))[4] for a in np.unique(self.races[0].actions)
+        ):
             self.keys["exceed"] = (0.56, 0.16, 0.34, "SPACE exceed")  # only when the run uses it
-        self.keys_known = bool(len(self.races[0].actions))
+        self.keys_known = bool(len(main.actions) or main.held_keys)
         self._texts: dict[tuple[str, int, str, str], tuple[Any, int, int]] = {}
         self._caps: dict[tuple[str, bool], Any] = {}
         self._static_hud(title)
@@ -747,8 +946,16 @@ class _Painter:
         kmh = float(np.interp(min(t_ms, main.end_ms), main.t_ms, self.speeds[0])) if t_ms > 0 else 0
         self._text(image, self.hud_xy(0.08, 0.64), f"{kmh:.0f} km/h", self.f_speed, self.TEXT, "ls")
         if live:
-            state = state_text(main.status_at(t_ms))
-            self._text(image, self.hud_xy(0.08, 0.585), state, self.f_state, self.LIT, "ls")
+            event = skills.active(main.events, t_ms)
+            state = self.technique_names[event.kind] if event else state_text(main.status_at(t_ms))
+            self._text(
+                image,
+                self.hud_xy(0.08, 0.585),
+                state,
+                self.technique_font if event else self.f_state,
+                self.LIT,
+                "ls",
+            )
         total = self.lap_length * self.laps
         progress = min(max(0.0, self._progress(0, min(t_ms, main.end_ms))) / total, 1.0)
         finished = main.finish_ms is not None and t_ms >= main.finish_ms
@@ -759,7 +966,7 @@ class _Painter:
             progress = 1.0
         if progress > 0:
             draw.rectangle(self._box(0.08, 0.475, 0.84 * progress, 0.018), fill=COLORS[0])
-        held = keys_text(main.action_at(t_ms) if live else None)
+        held = main.keys_at(t_ms) if live else keys_text(None)
         if not self.keys_known and live:
             held["drift"] = bool(main.status_at(t_ms) & DRIFTING)
         for name in self.keys:
@@ -884,6 +1091,8 @@ def render_race(
     versus: Sequence[str | Path | Trajectory] = (),
     labels: Sequence[str] = (),
     workspace: Workspace | None = None,
+    techniques: bool = False,
+    technique_locale: str = "zh-TW",
     **options: Any,
 ) -> VideoInfo:
     """Render a race to ``out``: ``source`` (and each ``versus`` race, drawn alongside) is a
@@ -899,5 +1108,11 @@ def render_race(
         workspace = runtime.workspace((track,))
     sources = [source, *versus]
     named = (list(labels) + [None] * len(sources))[: len(sources)]
-    races = [load_race(workspace, s, track, n) for s, n in zip(sources, named, strict=True)]
+    if technique_locale not in skills.LABELS:
+        raise RenderError(f"unknown technique locale: {technique_locale}")
+    races = [
+        load_race(workspace, s, track, n, techniques=techniques and i == 0)
+        for i, (s, n) in enumerate(zip(sources, named, strict=True))
+    ]
+    races[0].technique_locale = technique_locale
     return render(races, track_map(workspace, track), out, **options)

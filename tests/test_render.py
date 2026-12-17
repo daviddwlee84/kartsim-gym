@@ -253,3 +253,32 @@ def test_an_unfinished_rival_does_not_stretch_the_video(mpl: None, tmp_path: Pat
     info = render.render([square_race(), rival], square_map(), tmp_path / "r.gif", height=240)
     assert info.frames == len(render.frame_times(-1000, 42_000, 12))
     assert info.races[1] == {"label": "square", "outcome": "truncated", "seconds": None}
+
+
+def test_ghost_phases_and_player_keys():
+    race = square_race()
+    start = int(np.searchsorted(race.t_ms, 0))
+    race.status[:start] = render.DUAL_BOOSTER
+    race.status[start : start + 4] = [7, 3, render.DUAL_BOOSTER, 0]
+    assert [event.kind for event in render._ghost_events(race)][:3] == ["start", "mini", "dual"]
+    race.decision_ms = 8
+    race.held_keys = [frozenset({2, 3}), frozenset({4, 8})]
+    assert race.keys_at(7)["up"] and race.keys_at(7)["down"]
+    assert race.keys_at(8)["exceed"] and not race.keys_at(8)["up"]
+    assert not any(race.keys_at(-1).values())
+
+
+def test_no_system_fonts(mpl, monkeypatch, caplog):
+    from matplotlib import font_manager
+
+    monkeypatch.setattr(font_manager.fontManager, "ttflist", [])
+    labels, _ = render._technique_font("zh-TW", None)
+    assert labels["exceed"] == "Exceed"
+    assert "using English" in caplog.text
+
+
+def test_mismatched_player_track(tmp_path):
+    path = tmp_path / "wrong.json"
+    path.write_text('{"format":"kart-ai-live-trajectory-v1","race":{"trackId":"other"}}')
+    with pytest.raises(render.RenderError, match="other"):
+        render.load_race(None, path, "village_R01")

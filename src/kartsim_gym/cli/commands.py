@@ -520,8 +520,14 @@ class Render:
     """Replay an actions file (`kartsim-gym evaluate --actions`) and draw it; its track wins."""
     ksv: Path | None = None
     """Draw a KartSim ghost file (no key display: a ghost has no inputs)."""
+    fingering: Path | None = None
+    """Replay standard 8 or 16 ms player input JSON; its track wins."""
+    techniques: bool = False
+    """Show detected techniques on the primary kart's HUD."""
+    technique_locale: Literal["zh-TW", "zh-CN", "ko", "en"] = "zh-TW"
+    """Language of technique names only (requires --techniques)."""
     versus: tuple[str, ...] = ()
-    """More races drawn alongside the first: .ksv, actions .json or checkpoints."""
+    """More races drawn alongside the first: .ksv, actions/fingering .json or checkpoints."""
     out: Path = Path("race.mp4")
     """.mp4 (needs ffmpeg) or .gif."""
     track: str = "village_R01"
@@ -538,25 +544,33 @@ class Render:
     def run(self) -> int:
         from kartsim_gym import render, runtime
 
-        given = [s for s in (self.checkpoint, self.actions, self.ksv) if s is not None]
+        given = [
+            s for s in (self.checkpoint, self.actions, self.ksv, self.fingering) if s is not None
+        ]
         if len(given) != 1:
-            _err("give exactly one of --checkpoint, --actions or --ksv")
+            _err("give exactly one of --checkpoint, --actions, --fingering or --ksv")
             return 2
         track = self.track
-        if self.actions is not None:
-            track = json.loads(Path(self.actions).read_text("utf-8"))["track"]
-        info = render.render_race(
-            given[0],
-            self.out,
-            track=track,
-            versus=self.versus,
-            workspace=runtime.workspace((track,)),
-            fps=self.fps,
-            speed=self.speed,
-            height=self.height,
-            start_s=self.start,
-            duration_s=self.duration,
-        )
+        try:
+            if self.actions is not None or self.fingering is not None:
+                track = render.json_track(Path(given[0]), player=self.fingering is not None)
+            info = render.render_race(
+                given[0],
+                self.out,
+                track=track,
+                versus=self.versus,
+                workspace=runtime.workspace((track,)),
+                fps=self.fps,
+                speed=self.speed,
+                height=self.height,
+                start_s=self.start,
+                duration_s=self.duration,
+                techniques=self.techniques,
+                technique_locale=self.technique_locale,
+            )
+        except (render.RenderError, json.JSONDecodeError) as exc:
+            _err(str(exc))
+            return 4
         _emit(
             {
                 "out": str(info.path),
