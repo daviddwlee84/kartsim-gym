@@ -16,6 +16,14 @@ default:
 setup:
     uv sync
 
+# Render a race locally. Add --techniques for technique names.
+render *ARGS:
+    uv run --extra render kartsim-gym render {{ARGS}}
+
+# Include the optional policy loaders when drawing a checkpoint.
+render-policy *ARGS:
+    uv run --extra all kartsim-gym render {{ARGS}}
+
 # Everything CI runs, ordered to fail fastest. Run before every commit.
 check: fmt-check lint-check types test docs-check
 

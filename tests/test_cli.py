@@ -25,3 +25,12 @@ def test_bad_usage_exits_2() -> None:
     with pytest.raises(SystemExit) as excinfo:
         main(["no-such-command"])
     assert excinfo.value.code == 2
+
+
+def test_player_source_validation(tmp_path: Path):
+    path = tmp_path / "player.json"
+    path.write_text("{}")
+    assert (
+        main(["render", "--fingering", str(path), "--techniques", "--technique-locale", "ko"]) == 4
+    )
+    assert main(["render", "--fingering", str(path), "--actions", "other.json"]) == 2

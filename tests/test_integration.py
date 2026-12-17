@@ -112,6 +112,11 @@ def test_render_short_clip(workspace, tmp_path) -> None:
 
     forward = lambda obs: np.array([[0, 1, 0, 0, 0]])  # noqa: E731
     trajectory = render.race_trajectory(forward, workspace, TRACK, label="forward")
+    annotated = render.race_trajectory(forward, workspace, TRACK, label="forward", techniques=True)
+    for field in ("actions", "t_ms", "xy", "heading", "status"):
+        np.testing.assert_array_equal(getattr(trajectory, field), getattr(annotated, field))
+    assert (trajectory.outcome, trajectory.end_ms) == (annotated.outcome, annotated.end_ms)
+    assert not trajectory.events
     assert len(trajectory.actions) > 0 and trajectory.t_ms[-1] > 2000
     road = render.track_map(workspace, TRACK)
     assert road.floor.shape[0] > 100 and road.laps == 2

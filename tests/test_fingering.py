@@ -140,3 +140,27 @@ def test_cli_parses_fingering_commands() -> None:
     check = tyro.cli(Command, args=["check-fingering", "f.json", "--replay"])  # type: ignore[call-overload]
     assert isinstance(check, CheckFingering)
     assert (check.path, check.replay) == (Path("f.json"), True)
+
+
+@pytest.mark.kartsim
+def test_player_video_matches_upstream(workspace):
+    import os
+    from collections import Counter
+
+    from kartsim_gym import render
+
+    source = os.environ.get("KARTSIM_GYM_TEST_FINGERING")
+    if not source:
+        pytest.skip("set KARTSIM_GYM_TEST_FINGERING to a local completed standard file")
+    path = Path(source)
+    reference = fingering.replay(path, workspace)
+    track = render.json_track(path, player=True)
+    player = render.load_race(workspace, path, track, techniques=True)
+    assert reference["reproduced"] and player.end_ms == reference["time_ms"]
+    assert len(player.held_keys) == 1 + player.end_ms // player.decision_ms
+    print(
+        player.decision_ms,
+        reference,
+        Counter(e.kind for e in player.events),
+        [(e.kind, e.confirmed_ms) for e in player.events[:15]],
+    )

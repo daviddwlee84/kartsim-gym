@@ -6,6 +6,10 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- `render --fingering` replays standard 8/16 ms player input. `--techniques`
+  adds optional technique names in Taiwanese Chinese, Simplified Chinese,
+  Korean or English to the main kart's HUD (`--technique-locale`).
+
 - `KartSim/TimeAttack-v0` (`KartSimEnv`) and `KartSimVectorEnv` over KartSim's
   KRL1 environment server, byte-identical to KartSim's own trainer.
 - `kartsim-gym setup`: pinned sparse clone of KartSim (no LFS), on-demand pack

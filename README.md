@@ -89,8 +89,23 @@ it writes a GIF.
 ```bash
 kartsim-gym render --checkpoint runs/ppo/best.pt --out race.mp4      # race it, then draw it
 kartsim-gym render --actions best.json --versus runs/ppo/last.pt     # two karts on one map
+kartsim-gym render --fingering player.json --techniques --out skills.mp4
+kartsim-gym render --actions best.json --techniques --technique-locale ko
 kartsim-gym render --ksv best.ksv --speed 2 --out race.gif           # a ghost (no key display)
 ```
+
+`--techniques` flashes one [technique name](docs/techniques.md) at a time in the
+primary kart's status row. `--technique-locale` selects `zh-TW` (default), `zh-CN`,
+`ko` or `en` for **names only**; missing system glyphs fall back to English with a
+warning. Local recipes: `just render --fingering player.json --techniques` or
+`just render-policy --checkpoint best.pt --techniques` (includes policy loaders).
+
+Use a completed `kart-ai-live-trajectory-v1` file for ordered key events, including
+release/re-press in the same tick. Native 8 and 16 ms files use their own clock and
+dual-boost setting. As in `check-fingering --replay`, the page clock starts on the
+first tick, so its finish is one tick earlier than the trainer clock. Actions and
+checkpoints only reveal decision boundaries. Ghosts have no input history: only
+start, mini and dual boost states can be labelled, not Exceed or combinations.
 
 ```python
 from kartsim_gym.render import render_race
