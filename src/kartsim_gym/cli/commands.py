@@ -336,6 +336,49 @@ class Evaluate:
 
 
 @dataclasses.dataclass(frozen=True)
+class Benchmark:
+    """Seeded robustness / generalisation suite (kartsim-gym-benchmark-v1): starts, disturbances, karts, tracks."""
+
+    checkpoint: str = "hf://daviddwlee84/kartsim-ppo-village_R01/best.pt"
+    """A best.pt / last.pt (KartSim format), an SB3 model.zip, or hf://<repo>/<file>."""
+    suite: Literal["v1"] = "v1"
+    track: str = "village_R01"
+    """Home track: the one the policy was trained on."""
+    tasks: tuple[str, ...] = ()
+    """Run only these tasks or groups (official, start, disturbance, kart, track); default all."""
+    engine: Literal["js", "native"] = "js"
+    """Physics engine; native never falls back to JS."""
+    out: Path = Path("runs/benchmark")
+    """Folder for benchmark.json, benchmark.md and manifest.json."""
+    list_tasks: bool = False
+    """Print the suite definition and exit."""
+
+    def run(self) -> int:
+        from kartsim_gym import benchmark, runtime
+
+        chosen = benchmark.suite(self.suite, self.track)
+        if self.list_tasks:
+            _emit(chosen.definition())
+            return 0
+        selected = chosen.select(self.tasks)
+        started = time.time()
+        path = _resolve_checkpoint(self.checkpoint)
+        deterministic, sampled = _policies(path)
+        ws = runtime.workspace(tuple(dict.fromkeys(t.track_for(self.track) for t in selected)))
+        ws.kart_profiles(tuple(sorted({0, *(t.kart for t in selected)})))
+        runs = benchmark.run(
+            chosen,
+            deterministic,
+            sampled,
+            benchmark.kartsim_env_factory(ws, self.engine),
+            tasks=self.tasks,
+        )
+        doc = benchmark.write_run(self, ws, path, chosen, runs, time.time() - started)
+        _emit({"out": str(self.out), "summary": doc["summary"]})
+        return 0
+
+
+@dataclasses.dataclass(frozen=True)
 class Replay:
     """Re-run a saved action sequence open-loop and check it reproduces the race."""
 

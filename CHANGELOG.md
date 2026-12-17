@@ -40,6 +40,14 @@ User-visible changes and migration notes are recorded here.
   the same map. New `render` extra (matplotlib), included in `all`. The
   Colab notebook shows the pretrained race inline.
 - `evaluate.race(..., ksv_partial=True)` also writes the ghost of an unfinished race.
+- `kartsim-gym benchmark` / `kartsim_gym.benchmark`: the seeded
+  `kartsim-gym-benchmark-v1` suite (official start, random and flying
+  mid-track starts, sticky actions, action noise, observation noise, action
+  delay, two unseen karts, four zero-shot tracks), writing a schema-versioned
+  `benchmark.json`, a `benchmark.md` table and a run manifest; `--tasks`
+  runs a subset, `--list-tasks` prints the suite. Disturbances are Gymnasium
+  wrappers in `kartsim_gym.wrappers` (`StickyActions`, `ActionNoise`,
+  `DelayedActions`, `ObservationNoise`).
 
 ### Changed
 

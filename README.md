@@ -139,6 +139,88 @@ the first finished race, 152.3 s, came after 5.2 minutes of training from
 scratch). On Colab, loading the pretrained policy or fine-tuning it is the fast
 path; a Colab Pro high-RAM runtime (8 vCPU) trains several times faster.
 
+## Benchmark
+
+`evaluate` gives one deterministic time from the official start. `kartsim-gym
+benchmark` runs `kartsim-gym-benchmark-v1`, a fixed, seeded suite that asks how
+robust and how general a policy is:
+
+```bash
+kartsim-gym benchmark --checkpoint hf://daviddwlee84/kartsim-ppo-village_R01/best.pt \
+    --engine native --out runs/benchmark/pretrained      # --tasks official kart ... for a subset
+kartsim-gym benchmark --list-tasks                       # the suite definition, with its sha256
+```
+
+| group | task | what changes | episodes |
+|---|---|---|---|
+| official | `official` | nothing: official start | 1 deterministic + 16 sampled |
+| start | `random-start` | standing start at a random section (±2.5 m sideways, ±0.15 rad heading, drawn by the env server), final lap, drive to the finish | 32 |
+| start | `flying-start` | the same at 120-220 km/h with random gauge and 0-2 boosters | 32 |
+| disturbance | `sticky-actions` | previous action repeated with p = 0.25 (Machado et al. 2018) | 16 |
+| disturbance | `action-noise` | uniformly random action with p = 0.1 | 16 |
+| disturbance | `obs-noise` | Gaussian σ = 0.1 (simulator units) on the 54 sensor features | 16 |
+| disturbance | `action-delay` | every action applied 2 decisions (64 ms) late | 1 (deterministic) |
+| kart | `kart-1398`, `kart-83` | another kart than the practice kart (same engine grade 8; grade 1) | 1 + 8 sampled each |
+| track | `track-<id>` | zero-shot: `village_R01_rvs`, `village_R12`, `china_R07`, `wkc_R04` | 1 + 8 sampled each |
+
+Episode `i` of a task uses seed `task.seed + i` for the env-server process (it
+draws the practice starts), the disturbance wrapper and, for sampled episodes,
+torch's RNG; so any subset reruns the same episodes, and the JS and native
+engines give identical episodes. The disturbances are plain Gymnasium wrappers
+(`kartsim_gym.wrappers`: `StickyActions`, `ActionNoise`, `DelayedActions`,
+`ObservationNoise`), usable for training too.
+
+**Scores** (0-100). An episode's *completion* is 1 when it finishes, else the
+share of the route to the finish it covered (from the `km_to_finish`
+observation). Task score = 100 x mean completion; group score = mean task
+score; **score** = mean of the five group scores (only when every task ran).
+**Pace retention** = mean over disturbance episodes of `T_clean / T` (capped at
+1, 0 when unfinished), `T_clean` being the deterministic official time.
+**Multi-track** = mean completion over the home and zero-shot tracks. Each task
+also reports finish rate, best / mean / P50 / P95 finish time and the progress
+of unfinished races. Finish times from a mid-track start are decisions x 32 ms
+and depend on where the start was.
+
+Output: `benchmark.json` (schema `kartsim-gym-benchmark-result/1`, the suite
+definition and its sha256, per-task stats and every episode), `benchmark.md`
+and `manifest.json`. The full suite takes about 1 minute with the native engine
+and 4 minutes with JS on a 10-core Apple M4 (184 episodes, one process at a
+time); zero-shot tracks and karts are prepared on first use (a few MB).
+
+The pretrained policy (`hf://daviddwlee84/kartsim-ppo-village_R01/best.pt`),
+native engine:
+
+| task | finish rate | deterministic | best | mean | P50 | P95 | unfinished progress | score |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| official | 100% | 102.640 s | 102.640 s | 104.061 s | 103.968 s | 105.360 s | - | 100.0 |
+| random-start | 75% | - | 0.864 s | 27.685 s | 28.560 s | 51.296 s | 0 m (0%) | 75.0 |
+| flying-start | 100% | - | 0.160 s | 26.647 s | 33.600 s | 52.544 s | - | 100.0 |
+| sticky-actions | 100% | - | 104.768 s | 107.871 s | 108.056 s | 111.056 s | - | 100.0 |
+| action-noise | 100% | - | 141.136 s | 145.958 s | 146.104 s | 148.912 s | - | 100.0 |
+| obs-noise | 100% | - | 106.896 s | 108.316 s | 108.152 s | 110.512 s | - | 100.0 |
+| action-delay | 100% | 120.576 s | 120.576 s | 120.576 s | 120.576 s | 120.576 s | - | 100.0 |
+| kart-1398 | 100% | 101.328 s | 101.328 s | 102.046 s | 101.952 s | 103.728 s | - | 100.0 |
+| kart-83 | 100% | 139.824 s | 138.896 s | 140.304 s | 140.288 s | 142.496 s | - | 100.0 |
+| track-village_R01_rvs | 0% | noProgress | - | - | - | - | 332 m (5%) | 4.9 |
+| track-village_R12 | 0% | noProgress | - | - | - | - | 220 m (2%) | 2.4 |
+| track-china_R07 | 11% | noProgress | 167.184 s | 167.184 s | 167.184 s | 167.184 s | 2951 m (43%) | 49.1 |
+| track-wkc_R04 | 44% | 160.912 s | 140.672 s | 152.604 s | 154.416 s | 160.912 s | 4042 m (49%) | 71.5 |
+
+**Score 83.9** (official 100, start 87.5, disturbance 100, kart 100, track
+32.0); pace retention 86.7 (slowdown: sticky +5.1%, action noise +42.2%,
+observation noise +5.5%, delay +17.5%); multi-track 53.8. The policy shrugs
+off disturbances and other karts (kart 1398 is even 1.3 s faster), but in 8
+of 32 standing starts it never presses the accelerator (a hold-forward driver
+does move off from the same spots), and it does not transfer to other tracks.
+
+Not in the suite, because the env server cannot do it: placing the kart at an
+arbitrary pose or perturbing the official grid start (`eval` mode always uses
+the official start; practice starts are section-based with fixed ±2.5 m /
+±0.15 rad jitter), randomising physics (friction, mass: no such argument; a
+different kart is the closest), opponents or traffic (solo time attack only),
+and noise inside the simulator (eval races are deterministic; all randomness
+is ours or the start draw).
+
 ## Fingering export (指法, AI 榜)
 
 `kartsim-gym export-fingering` writes a checkpoint's deterministic race as a
@@ -200,7 +282,8 @@ KartSim changes physics, rewards and the observation schema between commits,
 and a checkpoint alone does not say which version it was trained under. So
 `train-ppo`, `train-sb3`, `bench` and `evaluate --out` each write a
 `manifest.json` (`evaluate` writes `<out>.manifest.json`; `bench` writes
-`runs/bench/manifest.json`, `--manifest` to change either) holding:
+`runs/bench/manifest.json`, `--manifest` to change either; `benchmark` writes
+`<out>/manifest.json`) holding:
 
 - kartsim-gym's version and git commit (`-dirty` with uncommitted changes), the
   pinned KartSim commit and the one actually checked out;

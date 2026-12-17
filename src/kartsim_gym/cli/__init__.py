@@ -17,6 +17,7 @@ import tyro
 from kartsim_gym._log import configure
 from kartsim_gym.cli.commands import (
     Bench,
+    Benchmark,
     CheckFingering,
     Doctor,
     Evaluate,
@@ -40,6 +41,7 @@ Command = (
     | TrainPpo
     | TrainSb3
     | Evaluate
+    | Benchmark
     | Replay
     | ExportFingering
     | CheckFingering

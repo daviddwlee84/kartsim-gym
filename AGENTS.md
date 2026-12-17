@@ -56,6 +56,8 @@ src/kartsim_gym/
   integrations/     sb3.py: SB3 VecEnv adapter
   baselines/        args.py (torch-free), ppo.py (single file), sb3_ppo.py
   evaluate.py       timed races, KSV ghost, action save / replay
+  benchmark.py      kartsim-gym-benchmark-v1 suite: tasks, seeded episodes, scores, benchmark.json/.md
+  wrappers.py       Gymnasium disturbance wrappers: sticky / noisy / delayed actions, obs noise
   fingering.py      standard 指法 export / check / replay via upstream tools
   hub.py            Hugging Face Hub push / download + model card
   manifest.py       run manifest.json: commits, engines, argv, KRL1 header, hashes, totals
@@ -118,7 +120,7 @@ just docs-sync
 
 ```console
 $ kartsim-gym --help
-usage: kartsim-gym [-h] {setup,doctor,smoke,bench,train-ppo,train-sb3,evaluate,replay,export-fingering,check-fingering,render,hub-push,info}
+usage: kartsim-gym [-h] {setup,doctor,smoke,bench,train-ppo,train-sb3,evaluate,benchmark,replay,export-fingering,check-fingering,render,hub-push,info}
 
 ╭─ options ────────────────────────────────────────────────────────────────────────────────────╮
 │ -h, --help            show this help message and exit                                        │
@@ -137,6 +139,8 @@ usage: kartsim-gym [-h] {setup,doctor,smoke,bench,train-ppo,train-sb3,evaluate,r
 │   • train-sb3         Train Stable-Baselines3 PPO. Needs the sb3 extra.                      │
 │   • evaluate          Timed races from the official start: one deterministic, plus sampled   │
 │                       ones.                                                                  │
+│   • benchmark         Seeded robustness / generalisation suite (kartsim-gym-benchmark-v1):   │
+│                       starts, disturbances, karts, tracks.                                   │
 │   • replay            Re-run a saved action sequence open-loop and check it reproduces the   │
 │                       race.                                                                  │
 │   • export-fingering  Export a checkpoint's deterministic race as a standard fingering (指法)  │
@@ -333,6 +337,33 @@ Timed races from the official start: one deterministic, plus sampled ones.
 │                         --ksv). (default: js)                                                │
 │ --manifest {None}|PATH  Write the run manifest here (default with --out: <out                │
 │                         stem>.manifest.json next to it). (default: None)                     │
+╰──────────────────────────────────────────────────────────────────────────────────────────────╯
+```
+
+### `benchmark`
+
+```console
+$ kartsim-gym benchmark --help
+usage: kartsim-gym benchmark [-h] [BENCHMARK OPTIONS]
+
+Seeded robustness / generalisation suite (kartsim-gym-benchmark-v1): starts, disturbances, karts, tracks.
+
+╭─ options ────────────────────────────────────────────────────────────────────────────────────╮
+│ -h, --help        show this help message and exit                                            │
+│ --checkpoint STR  A best.pt / last.pt (KartSim format), an SB3 model.zip, or                 │
+│                   hf://<repo>/<file>. (default:                                              │
+│                   hf://daviddwlee84/kartsim-ppo-village_R01/best.pt)                         │
+│ --suite {v1}      (default: v1)                                                              │
+│ --track STR       Home track: the one the policy was trained on. (default: village_R01)      │
+│ --tasks [STR [STR ...]]                                                                      │
+│                   Run only these tasks or groups (official, start, disturbance, kart,        │
+│                   track); default all. (default: )                                           │
+│ --engine {js,native}                                                                         │
+│                   Physics engine; native never falls back to JS. (default: js)               │
+│ --out PATH        Folder for benchmark.json, benchmark.md and manifest.json. (default:       │
+│                   runs/benchmark)                                                            │
+│ --list-tasks, --no-list-tasks                                                                │
+│                   Print the suite definition and exit. (default: False)                      │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────╯
 ```
 
