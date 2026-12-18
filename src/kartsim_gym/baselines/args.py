@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Literal
 
 
 @dataclass
@@ -19,7 +20,7 @@ class PpoArgs:
     init: Path | None = None
     """Start from this KartSim-format checkpoint (fine-tuning)."""
     num_workers: int = 0
-    """Env processes; 0 = one per CPU core (at most 16)."""
+    """Env processes; 0 = auto (up to 16). Must be a multiple of the weighted track count."""
     envs_per_worker: int = 32
     rollout: int = 256
     epochs: int = 4
@@ -33,7 +34,7 @@ class PpoArgs:
     eval_every: int = 10
     """Rounds between timed races (deterministic, official start)."""
     seed: int = 1
-    engine: str = "js"
+    engine: Literal["js", "native"] = "js"
     threads: int = 0
     """Torch threads; 0 = leave one core per env process free when possible."""
     hidden: int = 256
@@ -42,6 +43,26 @@ class PpoArgs:
     config_overrides: dict[str, float] = field(default_factory=dict)
     mlflow: bool = False
     """Log params, per-update metrics and artifacts to MLflow (mlflow extra; or KARTSIM_GYM_MLFLOW=1)."""
+    extra_tracks: tuple[str, ...] = ()
+    """Train on --track and these additional tracks. Timed races still use --track."""
+    home_weight: int = 1
+    """Workers on --track per worker on each additional track (positive integer)."""
+    rounds: int | None = None
+    """Run exactly this many PPO updates instead of using --minutes. Stage shares apply to rounds."""
+
+    def workers(self, cores: int) -> int:
+        if self.rounds is not None and self.rounds < 1:
+            raise ValueError("rounds must be positive")
+        if self.rounds is not None and self.target_seconds is not None:
+            raise ValueError("rounds and target_seconds are mutually exclusive")
+        if self.num_workers:
+            return self.num_workers
+        if self.home_weight < 1:
+            raise ValueError("home_weight must be positive")
+        count = self.home_weight + len(self.extra_tracks)
+        if count > 16:
+            raise ValueError("more than 16 weighted slots require an explicit num_workers")
+        return max(1, min(16, cores) // count) * count
 
 
 @dataclass

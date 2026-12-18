@@ -61,7 +61,7 @@ jobs:
       - run: uv sync --locked --extra torch --extra hub --extra render
       # --native: KartSim's C++ engine, built into the (cached) workspace, plus its Math.* check
       # against this runner's Node.js. Upstream only ran it on Apple Silicon; this is x86-64.
-      - run: uv run kartsim-gym setup --tracks village_R01 --native
+      - run: uv run kartsim-gym setup --tracks village_R01 village_R03 --native
       - run: uv run kartsim-gym smoke
       # Includes tests/test_native_parity.py: JS vs native byte for byte, and the published
       # policy's race time on both engines.

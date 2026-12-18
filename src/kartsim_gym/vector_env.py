@@ -1,7 +1,10 @@
 """``KartSimVectorEnv``: many races in a few env-server processes, as a Gymnasium ``VectorEnv``.
 
 Each worker process simulates ``envs_per_worker`` races; a step sends every worker its
-actions first and then reads the answers, so the workers simulate in parallel. Worker
+actions first and then reads the answers, so the workers simulate in parallel.
+With ``extra_tracks``, workers cycle through the home track and the extra tracks.
+``home_weight`` is the number of home workers per one of each other track.
+Slots stay on the same track across resets; ``lap_length`` and ``laps`` refer to worker 0. Worker
 ``i`` is seeded with ``seed * 100 + i`` like KartSim's trainer.
 
 Autoreset is ``SAME_STEP`` (what the simulator does natively): when a race ends, the
@@ -31,6 +34,23 @@ from kartsim_gym.config import EnvConfig, Mode, preset
 from kartsim_gym.protocol import OUTCOMES, StepBlock
 
 
+def assign_tracks(
+    track: str, extra_tracks: tuple[str, ...], workers: int, home_weight: int = 1
+) -> tuple[str, ...]:
+    """One fixed track per process, with optional home-track rehearsal."""
+    tracks = (track, *extra_tracks)
+    if any(not t.strip() for t in tracks) or len(set(tracks)) != len(tracks):
+        raise ValueError("training tracks must be non-empty and distinct")
+    if home_weight < 1 or (not extra_tracks and home_weight != 1):
+        raise ValueError("home_weight must be positive and requires extra_tracks when not 1")
+    slots = home_weight + len(extra_tracks)
+    if workers < 1 or workers % slots:
+        raise ValueError(
+            f"num_workers must be a positive multiple of the weighted track count ({slots})"
+        )
+    return ((track,) * home_weight + extra_tracks) * (workers // slots)
+
+
 class KartSimVectorEnv(VectorEnv):
     metadata = {  # noqa: RUF012  (Gymnasium declares it as an instance attribute)
         "autoreset_mode": AutoresetMode.SAME_STEP,
@@ -41,6 +61,8 @@ class KartSimVectorEnv(VectorEnv):
         self,
         track: str = "village_R01",
         *,
+        extra_tracks: tuple[str, ...] = (),
+        home_weight: int = 1,
         num_workers: int = 1,
         envs_per_worker: int = 8,
         config: EnvConfig | str = "default",
@@ -56,6 +78,7 @@ class KartSimVectorEnv(VectorEnv):
         if num_workers < 1 or envs_per_worker < 1:
             raise ValueError("num_workers and envs_per_worker must be >= 1")
         self.track = track
+        self.worker_tracks = assign_tracks(track, extra_tracks, num_workers, home_weight)
         self.config = preset(config) if isinstance(config, str) else config
         self.mode: Mode = mode
         self.engine_requested: Engine = engine
@@ -63,7 +86,9 @@ class KartSimVectorEnv(VectorEnv):
         self.action_mode: spaces.ActionMode = action_mode
         self.num_workers, self.envs_per_worker = num_workers, envs_per_worker
         self.num_envs = num_workers * envs_per_worker
-        self.workspace = workspace or runtime.workspace((track,), auto_setup=auto_setup)
+        self.workspace = workspace or runtime.workspace(
+            (track, *extra_tracks), auto_setup=auto_setup
+        )
         self.log_dir = log_dir
         self.single_observation_space = spaces.observation_space()
         self.single_action_space = spaces.action_space(action_mode)
@@ -78,20 +103,24 @@ class KartSimVectorEnv(VectorEnv):
     # ---- process management ---------------------------------------------------------
     def _spawn(self) -> None:
         self._close_workers()
-        self.workers = [
-            KRL1Process(
-                self.workspace,
-                self.track,
-                self.envs_per_worker,
-                self._seed * 100 + i,
-                self.config,
-                mode=self.mode,
-                engine=self.engine_requested,
-                fallback=self.engine_fallback,
-                log_dir=self.log_dir,
-            )
-            for i in range(self.num_workers)
-        ]
+        self._started = False
+        try:
+            for i, track in enumerate(self.worker_tracks):
+                worker = KRL1Process(
+                    self.workspace,
+                    track,
+                    self.envs_per_worker,
+                    self._seed * 100 + i,
+                    self.config,
+                    mode=self.mode,
+                    engine=self.engine_requested,
+                    fallback=self.engine_fallback,
+                    log_dir=self.log_dir,
+                )
+                self.workers.append(worker)
+        except BaseException:
+            self._close_workers()
+            raise
 
     @property
     def engines(self) -> set[str]:

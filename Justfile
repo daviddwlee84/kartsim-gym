@@ -110,3 +110,11 @@ colab-test *ARGS:
 # Colab sessions still running (they bill compute units while idle).
 colab-sessions:
     colab sessions
+
+# Paired single-track vs four-track fine-tuning. Requires the native engine.
+compare-tracks *ARGS:
+    uv run --extra torch python scripts/compare_tracks.py {{ARGS}}
+
+# Save post-decision telemetry for deterministic starts on prepared tracks.
+diagnose *ARGS:
+    uv run --extra torch --extra render python scripts/diagnose.py {{ARGS}}
