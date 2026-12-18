@@ -52,6 +52,8 @@ src/kartsim_gym/
   actions.py        MultiDiscrete <-> KartSim's flat 96 actions
   observation.py    names of the 82 observation features
   env.py            KartSimEnv (gym.Env, one race)
+  sensor_rgb.py     opt-in single-env ray projection (not a camera)
+  camera_rgb.py     synthetic pinhole camera, JS official starts only
   vector_env.py     KartSimVectorEnv (gymnasium VectorEnv, SAME_STEP autoreset)
   integrations/     sb3.py: SB3 VecEnv adapter
   baselines/        args.py (torch-free), ppo.py (single file), sb3_ppo.py
@@ -103,6 +105,18 @@ scripts/            repo helpers, NOT importable from the package
   [taskipy](https://github.com/taskipy/taskipy) alternative puts the same
   commands under `[tool.taskipy.tasks]` in `pyproject.toml`, at the cost of a
   runtime dependency that cannot run before the environment exists.
+
+## Research reporting
+
+Update `docs/index.md` alongside material experiments, including negative results.
+Record the parent checkpoint, training/evaluation split changes, budget, seeds,
+metric definitions, commands and limitations. Keep raw artifacts under `runs/`.
+Distinguish a driver, a track specialist and a replay; never label an adaptation
+track as held out for its descendants. Keep proposals separate from results.
+
+For site changes, update the English navigation in `zensical.toml` and run
+`just docs-build`. The site is built only from `docs/`; do not include game
+assets, runs, hidden project files or user data. PRs are build-only. Only validated main-branch pushes deploy to Pages.
 
 ## After changing the CLI
 

@@ -67,6 +67,9 @@ dev = [
     # line with "mypy>=1.14" and point `just types` at it.
     "ty>=0.0.1",
 ]
+docs = [
+    "zensical==0.1.2",
+]
 
 [build-system]
 requires = ["hatchling"]

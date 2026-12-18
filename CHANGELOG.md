@@ -6,6 +6,23 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- `make_eval_env(observation_mode=...)` selects state, sensor RGB or a live
+  synthetic perspective camera. `CameraRGBEnv` uses the JS collision scene,
+  not game graphics, policy sensors or a post-race recording.
+
+- Zensical site with GitHub Pages deployment from `main`, beginner guide and transfer study design. Use
+  `just docs-build` for validation or `just docs-serve` for a local preview.
+- `SensorRGB` for live road-ray pixels. `just camera-sync` checks JS pose
+  timing against KRL1; it does not capture a game camera.
+- `just clearance-probe` for paired slow-approach tests on validated starts.
+
+- [Research log](docs/index.md) and [camera driving proposal](docs/vision.md).
+- `just section-study` compares targeted and uniform section practice;
+  `just recovery-assist` evaluates a short post-contact gate controller.
+
+- `just recovery` separates standing and flying section starts, steering
+  perturbations and externally assisted section rescue from episode resets.
+
 - `train-ppo --extra-tracks` for balanced multi-track rollouts, with per-worker
   track metadata and per-track decision totals. `--rounds` for fixed-budget
   runs and `just compare-tracks` for paired training, scale, curriculum and

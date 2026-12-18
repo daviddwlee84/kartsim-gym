@@ -9,6 +9,7 @@ the few resource packs the track needs (about 70 MB) into ``~/.cache/kartsim-gym
 """
 
 from importlib.metadata import PackageNotFoundError, version
+from typing import Literal
 
 from gymnasium.envs.registration import register
 
@@ -29,6 +30,29 @@ register(
     disable_env_checker=False,
 )
 
+
+def make_eval_env(
+    track: str = "village_R01",
+    *,
+    observation_mode: Literal["state", "sensor_rgb", "camera_rgb"] = "state",
+    action_mode: Literal["multidiscrete", "discrete"] = "multidiscrete",
+    auto_setup: bool = True,
+):
+    """Compare three observations on the same JS official-start task, without fallback."""
+    if observation_mode == "camera_rgb":
+        from kartsim_gym.camera_rgb import CameraRGBEnv
+
+        return CameraRGBEnv(track, action_mode=action_mode, auto_setup=auto_setup)
+    if observation_mode not in ("state", "sensor_rgb"):
+        raise ValueError(f"unknown observation_mode: {observation_mode}")
+    env = KartSimEnv(track, mode="eval", action_mode=action_mode, auto_setup=auto_setup)
+    if observation_mode == "sensor_rgb":
+        from kartsim_gym.sensor_rgb import SensorRGB
+
+        return SensorRGB(env)
+    return env
+
+
 __all__ = [
     "KARTSIM_COMMIT",
     "PRESETS",
@@ -36,5 +60,6 @@ __all__ = [
     "KartSimEnv",
     "KartSimVectorEnv",
     "__version__",
+    "make_eval_env",
     "preset",
 ]

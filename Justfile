@@ -118,3 +118,32 @@ compare-tracks *ARGS:
 # Save post-decision telemetry for deterministic starts on prepared tracks.
 diagnose *ARGS:
     uv run --extra torch --extra render python scripts/diagnose.py {{ARGS}}
+
+# Separate practice starts from externally assisted in-race rescue (research only).
+recovery *ARGS:
+    uv run --extra torch python scripts/recovery.py {{ARGS}}
+
+# Matched random vs hard-section PPO pilot (the reverse track becomes training data).
+section-study *ARGS:
+    uv run --extra torch python scripts/section_study.py {{ARGS}}
+
+# Compare PPO and a short gate-bearing assist after the first wall contact.
+recovery-assist *ARGS:
+    uv run --extra torch python scripts/recovery_assist.py {{ARGS}}
+
+# Strict site build, Markdown exports, search, links and clipboard targets (no deployment).
+docs-build:
+    uv run --locked --group docs zensical build --strict
+    uv run --locked --group docs python scripts/check-docs-site.py
+
+# Preview documentation locally. Set a different port if the default is in use.
+docs-serve port="8000" host="127.0.0.1":
+    uv run --locked --group docs zensical serve --dev-addr "{{host}}:{{port}}"
+
+# Verify JS pose metadata against each KRL1 observation, without a camera renderer.
+camera-sync *ARGS:
+    uv run python scripts/camera_sync.py {{ARGS}}
+
+# Compare a slow ray-guided baseline and PPO using paired practice starts.
+clearance-probe *ARGS:
+    uv run --extra torch python scripts/clearance_probe.py {{ARGS}}
