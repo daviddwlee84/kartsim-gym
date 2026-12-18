@@ -38,3 +38,7 @@ kart-profiles.json
 mlflow.db
 mlruns/
 mlartifacts/
+
+# Local documentation build and preview
+/site/
+/.cache/

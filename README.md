@@ -26,6 +26,13 @@ runtime.
   the pinned simulator and only the ~70 MB of resources one track needs. See
   [NOTICE.md](NOTICE.md).
 
+[Research log and roadmap](docs/index.md) · [Camera driving and open-source baselines](docs/vision.md)
+
+[Research website](https://daviddwlee84.github.io/kartsim-gym/) · New to the game? [Read a first race](docs/guide/first-race.md) and
+[compare technique names](docs/techniques.md#hud-names-by-locale).
+For a local documentation preview, use `just docs-serve` (or `just docs-serve 8769`).
+`just docs-build` checks the static site, search and Markdown exports without deploying.
+
 ## Quick start
 
 Requires Python 3.11+, `git`, and Node.js 22+ (downloaded automatically into
@@ -76,6 +83,12 @@ kartsim-gym export-fingering --checkpoint runs/ppo/best.pt --out best-fingering.
 `kartsim_gym/config.py` for each field and the slot it fills). Evaluation
 always uses the official standing start, 2 laps and no practice shaping, like
 KartSim's own timed races.
+
+For an official-start JS race, `kartsim_gym.make_eval_env(observation_mode=...)`
+selects `state` (82 floats), `sensor_rgb` (96 × 96 road-ray diagram) or
+`camera_rgb` (96 × 54 synthetic perspective camera). The camera samples the
+3D collision surface at each decision; it is not the textured web client.
+See [observation modes and examples](docs/vision.md).
 
 ## Watching a race
 
@@ -262,6 +275,34 @@ The optional MP4 (requires ffmpeg) shows the next gate relative to the kart,
 signed forward speed, front ray distance and wall contact. One frame is one
 decision; elapsed seconds start at reset, not the race clock. A front ray
 can end at an edge or its range limit; it is not a collision detector.
+
+### Recovery probe (research only)
+
+```bash
+kartsim-gym setup --native --tracks village_R01 village_R01_rvs village_R12
+just recovery --checkpoint runs/scale/eight/last.pt --out runs/recovery.json --perturb
+```
+
+This experiment does not change the policy's actions, publish a race, or add
+an R button to KRL1. It separates three interventions:
+
+- **Practice:** every valid practice section, one seeded standing start and
+  one flying start with the same initial jitter, on the final lap. `clear`
+  means reaching 100 m of progress or finishing. `finished` requires driving
+  the remaining route. These are not literal in-race rescue poses. The native
+  engine's automatic assistance is unchanged. `--official-only` skips practice.
+- **External rescue:** the unmodified JS race must match the reference action
+  sequence, outcome, time and progress (within 1 cm). At 16 decisions after
+  first wall contact, compare no intervention, one neutral decision, and
+  `resetFromCurrentSection()` followed by one neutral decision. The latter
+  checks lap and clock preservation. This is simulator assistance, not a
+  policy choice or a claim of identical game-client R behaviour.
+- **Steering (`--perturb`):** for a finishing native reference, force left or
+  right for eight decisions at 10, 30, 50, 70 and 90% of the decision sequence.
+  Both runs use the same prefix and keep all non-steering controls identical
+  until release. Then either replay the original inputs (forward after the
+  sequence runs out) or return control to the policy. Unchanged trials are
+  recorded but not scored.
 
 ## Benchmark
 
