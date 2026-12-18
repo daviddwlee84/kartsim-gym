@@ -154,6 +154,115 @@ the first finished race, 152.3 s, came after 5.2 minutes of training from
 scratch). On Colab, loading the pretrained policy or fine-tuning it is the fast
 path; a Colab Pro high-RAM runtime (8 vCPU) trains several times faster.
 
+## Multi-track PPO
+
+`train-ppo` can share one actor, critic and observation normaliser across tracks.
+Each worker keeps its own track, including on auto-reset. The list starts with
+`--track` followed by `--extra-tracks` and repeats once per group of workers.
+By default each track gets equal **decisions**, not necessarily equal numbers
+of episodes. For home-track rehearsal, `--home-weight N` assigns N workers to
+the home track per worker on each extra track. `--num-workers` must be a
+multiple of N plus the number of extra tracks (or 0 for automatic sizing).
+No track ID is added to the 82 observations.
+
+```bash
+kartsim-gym setup --native --tracks village_R01 village_R03 forest_R02 desert_R01
+kartsim-gym train-ppo --track village_R01 --extra-tracks village_R03 forest_R02 desert_R01 \
+    --num-workers 4 --engine native --init best.pt --rounds 64 --chain race --out runs/mixed
+```
+
+`--rounds` replaces `--minutes` with a fixed number of PPO updates, including
+for the curriculum split. Stage boundaries round to the nearest update; very
+short runs may skip stages. Do not combine it with `--target-seconds`.
+`best.pt` is still selected on **the home track only**. Use `last.pt` for a
+fixed-budget comparison. `summary.json` reports `worker_tracks` and
+`decisions_by_track` (training only, excluding warm-up). In `manifest.json`,
+`training_tracks` records each track's hash; use the individual process records
+for its track, laps and KRL1 header, not the first worker's aggregate fields.
+
+For a paired experiment from the same local KartSim-format `best.pt`:
+
+```bash
+just compare-tracks --init best.pt --out runs/paired --rounds 64 --seed 1
+```
+
+This recipe requires native setup and a fresh output directory. It fine-tunes
+on `village_R01` alone and on the four tracks above, with the same seed, batch
+size, and update count. Only after training does it benchmark the starting
+policy and both final policies on `official` and the four held-out `track`
+tasks. `comparison.json` contains per-task statistics; the individual benchmark
+reports include every episode. Use an initial checkpoint that has never trained
+on the held-out tracks. This subset is not a full suite score.
+
+On Colab (8 vCPU, native), each arm trained for 2,097,152 decisions per seed
+from the published `village_R01` policy. Each evaluation used the same nine
+races per held-out track (one deterministic, eight sampled). The initial policy
+finished 5/36, scored 31.99 on the track group and ran 102.640 s at home.
+
+| Training seed | Held-out finishes (single / mixed) | Track score (single / mixed) | Deterministic home time, s (single / mixed) |
+|---|---:|---:|---:|
+| 1 | 4 / 12 | 30.11 / 43.12 | 103.856 / 105.312 |
+| 2 | 5 / 11 | 26.38 / 43.61 | 103.920 / 104.944 |
+| 3 | 6 / 8 | 33.85 / 37.75 | 103.824 / 105.648 |
+
+Mixed training finished more held-out races in all three pairs (31/108 vs
+15/108) but was 1.435 s slower at home on average. Most of the gain came from
+`wkc_R04` (26/27 vs 14/27), with the rest on `china_R07` (5/27 vs 1/27).
+Neither arm finished `village_R01_rvs` or `village_R12`. These are three
+training seeds on four fixed test tracks, not 108 independent tests of transfer.
+
+### Larger studies and failure diagnostics
+
+The expanded set adds `village_R04`, `forest_R04`, `desert_R02` and `forest_R05`.
+The following studies use 160 parallel environments, 256 decisions per rollout,
+and 250 updates (10,240,000 training decisions per arm, excluding warm-up).
+
+```bash
+for study in scale strategy rehearsal; do
+    just compare-tracks --study "$study" --init best.pt --out "runs/$study" --rounds 250 --seed 1
+done
+```
+
+- `scale`: four vs eight tracks, fine-tuning with `pace -> polish`.
+- `strategy`: eight tracks, `base -> pace -> polish`, with and without
+  pretraining. Compare the pretrained arm to `scale/eight` for the curriculum effect.
+- `rehearsal`: same curriculum and initial weights as `scale/eight`, with
+  30% rather than 12.5% home decisions. This changes the worker layout from
+  8 x 20 to 10 x 16, so the simulator seed streams are not identical.
+
+Results on Colab (8 vCPU, native, training seed 1, final checkpoints only):
+
+| Policy | Home deterministic (s) | Home mean (s) | Held-out finishes | Track group score |
+|---|---:|---:|---:|---:|
+| Initial | 102.640 | 104.061 | 5/36 | 31.99 |
+| Four tracks | 107.568 | 109.113 | 13/36 | 45.45 |
+| Eight tracks | 109.536 | 111.620 | 18/36 | 54.02 |
+| Curriculum | 112.960 | 110.814 | 15/36 | 48.19 |
+| Scratch | 138.448 | 143.589 | 17/36 | 52.01 |
+| Rehearsal | 109.760 | 109.427 | 15/36 | 46.80 |
+
+All policies finished all 17 home races (one deterministic and 16 sampled).
+Rehearsal improved mean home time relative to eight-track fine-tuning but not
+its deterministic time. Eight-track fine-tuning finished all nine races each
+on `china_R07` and `wkc_R04`, and none on the two village tracks. On
+`village_R12` all nine runs contacted a wall at 218–223 m; only sampled seeds
+1102 and 1108 got past 300 m, reaching 3,169 and 3,220 m. These results describe
+one training seed, not a ranking across seeds.
+
+For deterministic failures on the two village tasks, prepare the tracks and run:
+
+```bash
+kartsim-gym setup --native --tracks village_R01_rvs village_R12
+just diagnose --checkpoint runs/scale/eight/last.pt --out runs/diagnostics --video
+```
+
+`--tracks` overrides the two default IDs. Each CSV row pairs the selected
+controls with the **post-decision** observation, including the terminal step.
+The optional MP4 (requires ffmpeg) shows the next gate relative to the kart,
+signed forward speed, front ray distance and wall contact. One frame is one
+decision; elapsed seconds start at reset, not the race clock. A front ray
+can end at an edge or its range limit; it is not a collision detector.
+
 ## Benchmark
 
 `evaluate` gives one deterministic time from the official start. `kartsim-gym

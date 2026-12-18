@@ -6,6 +6,13 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- `train-ppo --extra-tracks` for balanced multi-track rollouts, with per-worker
+  track metadata and per-track decision totals. `--rounds` for fixed-budget
+  runs and `just compare-tracks` for paired training, scale, curriculum and
+  rehearsal studies. `--home-weight` adjusts the share of home-track practice.
+- `just diagnose` records deterministic control and sensor traces with optional
+  per-decision diagnostic video (`--video`, requires ffmpeg).
+
 - `render --fingering` replays standard 8/16 ms player input. `--techniques`
   adds optional technique names in Taiwanese Chinese, Simplified Chinese,
   Korean or English to the main kart's HUD (`--technique-locale`).
@@ -61,6 +68,9 @@ User-visible changes and migration notes are recorded here.
   (`fingering.export_actions`: upstream race-probe with a scripted driver).
 
 ### Changed
+
+- `train-ppo --engine native` now requires native for training and timed
+  evaluations instead of allowing training fallback and evaluating on JS.
 
 - `evaluate.race(engine="native")` raises instead of falling back to JS
   (`fallback=True` opts in); `Race.engine` records the engine that ran.

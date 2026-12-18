@@ -36,6 +36,7 @@ from kartsim_gym import manifest as run_manifest
 from kartsim_gym.baselines.args import PpoArgs as Args
 from kartsim_gym.config import preset
 from kartsim_gym.evaluate import EVAL_SEED, Race, cpu_count, race
+from kartsim_gym.vector_env import assign_tracks
 
 HEADS = list(actions.HEADS)
 
@@ -172,11 +173,13 @@ def _train(args: Args, tracker: tracking.Tracker) -> dict[str, Any]:
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
     cores = cpu_count()
-    workers = args.num_workers or max(1, min(16, cores))
+    tracks = (args.track, *args.extra_tracks)
+    workers = args.workers(cores)
+    worker_tracks = assign_tracks(args.track, args.extra_tracks, workers, args.home_weight)
     torch.set_num_threads(args.threads or (max(1, cores - workers) if cores > workers else 1))
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    ws = runtime.workspace((args.track,))
+    ws = runtime.workspace(tracks)
     seeds: dict[str, Any] = {
         "torch": args.seed,
         "numpy": args.seed,
@@ -186,6 +189,9 @@ def _train(args: Args, tracker: tracking.Tracker) -> dict[str, Any]:
     record = run_manifest.collect(
         "train-ppo", workspace=ws, track=args.track, args=args, seeds=seeds
     )
+    record["training_tracks"] = [run_manifest.collect_track(ws, track) for track in tracks]
+    if args.init:
+        record["init_sha256"] = run_manifest.file_sha256(args.init)
     manifest_path = run_manifest.write(out / run_manifest.FILENAME, record)
     tracker.log_params({"args": record["command"]["args"]})
     throughput = run_manifest.Throughput()  # training env servers, warm-up included
@@ -216,7 +222,7 @@ def _train(args: Args, tracker: tracking.Tracker) -> dict[str, Any]:
                 k: str(v) if isinstance(v, Path) else v for k, v in dataclasses.asdict(args).items()
             },
             "heads": HEADS,
-            "kartsim_gym": {"track": args.track, **(extra or {})},
+            "kartsim_gym": {"track": args.track, "training_tracks": tracks, **(extra or {})},
         }
         tmp = path.with_suffix(".tmp")
         torch.save(payload, tmp)
@@ -244,25 +250,34 @@ def _train(args: Args, tracker: tracking.Tracker) -> dict[str, Any]:
             ]
         )
     started = time.time()
-    deadline = started + args.minutes * 60
     stages = CHAINS[args.chain]
-    stage_end = started
+
+    # A fixed update budget keeps the curriculum independent of host speed and evaluation time.
+    def budget_used() -> float:
+        return state["rounds"] if args.rounds is not None else time.time() - started
+
+    budget = args.rounds if args.rounds is not None else args.minutes * 60
+    share = 0.0
     last_race: Race | None = None
     for index, stage in enumerate(stages):
-        stage_end += args.minutes * 60 * stage.share
-        if index == len(stages) - 1:
-            stage_end = deadline
+        share += stage.share
+        stage_end = budget if index == len(stages) - 1 else budget * share
+        if args.rounds is not None:
+            stage_end = round(stage_end)
+            if budget_used() >= stage_end:
+                continue
         config = preset(stage.preset, **args.config_overrides)  # type: ignore[arg-type]
         for group in optim.param_groups:
             group["lr"] = args.lr * stage.lr_scale
         entropy_coef = args.entropy * stage.entropy_scale
         env = KartSimVectorEnv(
             args.track,
+            extra_tracks=args.extra_tracks,
+            home_weight=args.home_weight,
             num_workers=workers,
             envs_per_worker=args.envs_per_worker,
             config=config,
-            engine=args.engine,  # type: ignore[arg-type]
-            engine_fallback=True,
+            engine=args.engine,
             workspace=ws,  # type: ignore[arg-type]
         )
         obs_np, _ = env.reset(seed=args.seed * 1000 + index)
@@ -271,16 +286,21 @@ def _train(args: Args, tracker: tracking.Tracker) -> dict[str, Any]:
         record["envs"] += [
             run_manifest.describe_vector_env(env, stage.preset),
             run_manifest.eval_env_record(
-                ws, args.track, config.replace(laps=0), f"eval:{stage.preset}"
+                ws,
+                args.track,
+                config.replace(laps=0),
+                f"eval:{stage.preset}",
+                engine_requested=args.engine,
+                engine=args.engine,
             ),
         ]
         record["seeds"] = seeds
         run_manifest.write(manifest_path, record)
-        if index == 0:
+        if len(seeds["stage_resets"]) == 1:
             static = run_manifest.provenance(record)
             tracker.log_params({"run": {k: v for k, v in static.items() if k != "presets"}})
         print(
-            f"stage {stage.preset}: track={args.track} envs={B} ({workers}x{args.envs_per_worker}) "
+            f"stage {stage.preset}: tracks={tracks} envs={B} ({workers}x{args.envs_per_worker}) "
             f"engines={env.engines} lapLength={env.lap_length:.0f} m laps={env.laps}",
             flush=True,
         )
@@ -297,7 +317,7 @@ def _train(args: Args, tracker: tracking.Tracker) -> dict[str, Any]:
             obs = torch.from_numpy(env.reset()[0])
             warmed = True
         returns_acc = np.zeros(B, dtype=np.float64)
-        while time.time() < stage_end:
+        while budget_used() < stage_end:
             round_start = time.time()
             obs_buf = torch.empty(T, B, D)
             act_buf = torch.empty(T, B, len(HEADS), dtype=torch.long)
@@ -376,8 +396,14 @@ def _train(args: Args, tracker: tracking.Tracker) -> dict[str, Any]:
             throughput.add(T, B, config.repeat)
             state["rounds"] += 1
             race_row: list[Any] = ["", "", ""]
-            if state["rounds"] % args.eval_every == 0 or time.time() >= stage_end:
-                last_race = race(policy.as_policy(True), ws, args.track, config.replace(laps=0))
+            if state["rounds"] % args.eval_every == 0 or budget_used() >= stage_end:
+                last_race = race(
+                    policy.as_policy(True),
+                    ws,
+                    args.track,
+                    config.replace(laps=0),
+                    engine=args.engine,
+                )
                 eval_throughput.add(last_race.decisions, 1, config.repeat)
                 eval_races += 1
                 race_row = [
@@ -458,6 +484,10 @@ def _train(args: Args, tracker: tracking.Tracker) -> dict[str, Any]:
     summary = {
         "track": args.track,
         "decisions": state["steps"],
+        "worker_tracks": worker_tracks,
+        "decisions_by_track": {
+            track: state["steps"] // workers * worker_tracks.count(track) for track in tracks
+        },
         "rounds": state["rounds"],
         "minutes": (time.time() - started) / 60,
         "best_s": state["best"],
