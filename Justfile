@@ -249,6 +249,15 @@ cross-kart *ARGS:
 gameplay-hud *ARGS:
     uv run --extra render python scripts/gameplay_hud.py {{ARGS}}
 
+# Look up track and kart names in local regional catalogues, or search by label.
+[positional-arguments]
+names *ARGS:
+    uv run python scripts/catalogue_names.py "$@"
+
+# Compare a fixed mixture of parent and continued PPO logits on known roads.
+retention-probe *ARGS:
+    uv run --extra torch python scripts/retention_probe.py {{ARGS}}
+
 # Compare an 8-road continuation with double the road diversity.
 road-diversity *ARGS:
     uv run --extra torch python scripts/road_diversity.py {{ARGS}}

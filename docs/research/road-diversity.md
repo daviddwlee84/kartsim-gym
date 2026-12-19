@@ -7,6 +7,8 @@ clear either Village bottleneck. Instead of more parameters, spend the same
 number of decisions on a broader set of roads. Do not open the 114 reserved
 candidates to choose a recipe.
 
+**Reading the IDs:** [Track and kart names by region](../names.md) · IDs, not translated labels, identify each experiment.
+
 ## Freeze the comparison
 
 Start both arms from the same [eight-track generalist](robust-training.md),
@@ -136,6 +138,71 @@ timed evaluations always used 1. Final file hashes started `dcecea327148` and
 took 808.9 s including setup and evaluation. This single seed says nothing
 about the 114 reserved entries. Next, test how to practise after the bottleneck
 without sacrificing previously successful layouts.
+
+### Paired replications: seeds 61–63
+
+**Keep the default reset distribution.** Across three seeds, neither schedule
+added a finish on the common development panel. All six `last.pt` policies
+finished China and WKC and failed R01 reverse, R12 and Northeu. That is 6/15
+per arm, not 15 independent layouts. All 114 reserved directions remain unused.
+Repeat the `--start-study` command with seeds 62 and 63 and distinct output
+folders; the two new pairs took 1,577.3 seconds together including setup,
+training, evaluation and transfer.
+
+| Seed | Default home s | 75% home s | Default Northeu m | 75% Northeu m | Added sources finished: default / 75% |
+|---|---:|---:|---:|---:|---|
+| 61 | 122.272 | 115.904 | 329.598 | 1,317.251 | Gold / Mechanic |
+| 62 | 116.096 | 118.048 | 189.113 | 1,888.349 | None / Mechanic |
+| 63 | 119.888 | 119.504 | 2,371.896 | 2,377.838 | Gold and Mechanic / Mechanic |
+
+On the eight added **training** layouts each arm completed 3/24. The parent
+could finish Gold and Mechanic. Default retained Gold in 2/3 seeds and Mechanic
+in 1/3; 75% retained Gold in 0/3 and Mechanic in 3/3. No new source layout
+finished. These are single deterministic tests per checkpoint, not proof of
+irreversible forgetting. Neither policy family matched the parent's home time
+of 109.536 s. The 75% arm averaged 1.600 s faster than default, but was slower
+in seed 62. On R12 only seed 63 in **both** arms reached 3.2 km, so this was
+not a repeatable advantage for more official starts.
+
+All 21 road hashes and all 14 starting evaluation rows matched across jobs.
+All six final digests matched, each training road received 65,536 decisions,
+and each manifest recorded the intended reset probabilities on all 16 native
+workers. Evaluation always used official starts. Optimisation losses and
+weights were finite. A disconnected VM failed before upload and provided no
+training data. Prioritise retention and section coverage over increasing the
+reset probability again.
+
+### Can blending with the parent restore lost finishes?
+
+**Exploratory, not a successful cross-platform reproduction.** The first strict
+check stopped on seed 62, 75% starts, `beach_R01`. Native Colab stopped at
+3,373.369 m after 2,326 decisions; local JS stopped at 3,374.724 m after
+2,328. Both ended in `noProgress`. The cause is unresolved. An explicit
+`--diagnose` run retained this mismatch, the only one among 98 parent and
+child controls, and scored all comparisons locally on the same JS engine.
+
+At each step average the two actors' logits with equal weights, using each
+model's own input normalisation. Pick the greedy action per head. Do not use
+a track ID to select a model. Re-evaluate each of six parent/child mixtures
+on the same 14 roads (84 runs), not the reserved inventory.
+
+| Training resets | Development: child → blend | Added sources: child → blend | Home: child → blend |
+|---|---|---|---|
+| Default | 6/15 → 5/15 | 3/24 → 5/24 | 3/3 → 3/3 |
+| 75% | 6/15 → 3/15 | 3/24 → 3/24 | 3/3 → 3/3 |
+
+The default blend restored some training-road finishes but lost one WKC
+finish. Neither blend finished a road the parent could not finish. This
+post-hoc diagnostic does not justify deploying two networks instead of one.
+
+```bash
+just retention-probe --init "$GENERALIST" --studies runs/start-61 runs/start-62 runs/start-63 --workspace runs/novel-roads/repeat/workspace --out runs/retention
+```
+
+Use trusted local study folders and the JS workspace from the [second
+scout](novel-roads.md). Strict mode rejects different outcomes, times,
+decision counts or progress discrepancies above 1 mm. To record differences
+for a local diagnostic instead, use a fresh output path and `--diagnose`.
 
 <!-- related-lessons:begin -->
 ## Related lessons

@@ -6,6 +6,11 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Offline track and kart names, regional import ID lookup, name search and report keys via `just names`.
+
+- `just retention-probe` for post-training parent/child action-logit comparisons
+  with independent JS controls on the road-diversity development panel.
+
 - `just road-diversity --start-study` compares official-start sampling rates
   with the same sixteen-road training schedule and fixed evaluation rules.
 

@@ -2,6 +2,8 @@
 
 [Research log](../index.md) · [Search lesson](../learn/search.md) · [Camera finish criteria](camera-finish.md)
 
+**Reading the IDs:** [Track and kart names by region](../names.md) · IDs, not translated labels, identify each experiment.
+
 ## Which result can I drive?
 
 The [public PPO expert on Hugging Face](https://huggingface.co/daviddwlee84/kartsim-ppo-village_R01/tree/7d966a396e762c86a2761e47824badfea8580575) includes `best.pt`, `last.pt` and evaluation reports. Use `best.pt` for the home reference. The eight-track generalist used in the [driving panel](driving-panel.md) is local. The four camera block models (601, 701, 801, 901) are local research candidates, not published finishers. The [1201 steering-weight-3 final student](camera-finish.md#independent-finish-verification) is a verified independent finisher available locally only. Never use the state PPO loader for an image policy.
