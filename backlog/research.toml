@@ -245,6 +245,37 @@ learning=4
 cost=2
 gate='Recover on both sides before accepting this trajectory as a robust teacher.'
 
+[ideas.admission]
+title='Screen the next development panel for geometry, lineage and runtime support'
+lane='local'
+requires=['folds']
+impact=5
+feasibility=4
+learning=5
+cost=3
+gate='Account for all 59 preselected entries and reject overlaps without replacing them.'
+
+[ideas.new-panel]
+title='Compare one frozen driver to its parent across admitted grouped folds'
+lane='local'
+requires=['admission']
+after=['rehearsal']
+impact=5
+feasibility=4
+learning=5
+cost=3
+gate='Gain coverage with no regression on the weakest eligible fold. Keep all exclusions visible.'
+
+[ideas.long-recovery]
+title='Trace the later failure after local recovery on Village R05'
+lane='local'
+requires=['village-donor']
+impact=4
+feasibility=4
+learning=4
+cost=2
+gate='Identify a repeatable downstream divergence in at least two effective trials and verify a matched intervention.'
+
 [[evidence]]
 id='first'
 result='pass'
@@ -314,3 +345,30 @@ result='mixed'
 page='road-updates'
 finding='Slow tied control on seed 91 and gained two finishes on 92. Quiet lost home. Neither cleared both seeds; prioritize preservation during training.'
 adjust={rehearsal=3,village-donor=1}
+
+[[evidence]]
+id='folds'
+result='pass'
+page='fold-audit'
+finding='Metadata only: 59 development directions in 52 proxy groups passed the inventory screen. This is not runtime admission.'
+adjust={admission=3}
+
+[[evidence]]
+id='approach'
+result='negative'
+page='approach-probe'
+finding='A brake pulse reduced signed speed in six of seven, but lost all three existing local crossings. Do not apply it by default.'
+
+[[evidence]]
+id='village-donor'
+result='pass'
+page='donor-recovery'
+finding='Effective perturbations on both sides yielded at least one finish; 9/9 passed locally but only 3/9 finished. Do not assume a robust teacher.'
+adjust={long-recovery=2}
+
+[[evidence]]
+id='pass-fork'
+result='negative'
+page='pass-forks'
+finding='All three peer conditions produced the same single clean conversion in twenty matched first opportunities. Test incentives separately.'
+adjust={relative=2}

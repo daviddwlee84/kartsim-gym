@@ -258,6 +258,26 @@ tape-tree *ARGS:
 tape-search source *ARGS:
     uv run kartsim-gym search --actions "$1" --tail open "${@:2}"
 
+# Measure the effect of a fixed throttle intervention before a known stall.
+approach-probe *ARGS:
+    uv run --extra torch python scripts/approach_probe.py {{ARGS}}
+
+# Verify a family-grouped development split against the exposed panel.
+fold-audit *ARGS:
+    uv run python scripts/fold_audit.py {{ARGS}}
+
+# Test whether the Village R05 finisher recovers from changed commands.
+donor-recovery *ARGS:
+    uv run --extra torch python scripts/donor_recovery.py {{ARGS}}
+
+# Fork matched 1v1 opportunities before switching peer channels.
+pass-forks *ARGS:
+    uv run --extra torch python scripts/pass_forks.py {{ARGS}}
+
+# Compare matched continuation with a successful-trajectory KL anchor.
+anchor-study *ARGS:
+    uv run --extra torch python scripts/anchor_study.py {{ARGS}}
+
 # Audit paired update budgets and evaluate every arm in one local JS workspace.
 score-updates *ARGS:
     uv run --extra torch python scripts/score_updates.py {{ARGS}}

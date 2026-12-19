@@ -225,6 +225,7 @@ def train(
     transfer_controls: bool = False,
     sticky_p: float | None = None,
     adamw_decay: float | None = None,
+    actor_penalty: Callable[[Policy], torch.Tensor] | None = None,
 ) -> dict[str, Any]:
     """Train; returns a summary. Writes ``best.pt``, ``last.pt``, ``progress.csv``, ``summary.json``
     and ``manifest.json`` (see :mod:`kartsim_gym.manifest`); logs to MLflow with ``args.mlflow``.
@@ -234,6 +235,9 @@ def train(
 
     With sticky_p, model a sticky actuator during policy rollouts only. PPO still
     scores the proposed actions. Set 0 to audit an undisturbed control.
+
+    An optional actor penalty adds one differentiable scalar per optimizer step.
+    It must not change normalization or consume the global RNG.
 
     Optional training-only transform receives raw rewards, terminated, truncated, info
     and next_obs before return scaling. Read terminal observations from info['final_obs']
@@ -256,6 +260,7 @@ def train(
             transfer_controls=transfer_controls,
             sticky_p=sticky_p,
             adamw_decay=adamw_decay,
+            actor_penalty=actor_penalty,
         )
 
 
@@ -267,6 +272,7 @@ def _train(
     transfer_controls: bool = False,
     sticky_p: float | None = None,
     adamw_decay: float | None = None,
+    actor_penalty: Callable[[Policy], torch.Tensor] | None = None,
 ) -> dict[str, Any]:
     run_started = time.time()
     torch.manual_seed(args.seed)
@@ -299,6 +305,8 @@ def _train(
     sticky = _StickyRollout(sticky_p, args.seed) if sticky_p is not None else None
     if sticky is not None:
         record["sticky_training"] = {"p": sticky.p, "seed": args.seed}
+    if actor_penalty is not None:
+        record["actor_penalty"] = type(actor_penalty).__qualname__
     if reward_transform is not None:
         record["reward_transform"] = getattr(
             reward_transform, "__qualname__", type(reward_transform).__qualname__
@@ -524,6 +532,11 @@ def _train(
                     ).mean()
                     v_loss = 0.5 * (value - flat_ret[idx]).pow(2).mean()
                     loss = pi_loss + 0.5 * v_loss - entropy_coef * ent.mean()
+                    if actor_penalty is not None:
+                        penalty = actor_penalty(policy)
+                        if penalty.ndim or not torch.isfinite(penalty):
+                            raise ValueError("actor penalty must be a finite scalar")
+                        loss = loss + penalty
                     optim.zero_grad()
                     loss.backward()
                     nn.utils.clip_grad_norm_(policy.parameters(), 0.5)
