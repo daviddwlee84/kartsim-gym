@@ -58,9 +58,18 @@ def actor_equal(left, right):
     )
 
 
-def study(init: Path, trainer: Path, rivals: Path, out: Path, rounds: int = 128):
+def study(
+    init: Path,
+    trainer: Path,
+    rivals: Path,
+    out: Path,
+    rounds: int = 128,
+    *,
+    relative: bool = False,
+    seeds: tuple[int, ...] = SEEDS,
+):
     """Use trusted individual PPO policies. Do not select by evaluation score."""
-    if rounds < 1:
+    if rounds < 1 or not seeds or len(set(seeds)) != len(seeds):
         raise ValueError("positive budget required")
     torch.set_num_threads(1)
     paths = {"parent": init, "trainer": trainer, **{key: rivals / key for key in RIVALS}}
@@ -71,23 +80,25 @@ def study(init: Path, trainer: Path, rivals: Path, out: Path, rounds: int = 128)
     out.mkdir(parents=True, exist_ok=False)
     digests = {key: file_sha256(path) for key, path in paths.items()}
     plan = {
-        "schema": "matched-duels-v1",
+        "schema": "relative-duels-v1" if relative else "matched-duels-v1",
+        "relative": relative,
         "pin": KARTSIM_COMMIT,
         "sources": digests,
-        "seeds": SEEDS,
+        "seeds": seeds,
         "rounds": rounds,
         "rollout": 128,
         "track": "village_R01",
         "evaluation_seed": 999,
     }
     (out / "plan.json").write_text(json.dumps(plan, indent=2) + "\n")
-    for seed in SEEDS:
+    for seed in seeds:
         trained = {}
         for arm in ("blind", "visible"):
             folder = out / f"{seed}-{arm}"
             meta = train(
                 init,
                 folder,
+                relative=relative,
                 racers=2,
                 opponents=(trainer,),
                 blind=arm == "blind",
@@ -96,7 +107,8 @@ def study(init: Path, trainer: Path, rivals: Path, out: Path, rounds: int = 128)
                 rollout=128,
             )
             if (
-                meta["active_decisions"] != 128 * rounds
+                meta["relative"] != relative
+                or meta["active_decisions"] != 128 * rounds
                 or meta["opponents_sha256"] != [digests["trainer"]]
                 or meta["last_sha256"] != file_sha256(folder / "last.pt")
             ):

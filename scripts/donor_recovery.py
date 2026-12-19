@@ -165,13 +165,26 @@ def run(
     if not all(torch.isfinite(t).all() for t in net.state_dict().values()):
         raise ValueError("nonfinite donor")
     policy = net.eval().as_policy(True)
+    paired(
+        ws,
+        out,
+        policy,
+        reference,
+        ACTOR_SHA,
+        plan["training"]["parent"],
+        started,
+        "deterministic PPO",
+    )
+
+
+def paired(ws, out, policy, reference, actor_sha, parent, started, label):
     out.mkdir(parents=True, exist_ok=False)
     protocol = {
         "track": TRACK,
-        "track_sha256": plan["hashes"][TRACK],
-        "actor_sha256": ACTOR_SHA,
-        "parent": plan["training"]["parent"],
-        "reference_sha256": digest,
+        "track_sha256": file_sha256(ws.track_file(TRACK)),
+        "actor_sha256": actor_sha,
+        "parent": parent,
+        "reference_sha256": reference["verified_actions_sha256"],
         "pin": KARTSIM_COMMIT,
         "engine": "js",
         "seed": evaluate.EVAL_SEED,
@@ -179,7 +192,7 @@ def run(
         "offsets": OFFSETS,
         "sides": SIDES,
         "forced_decisions": WIDTH,
-        "tails": ["deterministic PPO", "aligned clean tape until exhausted"],
+        "tails": [label, "aligned clean tape until exhausted"],
         "exclude_unchanged": True,
         "peak_gain_m_from_release": TARGET,
         "horizon_decisions": HORIZON,

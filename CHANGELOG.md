@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Reflected inference, direction and recovery diagnostics, both teammate
+  label rotations, and a paired test of relative progress in duels.
+
 - Geometry screening and paired first-drive evaluation on all 59 registered development directions.
 
 - Optional PPO actor penalty and successful-trajectory rehearsal study, grouped

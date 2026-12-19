@@ -123,6 +123,13 @@ def learner_mask(racers, opponents, grid):
     return torch.tensor([(i - grid) % racers >= opponents for i in range(racers)])
 
 
+def duel_rewards(rewards, active):
+    """Subtract the rival's same-step progress only while both were live."""
+    if rewards.shape != (2,) or active.shape != (2,):
+        raise ValueError("relative progress requires two seats")
+    return rewards - rewards.flip(0) if active.all() else rewards
+
+
 def train(
     init: Path,
     out: Path,
@@ -135,12 +142,15 @@ def train(
     epochs: int = 4,
     lr: float = 3e-4,
     opponents: tuple[Path, ...] = (),
+    relative: bool = False,
 ):
     """Train on fixed world decisions from a trusted local solo checkpoint. No evaluation."""
     if not 2 <= racers <= 8 or min(rounds, rollout, epochs) < 1 or not 0 < lr < math.inf:
         raise ValueError("need 2-8 racers and positive budgets and learning rate")
     from kartsim_gym.pack_env import PackEnv
 
+    if relative and (racers != 2 or len(opponents) != 1):
+        raise ValueError("relative progress requires one fixed rival in a duel")
     seats = learner_mask(racers, len(opponents), 0)
     torch.set_num_threads(1)
     torch.manual_seed(seed)
@@ -191,6 +201,8 @@ def train(
                     if keep.any():
                         _, bootstrap[keep] = model(model.encode(obs)[keep])
                     rewards = torch.as_tensor(raw, dtype=torch.float32) / scale
+                    if relative:
+                        rewards = duel_rewards(rewards, active)
                     batch.append((x, action, logp, values, rewards, bootstrap, learning, ended))
                 finishes += int((learning & torch.as_tensor(info["finished"]).bool()).sum())
                 contacts += int(info["contacts"]) - seen_contacts
@@ -202,6 +214,7 @@ def train(
 
     settings = {
         "schema": "pack-ppo-v1",
+        "relative": relative,
         "pin": KARTSIM_COMMIT,
         "track": track,
         "racers": racers,

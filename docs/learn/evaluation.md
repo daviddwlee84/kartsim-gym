@@ -50,3 +50,5 @@ Compare [peer visibility and slipstream](../research/traffic-transfer.md) with t
 Compare [following per opportunity](../research/racecraft-probe.md) with a [count-preserving teammate placebo](../research/partner-placebo.md). What remains uncontrolled?
 
 Why [train and test with the same grid size](../research/matched-duels.md)? Distinguish learning without a signal from losing it only at evaluation.
+
+Compare [reflected inference](../research/mirror-probe.md) on an exposed panel with the original first-visit result. Which differences are paired, and which were selected after looking at the data?

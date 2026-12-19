@@ -6,13 +6,11 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 | ID | State | Score (adjustment) | Lane | Hypothesis or task | Advance only if |
 |---|---|---:|---|---|---|
-| `direction-gap` | ready | 15.5 (+3) | local | Compare matched forward and reverse failure histories on exposed roads | Reproduce both directions and distinguish starts, route ambiguity and later common failures. |
-| `anchor-disagreement` | ready | 12.0 (+2) | local | Check where Gold demonstrations lose action agreement after PPO | Identify a sustained changed head before deviation and test its effect on the same prefix. |
-| `long-recovery` | ready | 12.0 (+2) | local | Trace the later failure after local recovery on Village R05 | Identify a repeatable downstream divergence in at least two effective trials and verify a matched intervention. |
+| `first-action` | ready | 9.0 (+2) | local | Measure sensitivity to a single early steering choice across development layouts | Compare all gained and lost completions rather than only failed trajectories. |
 | `vote-trace` | ready | 8.0 (+0) | local | Locate sustained steering disagreement on the three vote flips | A matched, short controller swap changes a full-race outcome on at least two roads. |
 | `relative` | ready | 6.67 (+0) | colab | Ablate relative progress reward in paired duels | More clean passes and wins, no additional DNFs or contact ticks. |
+| `delay` | ready | 6.25 (+2) | colab | Train a recurrent delay compensator against fixed-lag and changing queues | Beat adaptive echo on fresh switches without reducing clean completion. |
 | `distill` | ready | 4.75 (+0) | colab | Distill complementary teachers into one driver | One deployable student beats the best teacher on new development folds. |
-| `delay` | ready | 4.25 (+0) | colab | Train a recurrent delay compensator against fixed-lag and changing queues | Beat adaptive echo on fresh switches without reducing clean completion. |
 | `camera` | ready | 4.0 (+0) | colab | Use verified recoveries as camera imitation targets | Keep clean camera finishes and recover under effective perturbations across seeds. |
 | `reserve` | review | 3.0 (+0) | review | Independent review of the final road reserve | Independent layout review and support audit; no silent denominator reductions. |
 | `fork` | needs stall:pass | 12.5 (+0) | local | Trace the earliest loss of control before clustered DNFs | A short intervention rescues a matched prefix in multiple policies. |
@@ -22,6 +20,13 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [reflection-jitter](mirror-probe.md) (negative): Under two changing delays the parent finished 16/30, reflection 15/30. All three losses were on home. Fixed-lag gains alone are insufficient. Priority: delay +2.
+- [transfer-mirror](mirror-probe.md) (pass): Delayed completions rose from 20/45 to 27/45 at fixed lag. On post-contact forks, two saves cost one loss. Repeat on variable delays. Priority: reflection-jitter +2.
+- [mirror](mirror-probe.md) (pass): Exposed panel coverage rose from 14 to 17 and 19 of 59. Earlier-road retention was mixed, and only one of eight effective steering trials finished. Priority: transfer-mirror +3.
+- [team-rotation](partner-rotation.md) (negative): Correct teammate labels scored below both cyclic permutations even with all DNFs removed.
+- [long-recovery](long-recovery.md) (mixed): All nine fell behind clean pace, including the three finishers. Releasing steering saved one and lost two. Do not enable this guard.
+- [anchor-disagreement](anchor-disagreement.md) (negative): Neither failing Gold driver had three sustained disagreements. A short external teacher intervention changed only one steering decision and rescued both runs. Priority: first-action +2.
+- [direction-gap](direction-gap.md) (mixed): Only two of fourteen reverse trials failed to reach 200 m. Most paired forward starts also failed to finish; a reverse-specific cause remains unproven.
 - [new-panel](fold-drive.md) (negative): Parent and Control 101 each finished 14/59, with four gains offset by four losses. Both failed all seven reverse directions. Priority: direction-gap +3.
 - [admission](fold-drive.md) (pass): All 59 directions reset. The original split was invalid; a new plan merged three near-identical directions, preserving the full denominator.
 - [rehearsal](anchor-study.md) (negative): Anchor and Control tied at 13/48. Two anchored runs lost Gold despite replaying its demonstration. Diagnose action disagreement before scaling. Priority: anchor-disagreement +2.
