@@ -6,6 +6,8 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Separate legacy direction and lag diagnostics for scratch drivers.
+
 - Optional scratch-policy reflection, seed-matched scratch analysis, controlled
   head starts and a short stale-feedback control for lagged recovery.
 

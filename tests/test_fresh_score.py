@@ -226,3 +226,54 @@ def test_reassemble_seeds_without_cross_pairing(score):
     del grid[142, "parent"]
     with pytest.raises(ValueError, match="six actors"):
         matched(grid, groups)
+
+
+def test_scratch_lag_only_raw_eight(score, monkeypatch, tmp_path):
+    from contextlib import nullcontext
+
+    import scratch_lag as lag
+
+    selected = []
+    calls = []
+    ws = SimpleNamespace(
+        upstream=SimpleNamespace(commit=lag.KARTSIM_COMMIT),
+        track_file=lambda _: tmp_path / "missing",
+    )
+    monkeypatch.setattr(lag.runtime, "workspace", lambda *a, **kw: ws)
+    monkeypatch.setattr(lag, "audit", lambda *a: {"eight": {"actor_sha256": "test"}})
+    monkeypatch.setattr(lag, "policy", lambda p: selected.append(p))
+    monkeypatch.setattr(lag, "KartSimEnv", lambda *a, **kw: nullcontext(None))
+
+    def race(env, actor, profile):
+        calls.append(profile)
+        return {"outcome": "stuck", "first_slow_contact": None}
+
+    monkeypatch.setattr(lag, "race", race)
+    lag.run(tmp_path, tmp_path / "out")
+    assert selected == [tmp_path / "eight/actor.pt"]
+    assert len(calls) == 30 and calls.count(((0, 2),)) == 5
+
+
+def test_reject_mismatched_warmup(score):
+    from paired_scratch import verify_settings
+
+    args = {
+        "lr": 0.0003,
+        "hidden": 256,
+        "chain": "race",
+        "rounds": 128,
+        "num_workers": 8,
+        "envs_per_worker": 20,
+        "rollout": 256,
+        "max_kl": 0.0,
+        "home_weight": 1,
+        "seed": 141,
+    }
+    manifest = {
+        "command": {"args": args},
+        "transfer_controls": {"warmup_per_env": 150, "snapshot_interval": 8, "seed": 141},
+    }
+    verify_settings(manifest, 141)
+    manifest["transfer_controls"]["warmup_per_env"] = 0
+    with pytest.raises(ValueError, match="warm-up"):
+        verify_settings(manifest, 141)

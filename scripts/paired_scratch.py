@@ -9,8 +9,9 @@ from pathlib import Path
 import tyro
 from fold_drive import metrics
 from fresh_driver import SCHEDULES
-from fresh_score import ARMS, PLAN, SCREEN, SERVER, SOURCES, audit, panel
-from novel_roads import freeze
+from fresh_score import ARMS, PLAN, SCREEN, SERVER, SOURCES, audit, panel, policy
+from novel_roads import drive, freeze
+from road_diversity import DEV
 
 from kartsim_gym import KARTSIM_COMMIT
 from kartsim_gym.manifest import file_sha256
@@ -18,6 +19,28 @@ from kartsim_gym.manifest import file_sha256
 
 def read(path):
     return json.loads(path.read_text())
+
+
+def verify_settings(manifest, seed):
+    args = manifest["command"]["args"]
+    expected = {
+        "lr": 0.0003,
+        "hidden": 256,
+        "chain": "race",
+        "rounds": 128,
+        "num_workers": 8,
+        "envs_per_worker": 20,
+        "rollout": 256,
+        "max_kl": 0.0,
+        "home_weight": 1,
+        "seed": seed,
+    }
+    if any(args.get(k) != v for k, v in expected.items()) or manifest.get("transfer_controls") != {
+        "warmup_per_env": 150,
+        "snapshot_interval": 8,
+        "seed": seed,
+    }:
+        raise ValueError("nonmatching schedule or warm-up")
 
 
 def matched(grid, groups):
@@ -45,11 +68,13 @@ def run(
     screened: Path,
     baseline: Path,
     out: Path,
+    legacy: bool = False,
 ):
-    _, groups, _, hashes = panel(screened, baseline)
+    ws, groups, _, hashes = panel(screened, baseline)
     grid = {}
     manifests = []
     actors = set()
+    paths = {}
     for schedule, study, score in zip(SCHEDULES, studies, scores, strict=True):
         digest = audit(study, hashes, schedule)
         plan = read(score / "plan.json")
@@ -85,6 +110,7 @@ def run(
         for key, name in ARMS.items():
             seed = SCHEDULES[schedule][name]
             manifest = read(study / name / "manifest.json")
+            verify_settings(manifest, seed)
             args = manifest["command"]["args"]
             if (
                 args["init"] is not None
@@ -100,6 +126,7 @@ def run(
                 {k: v for k, v in args.items() if k not in ("out", "seed", "extra_tracks")}
             )
             actors.add(digest[name]["actor_sha256"])
+            paths[f"{name}-{seed}"] = study / name / "actor.pt"
             grid[seed, key] = [r for r in rows if r["model"] == key]
     if len(actors) != 6 or any(v != manifests[0] for v in manifests):
         raise ValueError("duplicate weights or inconsistent training settings")
@@ -109,6 +136,25 @@ def run(
         out / "summary.json",
         {"scores": [file_sha256(p / "summary.json") for p in scores], **report},
     )
+    if legacy:
+        import torch
+
+        torch.set_num_threads(1)
+        history = read(screened / "screen.json")["hashes"]
+        roads = [{"track": t, "track_sha256": history[t], "status": "eligible"} for t in DEV]
+        freeze(
+            out / "legacy-plan.json",
+            {
+                "tracks": DEV,
+                "models": {k: file_sha256(p) for k, p in paths.items()},
+                "pin": KARTSIM_COMMIT,
+                "seed": 999,
+            },
+        )
+        rows = drive(ws, roads, {k: policy(p) for k, p in paths.items()}, out)
+        if len(rows) != 30 or any(x["status"] != "evaluated" for x in rows):
+            raise ValueError("incomplete legacy test")
+        freeze(out / "legacy.json", rows)
     for seed, r in report["seeds"].items():
         print(
             seed,

@@ -455,6 +455,16 @@ learning=5
 cost=4
 gate='Use an advance solo pace band and require clean exposure against each independent rival.'
 
+[ideas.scratch-diversity]
+title='Compare eight and sixteen scratch sources with matched seeds and total decisions'
+lane='colab'
+requires=['paired-scratch']
+impact=5
+feasibility=4
+learning=5
+cost=3
+gate='More model-held-out completions and no lower weakest fold across paired seeds, including hard-road accounting.'
+
 [[evidence]]
 id='first'
 result='pass'
@@ -695,3 +705,10 @@ result='negative'
 page='independent-duels'
 finding='All four arms won every race against slower unrelated drivers. Visible contacts rose from 250 to 253 and clean passes stayed at 0/4.'
 adjust={pace-rivals=2}
+
+[[evidence]]
+id='paired-scratch'
+result='pass'
+page='scratch-screen'
+finding='Eight beat Single on both criteria for seeds 141–143, 75/177 vs 23/177, but all eight-road policies failed codes 5 and 6. Do not select a driver by pooled wins.'
+adjust={scratch-diversity=3}

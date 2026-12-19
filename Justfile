@@ -286,6 +286,10 @@ lag-score *ARGS:
 fresh-driver *ARGS:
     uv run --extra torch python scripts/fresh_driver.py {{ARGS}}
 
+# Measure fixed and changing lag transfer without a runtime estimator.
+scratch-lag *ARGS:
+    uv run --extra torch python scripts/scratch_lag.py {{ARGS}}
+
 # Verify and pair all six scratch runs by training seed.
 paired-scratch *ARGS:
     uv run --extra torch python scripts/paired_scratch.py {{ARGS}}
