@@ -270,6 +270,26 @@ mirror-transfer *ARGS:
 mirror-probe *ARGS:
     uv run --extra torch python scripts/mirror_probe.py {{ARGS}}
 
+# Check unconfirmed development directions offline, without driving.
+unlisted-roads *ARGS:
+    uv run python scripts/unlisted_roads.py {{ARGS}}
+
+# Match intermediate starting states on two persistent development failures.
+section-transfer *ARGS:
+    uv run --extra torch python scripts/section_transfer.py {{ARGS}}
+
+# Measure how much an early steering intervention changes development coverage.
+first-action *ARGS:
+    uv run --extra torch python scripts/first_action.py {{ARGS}}
+
+# Compare contact-penalized and standard 1v1 training.
+contact-duels *ARGS:
+    uv run --extra torch python scripts/contact_duels.py {{ARGS}}
+
+# Learn a causal lag estimator and evaluate closed-loop correction.
+learned-delay *ARGS:
+    uv run --extra torch python scripts/learned_delay.py {{ARGS}}
+
 # Diagnose matched forward and reverse driving histories.
 direction-gap *ARGS:
     uv run --extra torch python scripts/direction_gap.py {{ARGS}}

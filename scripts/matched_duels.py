@@ -66,6 +66,7 @@ def study(
     rounds: int = 128,
     *,
     relative: bool = False,
+    contact_cost: float = 0.0,
     seeds: tuple[int, ...] = SEEDS,
 ):
     """Use trusted individual PPO policies. Do not select by evaluation score."""
@@ -82,6 +83,7 @@ def study(
     plan = {
         "schema": "relative-duels-v1" if relative else "matched-duels-v1",
         "relative": relative,
+        "contact_cost": contact_cost,
         "pin": KARTSIM_COMMIT,
         "sources": digests,
         "seeds": seeds,
@@ -99,6 +101,7 @@ def study(
                 init,
                 folder,
                 relative=relative,
+                contact_cost=contact_cost,
                 racers=2,
                 opponents=(trainer,),
                 blind=arm == "blind",
@@ -107,7 +110,8 @@ def study(
                 rollout=128,
             )
             if (
-                meta["relative"] != relative
+                meta["contact_cost"] != contact_cost
+                or meta["relative"] != relative
                 or meta["active_decisions"] != 128 * rounds
                 or meta["opponents_sha256"] != [digests["trainer"]]
                 or meta["last_sha256"] != file_sha256(folder / "last.pt")

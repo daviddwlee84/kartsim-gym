@@ -71,3 +71,27 @@ def test_six_way_grid(module):
     )
     with pytest.raises(ValueError, match="missing"):
         report.metrics(rows[:-1], (111,))
+
+
+def test_incremental_contact_cost(module, tmp_path):
+    assert module.contact_penalty(8, 6, 0.05) == 0.1
+    assert module.contact_penalty(8, 8, 0.05) == 0.0
+    with pytest.raises(ValueError, match="at most two"):
+        module.contact_penalty(0, 4, 0.05)
+    for cost in (-1, float("nan"), 0.05):
+        with pytest.raises(ValueError, match="contact cost"):
+            module.train(
+                tmp_path / "unused", tmp_path / "out", racers=2, relative=True, contact_cost=cost
+            )
+
+
+def test_own_contact_pair(module, monkeypatch, tmp_path):
+    import contact_duels
+
+    calls = []
+    monkeypatch.setattr(contact_duels, "study", lambda *a, **kw: calls.append(kw))
+    contact_duels.run(tmp_path, tmp_path, tmp_path, tmp_path / "out", 121)
+    assert calls == [
+        {"contact_cost": 0.0, "seeds": (121,)},
+        {"contact_cost": 0.05, "seeds": (121,)},
+    ]
