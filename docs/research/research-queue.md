@@ -6,9 +6,9 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 | ID | State | Score (adjustment) | Lane | Hypothesis or task | Advance only if |
 |---|---|---:|---|---|---|
-| `delay-policy` | ready | 8.67 (+2) | colab | Train a closed-loop policy on delayed action histories, not only a lag estimator | Recover more whole races than unmodified control on two schedules without degrading clean coverage. |
+| `on-policy-delay` | ready | 10.33 (+2) | colab | Collect correction labels on trajectories actually driven with lag | Beat both raw and continuous compensation on repeat and additional changing-delay schedules. |
 | `vote-trace` | ready | 8.0 (+0) | local | Locate sustained steering disagreement on the three vote flips | A matched, short controller swap changes a full-race outcome on at least two roads. |
-| `contact-cost` | ready | 7.67 (+1) | colab | Test a contact cost with the original own-progress objective | Fewer contact ticks without reducing wins or clean pass conversion on matched opponents. |
+| `cost-replicas` | ready | 6.67 (+1) | colab | Test the contact-cost intervention against independent rival lineages | Reduce contacts and improve paired clean conversions without sacrificing win rate across independent rivals. |
 | `distill` | ready | 4.75 (+0) | colab | Distill complementary teachers into one driver | One deployable student beats the best teacher on new development folds. |
 | `camera` | ready | 4.0 (+0) | colab | Use verified recoveries as camera imitation targets | Keep clean camera finishes and recover under effective perturbations across seeds. |
 | `reserve` | review | 3.0 (+0) | review | Independent review of the final road reserve | Independent layout review and support audit; no silent denominator reductions. |
@@ -19,6 +19,8 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [delay-policy](learned-delay.md) (negative): A lead actor trained on a clean trajectory finished 7/10 switching races versus 8/10 for continuous forecast. Train on the perturbed distribution next. Priority: on-policy-delay +2.
+- [contact-cost](contact-duels.md) (pass): The visible arm reduced contact ticks by 168 and won one additional race. Clean passing on identical setups stayed 1/15 across conditions. Replication needed. Priority: cost-replicas +1.
 - [delay-repeat](learned-delay.md) (negative): The same GRU finished 7/10 vs 8/10 on four-switch conditions. Across both panels all three methods finished 15/20. Priority: delay-policy +2.
 - [delay](learned-delay.md) (pass): The GRU finished 8/10 switching starts vs 7/10 for both controls on the first panel. The recurrent component estimates lag, not driving actions.
 - [unlisted](freshness-review.md) (negative): All 78 remaining unconfirmed IDs lacked a canonical entry at this pin despite a successful Home startup. Do not count them as DNFs.

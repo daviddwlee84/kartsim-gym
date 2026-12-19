@@ -80,3 +80,36 @@ were checked. CPU costs: 27.248 and 19.973 s. Recorded protocol SHA256 before
 adding these results: `d51101f9a0fff856e7e75051acb16972a0f717a93d19309a1cec2942f9af3f8c`.
 The follow-up fails; leave the default unchanged. Predicting elapsed command
 age does not by itself train a policy to steer through the consequences.
+
+
+## Learning the correction itself
+
+A separate pilot freezes the same PPO and trains a 64-unit residual actor on
+3,423 pre-action states from one 109.536 s clean Home demonstration. Only the
+training target sees the future: match the frozen teacher's per-head logits
+through KL at a sampled lead of 1–6 decisions. Train 500 Adam steps, LR 0.001,
+batch 128, seed 41215. The actor takes the current normalized observation and
+estimated lag fraction. Scale the residual by lag / 6, giving the exact original
+actor at zero lag. At evaluation use the same causal AdaptiveEcho as the
+hand-designed compensation, not the real lag, switches or teacher. This tests
+learned actions with a fixed estimator, separately from the GRU pilot above.
+
+Use the same five pairs, seed and native engine. Ramp uses 1/2/3/4 decisions
+at indices 0/431/821/1409. Return uses 0/4/1/0 at 0/377/1087/1883. Require
+identical clean traces and strictly more finishes than both controls on each
+switching profile. CPU cost 19.32 s. All 45 starts completed the protocol.
+
+| Profile | Raw | AdaptiveEcho + forecast | AdaptiveEcho + learned lead |
+|---|---:|---:|---:|
+| Clean | 4/5 | 4/5 | 4/5 |
+| Ramp | 3/5 | 4/5 | 3/5 |
+| Return | 4/5 | 4/5 | 4/5 |
+
+The learned lead failed the gate, losing China R07 kart 0 Ramp compared to
+forecast. Future actions on a clean nominal trajectory are not necessarily
+the right corrections after the driver has already diverged. The next test
+should train on states actually visited under lag.
+
+```bash
+just lead-policy --init runs/r3-inputs/eight.pt --out runs/lead-policy
+```

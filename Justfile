@@ -286,6 +286,10 @@ first-action *ARGS:
 contact-duels *ARGS:
     uv run --extra torch python scripts/contact_duels.py {{ARGS}}
 
+# Fit a small residual actor to lead its actions without looking ahead at inference.
+lead-policy *ARGS:
+    uv run --extra torch python scripts/lead_policy.py {{ARGS}}
+
 # Learn a causal lag estimator and evaluate closed-loop correction.
 learned-delay *ARGS:
     uv run --extra torch python scripts/learned_delay.py {{ARGS}}

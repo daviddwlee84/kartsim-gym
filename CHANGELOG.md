@@ -6,6 +6,8 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Action-lead behavior fitting and same-opportunity analysis for contact-penalized duel policies.
+
 - Recurrent delay estimation, single-action and section replay studies, offline
   development support checks and a matched 1v1 contact cost protocol.
 

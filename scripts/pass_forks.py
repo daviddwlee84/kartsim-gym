@@ -1,4 +1,4 @@
-"""Replay R8 duel prefixes and intervene only on the focal peer observation."""
+"""Replay validated duel prefixes and intervene only on the focal peer observation."""
 
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ def solo(path):
     return model.eval()
 
 
-def inputs(duels, init, rivals):
+def inputs(duels, init, rivals, seeds=SEEDS, cost=0.0):
     plan = json.loads((duels / "plan.json").read_text())
     sources = plan["sources"]
     if (
@@ -50,18 +50,20 @@ def inputs(duels, init, rivals):
         or plan["pin"] != KARTSIM_COMMIT
         or plan["track"] != TRACK
         or plan["evaluation_seed"] != RESET
-        or tuple(plan["seeds"]) != SEEDS
+        or tuple(plan["seeds"]) != seeds
+        or plan.get("contact_cost", 0) != cost
     ):
-        raise ValueError("not the R8 duel plan")
+        raise ValueError("unexpected duel plan")
     paths = {"parent": init, **{name: rivals / name for name in RIVALS}}
     for name, path in paths.items():
         checked(path, sources[name])
     adapters, references = {}, {}
-    for seed in SEEDS:
+    for seed in seeds:
         folder = duels / f"{seed}-visible"
         meta = json.loads((folder / "summary.json").read_text())
         if (
-            meta["blind"]
+            meta.get("contact_cost", 0) != cost
+            or meta["blind"]
             or meta["seed"] != seed
             or meta["pin"] != KARTSIM_COMMIT
             or meta["track"] != TRACK
@@ -194,13 +196,13 @@ def totals(rows):
     return result
 
 
-def summarize(rows, panel):
+def summarize(rows, panel, training_seeds=SEEDS):
     selected = [r for r in rows if panel in r["panels"]]
     if len({(r["seed"], r["rival"], r["slot"]) for r in selected}) != len(selected):
         raise ValueError("duplicate exposure")
     overall = totals(selected)
     rivals = {name: totals([r for r in selected if r["rival"] == name]) for name in RIVALS}
-    seeds = {s: totals([r for r in selected if r["seed"] == s]) for s in SEEDS}
+    seeds = {s: totals([r for r in selected if r["seed"] == s]) for s in training_seeds}
     return {
         "all": overall,
         "rivals": rivals,
@@ -218,11 +220,30 @@ def run(
     init: Path = Path("runs/r2-state-a-send/init.pt"),
     rivals: Path = Path("runs/r5-rivals"),
     out: Path = Path("runs/pass-forks"),
+    contact_studies: tuple[Path, ...] = (),
 ):
     """Test all visible starts in one prepared development workspace, without training."""
     torch.set_num_threads(1)
     torch.set_num_interop_threads(1)
-    sources, adapters, references = inputs(duels, init, rivals)
+    if contact_studies:
+        from contact_duels import SEEDS as contact_seeds
+
+        folders = {
+            seed: path / "contact"
+            for seed, path in zip(contact_seeds, contact_studies, strict=True)
+        }
+        sources, adapters, references = None, {}, {}
+        for seed, path in folders.items():
+            now, models, grid = inputs(path, init, rivals, (seed,), 0.05)
+            if sources is not None and sources != now:
+                raise ValueError("different source pools")
+            sources = now
+            adapters.update(models)
+            references.update(grid)
+    else:
+        sources, adapters, references = inputs(duels, init, rivals)
+        folders = dict.fromkeys(SEEDS, duels)
+    training_seeds = tuple(folders)
     out.mkdir(parents=True, exist_ok=False)
     plan = {
         "schema": "pass-forks-v1",
@@ -231,7 +252,7 @@ def run(
         "reset": RESET,
         "sources": sources,
         "visible": {s: file_sha256(p) for s, p in adapters.items()},
-        "references": {s: file_sha256(duels / f"seed-{s}.json") for s in SEEDS},
+        "references": {s: file_sha256(folders[s] / f"seed-{s}.json") for s in training_seeds},
         "slots": [0, 1],
         "arms": MODES,
         "panels": PANELS,
@@ -265,7 +286,7 @@ def run(
                 }
                 if local != old:
                     mismatches.append(key)
-                    print("R8 mismatch; local panel only", key, flush=True)
+                    print("Reference mismatch; local panel only", key, flush=True)
                 controls.append({"seed": seed, **local})
                 starts = opportunities(source.frames)
                 for start in sorted(set(starts.values())):
@@ -281,13 +302,20 @@ def run(
     resource.setrlimit(resource.RLIMIT_CPU, (soft, hard))
     child = resource.getrusage(resource.RUSAGE_CHILDREN)
     cpu = time.process_time() + child.ru_utime + child.ru_stime
-    summary = {p: summarize(rows, p) for p in PANELS}
+    summary = {p: summarize(rows, p, training_seeds) for p in PANELS}
     save(out / "controls.json", controls)
     save(out / "forks.json", rows)
-    save(out / "metrics.json", {"cpu_seconds": cpu, "r8_mismatches": mismatches, **summary})
+    save(
+        out / "metrics.json",
+        {
+            "cpu_seconds": cpu,
+            ("contact_mismatches" if contact_studies else "r8_mismatches"): mismatches,
+            **summary,
+        },
+    )
     for panel, stats in summary.items():
         print(panel, stats["all"], "gate", stats["gate"])
-    print(f"R8 mismatches {len(mismatches)}/{len(controls)}; CPU seconds {cpu:.2f}")
+    print(f"Reference mismatches {len(mismatches)}/{len(controls)}; CPU seconds {cpu:.2f}")
 
 
 if __name__ == "__main__":
