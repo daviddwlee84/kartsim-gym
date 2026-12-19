@@ -355,6 +355,46 @@ learning=4
 cost=3
 gate='Fewer contact ticks without reducing wins or clean pass conversion on matched opponents.'
 
+[ideas.delay-repeat]
+title='Repeat frozen GRU on four-switch pulse and step schedules'
+lane='local'
+requires=['delay']
+impact=5
+feasibility=5
+learning=5
+cost=2
+gate='Beat continuous AdaptiveEcho at switching completion while preserving clean finishes.'
+
+[ideas.section-transfer]
+title='Check intermediate clearance against remaining-lap completion'
+lane='local'
+after=['direction-gap']
+impact=4
+feasibility=5
+learning=4
+cost=2
+gate='Beat the greedy driver on both remaining-lap panels and pass the early reverse sections.'
+
+[ideas.unlisted]
+title='Reconcile unconfirmed development IDs against the pinned JS track helper'
+lane='local'
+after=['new-panel']
+impact=5
+feasibility=4
+learning=5
+cost=2
+gate='Identify at least one new canonical startup without replacing or renaming an entry.'
+
+[ideas.delay-policy]
+title='Train a closed-loop policy on delayed action histories, not only a lag estimator'
+lane='colab'
+after=['delay-repeat']
+impact=5
+feasibility=3
+learning=5
+cost=3
+gate='Recover more whole races than unmodified control on two schedules without degrading clean coverage.'
+
 [[evidence]]
 id='first'
 result='pass'
@@ -524,3 +564,34 @@ result='negative'
 page='relative-duels'
 finding='Relative visible won 18/24 versus 19/24 with own progress, with 202 extra contact ticks and no extra clean passes. Keep own progress as control.'
 adjust={contact-cost=1}
+
+[[evidence]]
+id='first-action'
+result='pass'
+page='first-action'
+finding='All 50 original outcomes matched. A one-step steering override gained three finishes and lost none, but only ten commands changed and two gains repeated the discovery road.'
+
+[[evidence]]
+id='section-transfer'
+result='negative'
+page='section-transfer'
+finding='R12 local clearance rose with reflection but remaining-lap finishes fell to zero. All three modes failed the early reverse sections.'
+
+[[evidence]]
+id='unlisted'
+result='negative'
+page='freshness-review'
+finding='All 78 remaining unconfirmed IDs lacked a canonical entry at this pin despite a successful Home startup. Do not count them as DNFs.'
+
+[[evidence]]
+id='delay'
+result='pass'
+page='learned-delay'
+finding='The GRU finished 8/10 switching starts vs 7/10 for both controls on the first panel. The recurrent component estimates lag, not driving actions.'
+
+[[evidence]]
+id='delay-repeat'
+result='negative'
+page='learned-delay'
+finding='The same GRU finished 7/10 vs 8/10 on four-switch conditions. Across both panels all three methods finished 15/20.'
+adjust={delay-policy=2}

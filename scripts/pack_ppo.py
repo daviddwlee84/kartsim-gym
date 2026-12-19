@@ -130,6 +130,13 @@ def duel_rewards(rewards, active):
     return rewards - rewards.flip(0) if active.all() else rewards
 
 
+def contact_penalty(current, previous, cost):
+    ticks = int(current) - previous
+    if not 0 <= ticks <= 2:
+        raise ValueError("expected at most two joint contact ticks per duel decision")
+    return ticks * cost
+
+
 def train(
     init: Path,
     out: Path,
@@ -143,12 +150,17 @@ def train(
     lr: float = 3e-4,
     opponents: tuple[Path, ...] = (),
     relative: bool = False,
+    contact_cost: float = 0.0,
 ):
     """Train on fixed world decisions from a trusted local solo checkpoint. No evaluation."""
     if not 2 <= racers <= 8 or min(rounds, rollout, epochs) < 1 or not 0 < lr < math.inf:
         raise ValueError("need 2-8 racers and positive budgets and learning rate")
     from kartsim_gym.pack_env import PackEnv
 
+    if contact_cost and (
+        not 0 < contact_cost < math.inf or relative or racers != 2 or len(opponents) != 1
+    ):
+        raise ValueError("contact cost requires a duel, one rival and own reward")
     if relative and (racers != 2 or len(opponents) != 1):
         raise ValueError("relative progress requires one fixed rival in a duel")
     seats = learner_mask(racers, len(opponents), 0)
@@ -201,6 +213,10 @@ def train(
                     if keep.any():
                         _, bootstrap[keep] = model(model.encode(obs)[keep])
                     rewards = torch.as_tensor(raw, dtype=torch.float32) / scale
+                    if contact_cost:
+                        rewards[learning] -= (
+                            contact_penalty(info["contacts"], seen_contacts, contact_cost) / scale
+                        )
                     if relative:
                         rewards = duel_rewards(rewards, active)
                     batch.append((x, action, logp, values, rewards, bootstrap, learning, ended))
@@ -215,6 +231,7 @@ def train(
     settings = {
         "schema": "pack-ppo-v1",
         "relative": relative,
+        "contact_cost": contact_cost,
         "pin": KARTSIM_COMMIT,
         "track": track,
         "racers": racers,

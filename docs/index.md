@@ -4,6 +4,7 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **New controls:** [GRU delay inference](research/learned-delay.md) tied both controls at 15/20 across switching panels. [One steering edit](research/first-action.md) rescued three of 50 starts; [local passage](research/section-transfer.md) did not guarantee completion. [No fresh catalog-admitted development roads remain](research/freshness-review.md). The independent reserve gate remains closed.
 - **Reflected inference:** [17/59 and 19/59](research/mirror-probe.md) versus 14/59 for each original policy on **already exposed** roads. Fixed-delay completions rose from 20/45 to 27/45. Both still failed every [reverse direction](research/direction-gap.md). A single changed [Gold steering decision](research/anchor-disagreement.md) rescued two failures under external supervision.
 - **Response and racing:** [brief steering release](research/long-recovery.md) hurt more runs than it saved. [Correct teammate markers](research/partner-rotation.md) did not beat either wrong rotation. [Relative progress](research/relative-duels.md) lost one win and added 202 contact ticks versus own progress in visible 1v1.
 - **New development panel:** [59 first drives per driver](research/fold-drive.md) yielded 14/59 for both, with four gains and four losses. [Successful-state KL rehearsal](research/anchor-study.md) tied plain PPO at 13/48 on the prior panel. Neither recipe advances.

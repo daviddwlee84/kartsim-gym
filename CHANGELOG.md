@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Recurrent delay estimation, single-action and section replay studies, offline
+  development support checks and a matched 1v1 contact cost protocol.
+
 - Reflected inference, direction and recovery diagnostics, both teammate
   label rotations, and a paired test of relative progress in duels.
 
