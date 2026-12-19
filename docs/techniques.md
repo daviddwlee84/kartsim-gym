@@ -156,13 +156,17 @@ labels require forward throttle for at least 65% of the slide, positive gauge
 increments totalling at least 4% of a bar, no contact or braking, at least
 10 m of progress and at least 200 ms of drifting. This is evidence of charge,
 not a claim that the driver banked a booster or intended a particular line.
+Both player and policy traces use the state gauge, so charge beyond a full
+bar may not be visible. These are experimental labels, not validated human
+annotations. Native 8 ms player runs and ambiguous corner exits still need
+calibration.
 
 - **段位** uses a narrow local convention: at most 10° of road bend, a fresh
   opposite drift tap, and the nose deflects then returns within 12° of the road.
   Allow a second slide within 120 ms for recovery. A similar cut in a corner
   may fit the broader term 斷位, but does not receive this straight-line label.
 - **拖飄** needs at least 800 ms, 30 m, 25° of bend mostly in one direction,
-  at least 10° of nose offset and renewed inside steering. Merely holding
+  at least 10° of nose offset and renewed steering toward the bend. Merely holding
   drift through a long corner is insufficient.
 - **單噴** needs a fresh throttle press and an actual mini boost within 500 ms
   of the latest completed drift, even if the next slide has already started.

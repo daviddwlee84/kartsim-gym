@@ -164,3 +164,46 @@ def test_single_after_reentry_and_bare_mini():
     assert kinds(trace) == ["single"]
     assert kinds(trace[-1:]) == ["mini"]
     assert kinds([*trace[:-1], replace(trace[-1], edges=())]) == ["mini"]
+
+
+def test_single_takes_over_after_same_tick_route_label():
+    from kartsim_gym.techniques import TechniqueEvent
+
+    for move in ("cut", "drag"):
+        events = [TechniqueEvent(move, 0, 700, "test"), TechniqueEvent("single", 0, 700, "test")]
+        assert active(events, 999) == events[0]
+        assert active(events, 1000) == events[1]
+
+
+@pytest.mark.parametrize("side", [0, 1])
+def test_drag_requires_inside_steering(side):
+    trace = [
+        Sample(0),
+        Sample(100, ((2, True), (side, True), (4, True)), drifting=True),
+        Sample(400, ((side, False),), drifting=True, gauge=0.12),
+        Sample(700, ((side, True),), drifting=True, gauge=0.22),
+        Sample(1000, gauge=0.31),
+    ]
+    bend = [Road(i * 13, i * 16 * (1 if side == 0 else -1), 22) for i in range(len(trace))]
+    assert [e.kind for e in detect(trace, bend)] == ["drag"]
+    assert not detect(trace, [replace(pt, heading=-pt.heading) for pt in bend])
+
+
+def test_cut_respects_chord_order_and_is_not_counted_twice():
+    trace = [
+        Sample(0),
+        Sample(100, ((2, True), (0, True), (4, True)), drifting=True),
+        Sample(200, ((4, False),), drifting=True, gauge=0.05),
+        Sample(300, ((0, False), (1, True), (4, True)), drifting=True, gauge=0.15),
+        Sample(400, gauge=0.17),
+    ]
+    straight = [Road(i * 6, 0, v) for i, v in enumerate([0, 1, 24, 17, 4])]
+    wrong = replace(trace[3], edges=((4, True), (0, False), (1, True)))
+    assert not detect([*trace[:3], wrong, trace[-1]], straight)
+    split = [
+        *trace,
+        Sample(416, ((4, False), (4, True)), drifting=True, gauge=0.17),
+        Sample(616, gauge=0.18),
+    ]
+    labels = detect(split, [*straight, Road(25, 0, 15), Road(37, 0, 3)])
+    assert [e.kind for e in labels].count("cut") == 1

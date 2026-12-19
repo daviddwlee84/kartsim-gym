@@ -154,6 +154,7 @@ def active(events: Sequence[TechniqueEvent], ms: float) -> TechniqueEvent | None
             e.kind in {"cut", "drag"} and ms - e.confirmed_ms < 300,
             e.kind in {"cut", "drag", "single"},
             e.confirmed_ms,
+            e.kind == "single",
         ),
         default=None,
     )
@@ -174,6 +175,7 @@ class _Drift:
     corrections: int = 0
     powered_ms: int = 0
     fired: bool = False
+    classified: bool = False
 
     @property
     def short(self) -> bool:
@@ -219,7 +221,7 @@ def _road_move(
     if distance < 10 or elapsed < 200 or drift.powered_ms < elapsed * 0.65:
         return None
     turn = sum(abs(b.heading - a.heading) for a, b in pairwise(segment))
-    net = abs(segment[-1].heading - segment[0].heading)
+    net = segment[-1].heading - segment[0].heading
     peak = max(abs(r.offset) for r in segment)
     exit_error = abs(segment[-1].offset)
     # A full bar may be spent or banked mid-slide. Count only positive increments.
@@ -242,7 +244,7 @@ def _road_move(
         elapsed >= 800
         and distance >= 30
         and turn >= 25
-        and net >= 0.8 * turn
+        and (net if drift.direction == 0 else -net) >= 0.8 * turn
         and drift.corrections >= 1
         and peak >= 10
     ):
@@ -259,6 +261,7 @@ def detect(samples: Sequence[Sample], road: Sequence[Road] = ()) -> list[Techniq
     chain: list[tuple[int, int]] = []  # (effect time, throttle edge order)
     previous = Sample(0)
     shift_ms = -1000
+    chord_used = False
     order = 0
     if road and len(road) != len(samples):
         raise ValueError("expected one road sample per vehicle sample")
@@ -290,7 +293,17 @@ def detect(samples: Sequence[Sample], road: Sequence[Road] = ()) -> list[Techniq
                 held.add(key)
             else:
                 held.discard(key)
-        if current and shift_ms == t and held & {0, 1} == {1 - current.direction}:
+                if key == 4:
+                    chord_used = False
+            # A held Shift can trigger only once. Later edges in an ordered
+            # tick cannot retroactively change the direction of that chord.
+            if s.ordered and key in (0, 1, 4) and down and 4 in held and not chord_used:
+                steering = held & {0, 1}
+                if steering:
+                    chord_used = True
+                    if current and steering == {1 - current.direction} and t - shift_ms <= 120:
+                        current.cut_tap = True
+        if not s.ordered and current and shift_ms == t and held & {0, 1} == {1 - current.direction}:
             current.cut_tap = True
         if s.exceed and not previous.exceed:
             events.append(TechniqueEvent("exceed", t, t, "instant acceleration active"))
@@ -320,12 +333,18 @@ def detect(samples: Sequence[Sample], road: Sequence[Road] = ()) -> list[Techniq
             move = _road_move(current, samples, road, index)
             if not move and len(drifts) > 1 and road:
                 first = drifts[-2]
-                if first.cut_tap and 0 <= current.start - first.end <= 120 and not current.brake:
+                if (
+                    not first.classified
+                    and first.cut_tap
+                    and 0 <= current.start - first.end <= 120
+                    and not current.brake
+                ):
                     joined = replace(first, end=t, powered_ms=first.powered_ms + current.powered_ms)
                     candidate = _road_move(joined, samples, road, index)
                     if candidate and candidate.kind == "cut":
                         move = candidate
             if move:
+                current.classified = True
                 events.append(move)
             if current.short and not move:
                 events.append(TechniqueEvent("short", current.start, t, "short drift + small yaw"))

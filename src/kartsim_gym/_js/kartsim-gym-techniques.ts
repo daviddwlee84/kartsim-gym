@@ -32,7 +32,7 @@ for (const tick of run.ticks) {
   frames.push({
     phase: runtime.physicsState, exceed: !!runtime.instantAccelerationActive,
     mini_remaining: runtime.driftLifecycleB44 ?? 0, drifting: !!state.drifting,
-    gauge: result.gauge, yaw_rate: state.yawRate, interrupted: result.wall || sim.rescues !== before,
+    gauge: state.boostGauge, yaw_rate: state.yawRate, interrupted: result.wall || sim.rescues !== before,
   });
   if (result.done) break;
 }
