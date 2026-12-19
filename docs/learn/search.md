@@ -33,3 +33,11 @@ Search replays `actions.json` in a fresh JS server. Check both `replay.reproduce
 That hour bought 0.672 s on one recording. If your goal is a camera driver that can correct a mistake, spend the next hour testing [recovery](recovery.md) or collecting [DAgger labels](dagger.md). For another example of separating trajectory discovery from learning robust behaviour, see [Ecoffet et al., Go-Explore](https://arxiv.org/abs/1901.10995).
 
 **Case study:** [Can visual memory reproduce an entire action sequence without a playback cursor?](../research/camera-finish.md)
+
+**Measured example:** [How soon does a replay diverge after a kart change?](../research/reverse-driving.md)
+
+**Inspect the evidence:** Which of the [verified runs](../research/records.md) can you ask to steer again after a mistake?
+
+**Submitting a record:** the [AI board](../research/ai-board.md) ranks a sequence of commands, not a policy.
+
+Before submitting, [check the local input receipt](../research/board-browser.md) without opening a browser.

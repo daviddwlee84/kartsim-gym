@@ -412,8 +412,10 @@ def describe_vector_env(env: KartSimVectorEnv, label: str) -> dict[str, Any]:
         envs_per_worker=env.envs_per_worker,
         laps=env.laps or None,
         processes=[
-            describe_process(w) | {"track": track, "laps": w.laps}
-            for track, w in zip(env.worker_tracks, env.workers, strict=True)
+            describe_process(w)
+            | {"track": track, "laps": w.laps}
+            | ({"kart": kart} if env.extra_karts else {})
+            for track, kart, w in zip(env.worker_tracks, env.worker_karts, env.workers, strict=True)
         ],
     )
 

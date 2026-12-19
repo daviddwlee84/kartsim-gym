@@ -60,3 +60,7 @@ labelled while keeping the same loss.
 For the underlying ideas, see Hinton, Vinyals and Dean on
 [soft targets](https://arxiv.org/abs/1503.02531) and Rusu et al. on
 [policy distillation](https://arxiv.org/abs/1511.06295).
+
+**Check your prediction:** Does a camera student finish if we add one speed measurement? Compare [matched students](../research/round-two.md) and distinguish an improvement in distance from a finish.
+
+Is the student too small, or trained too briefly? Compare [width and learning rate](../research/capacity.md).

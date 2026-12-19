@@ -4,7 +4,10 @@ Each worker process simulates ``envs_per_worker`` races; a step sends every work
 actions first and then reads the answers, so the workers simulate in parallel.
 With ``extra_tracks``, workers cycle through the home track and the extra tracks.
 ``home_weight`` is the number of home workers per one of each other track.
-Slots stay on the same track across resets; ``lap_length`` and ``laps`` refer to worker 0. Worker
+With ``extra_karts``, each kart (starting with ``config.kart``) gets a full weighted
+track cycle. Worker assignments stay fixed across resets. Automatic workspace setup
+prepares these profiles; callers supplying a workspace must prepare them first.
+``lap_length`` and ``laps`` refer to worker 0. Worker
 ``i`` is seeded with ``seed * 100 + i`` like KartSim's trainer.
 
 Autoreset is ``SAME_STEP`` (what the simulator does natively): when a race ends, the
@@ -51,6 +54,23 @@ def assign_tracks(
     return ((track,) * home_weight + extra_tracks) * (workers // slots)
 
 
+def assign_karts(
+    kart: int, extra_karts: tuple[int, ...], workers: int, track_slots: int = 1
+) -> tuple[int, ...]:
+    """Give each kart one full weighted track cycle before repeating the block."""
+    karts = (kart, *extra_karts)
+    if extra_karts and (
+        any(type(k) is not int or k < 0 for k in karts) or len(set(karts)) != len(karts)
+    ):
+        raise ValueError("training kart IDs must be distinct non-negative integers")
+    slots = track_slots * len(karts)
+    if slots < 1 or workers < 1 or workers % slots:
+        raise ValueError(
+            f"num_workers must be a positive multiple of the weighted track x kart count ({slots})"
+        )
+    return tuple(k for k in karts for _ in range(track_slots)) * (workers // slots)
+
+
 class KartSimVectorEnv(VectorEnv):
     metadata = {  # noqa: RUF012  (Gymnasium declares it as an instance attribute)
         "autoreset_mode": AutoresetMode.SAME_STEP,
@@ -62,6 +82,7 @@ class KartSimVectorEnv(VectorEnv):
         track: str = "village_R01",
         *,
         extra_tracks: tuple[str, ...] = (),
+        extra_karts: tuple[int, ...] = (),
         home_weight: int = 1,
         num_workers: int = 1,
         envs_per_worker: int = 8,
@@ -80,6 +101,10 @@ class KartSimVectorEnv(VectorEnv):
         self.track = track
         self.worker_tracks = assign_tracks(track, extra_tracks, num_workers, home_weight)
         self.config = preset(config) if isinstance(config, str) else config
+        self.extra_karts = extra_karts
+        self.worker_karts = assign_karts(
+            self.config.kart, extra_karts, num_workers, home_weight + len(extra_tracks)
+        )
         self.mode: Mode = mode
         self.engine_requested: Engine = engine
         self.engine_fallback = engine_fallback
@@ -89,6 +114,8 @@ class KartSimVectorEnv(VectorEnv):
         self.workspace = workspace or runtime.workspace(
             (track, *extra_tracks), auto_setup=auto_setup
         )
+        if workspace is None and auto_setup and extra_karts:
+            self.workspace.kart_profiles((self.config.kart, *extra_karts))
         self.log_dir = log_dir
         self.single_observation_space = spaces.observation_space()
         self.single_action_space = spaces.action_space(action_mode)
@@ -106,12 +133,13 @@ class KartSimVectorEnv(VectorEnv):
         self._started = False
         try:
             for i, track in enumerate(self.worker_tracks):
+                kart = self.worker_karts[i]
                 worker = KRL1Process(
                     self.workspace,
                     track,
                     self.envs_per_worker,
                     self._seed * 100 + i,
-                    self.config,
+                    self.config if kart == self.config.kart else self.config.replace(kart=kart),
                     mode=self.mode,
                     engine=self.engine_requested,
                     fallback=self.engine_fallback,

@@ -45,7 +45,8 @@ def test_open_loop_replay_reproduces(workspace, tmp_path) -> None:
     assert (again.outcome, again.progress) == (result.outcome, result.progress)
 
 
-def test_parity_with_upstream_worker(workspace) -> None:
+@pytest.mark.parametrize("reverse", [False, True])
+def test_parity_with_upstream_worker(workspace, reverse) -> None:
     """Our argv and protocol handling give byte-identical results to KartSim's own train.Worker."""
     pytest.importorskip("torch")
     sys.path.insert(0, str(workspace.upstream.rl))
@@ -56,7 +57,7 @@ def test_parity_with_upstream_worker(workspace) -> None:
     n, steps = 4, 400
     rng = np.random.default_rng(0)
     acts = actions.encode(np.stack([rng.integers(0, h, (steps, n)) for h in actions.HEADS], -1))
-    cfg = config.preset("pace")
+    cfg = config.preset("pace", reverse_start=reverse)
     ref = train.Worker(
         f"{TRACK}-track.1s",
         n,
@@ -75,6 +76,7 @@ def test_parity_with_upstream_worker(workspace) -> None:
         finish_drift_guard=False,
         wall_speed_penalty=0.3,
         weak_start=0.6,
+        reverse_start=reverse,
     )
     ours = backend.KRL1Process(workspace, TRACK, n, 7, cfg)
     try:

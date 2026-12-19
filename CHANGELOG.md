@@ -6,6 +6,35 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Model guide, training-clock estimates, catalog difficulty histograms and optional family-grouped development folds (`coverage-registry-v2`).
+
+- Solo boost comparisons, delayed-action lesson, road inventory audit, peer-set,
+  vehicle-memory and central-critic probes, and fixed-budget PPO width studies.
+  PPO loading now infers hidden width from weights instead of assuming 256.
+
+- `just verify-camera` verifies two clean CNN rollouts plus independent JS replay.
+
+- `TeamRaceEnv` with local team charge, blue nitro and aligned teammate flags;
+  shared-gauge team experiments, placebo controls and multi-grid evaluation.
+- Capacity and optimizer study, local gameplay HUD compositing and an optional
+  interactive board hand-off with manual sign-in and confirmation.
+
+- Offline shared-world `PackEnv`, eight-seat shared PPO, rotating frozen opponents,
+  peer masking, sustained order changes, and teammate-context controls.
+- Frozen-policy road panels and matched branches with persistent actuator delay.
+- Road scouting, matched recovery forks, sticky-action × wall-cost PPO, balanced kart studies and local AI-board input checks.
+
+- Research tools for matched one- vs eight-track PPO, steering-loss ablations,
+  track family audits, cross-kart steering tests, offline two-driver races and
+  map-free time-trial comparisons. The original benchmark v1 is unchanged.
+
+- `just train-ppo` and `--extra-karts` for balanced track-by-kart workers,
+  with per-worker kart IDs in multi-kart manifests. Optional Python-only
+  `ppo.train(..., transfer_controls=True)` for matched warm-up and snapshots.
+- `train-ppo --reverse-start` and `--kart`, explicit `evaluate --kart`, plus
+  `just reverse-probe` and `just cross-kart` for paired stock-kart controls.
+  Best action files now retain the complete timed-race configuration.
+
 - Identify straight-line cuts and extended corner drifts using the route and gauge. Distinguish a single drift exit boost from an unclassified mini boost.
 
 - A [research tree](docs/roadmap.md) linking milestones, parked experiments,

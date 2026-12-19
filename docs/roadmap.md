@@ -1,11 +1,42 @@
 # Racing AI: the research tree
 
-**Where are we?** A trained driver using simulator state finishes the home track
-in 102.640 s. A camera-only CNN reached 7,282 m of roughly 7,421 m but got stuck.
-The next milestone is an **unassisted two-lap finish from the official start**.
-A recording, a lookup of memorised images or a forced turn is not that milestone.
+**Can one driver change tracks, switch karts and still finish in traffic?**
+The 102.640 s home expert has a different job from the driver we want to take
+onto unfamiliar roads. [Round two](research/round-two.md) tests both. Follow
+[the cross-kart panel](research/driving-panel.md) for solo robustness and
+[the duel](research/duel.md) for real interactions in a shared simulation.
+
+## Three questions for the next driver
+
+| Question | What we have measured | What is still missing |
+|---|---|---|
+| Can it drive a new road? | No finishes on [three first visits](research/road-scout.md), then two unassisted finishes on [six more roads](research/novel-roads.md). | Reliable coverage on a [sealed family split](research/families.md). |
+| Can it recover? | [Replaying identical histories](research/recovery-forks.md) isolates the fault. With [64 ms delay still active](research/delay-recovery.md), queue feedback saved two of fifteen cases without losing a finish. | A learned correction across new conditions, not just a wrapper or [one reward seed](research/robust-training.md). |
+| Can it race others? | One frozen adapter finished [36/36 seat starts on eight grid sizes](research/grid-sweep.md). [Masking rivals](research/pack.md) changes decisions, not consistently wins. | Reliable passing, defense and [team coordination with shared blue boost](research/team-learning.md#shared-blue-boost-separate-environment-and-new-pilot) against new lineups. |
+
+A [leaderboard run](research/ai-board.md) records a fixed set of commands. It cannot establish any of these three abilities.
+
+**M1 verified:** a [camera-only neural policy](research/camera-finish.md#independent-finish-verification) finished both laps in 198.432 s. All nine effective steering interventions still failed.
+Reverse-driving specialists are [parked](research/reverse-driving.md); ordinary
+kart changes remain part of the main test.
 
 [Learn RL from the first decision](learn/index.md) · [Read the experiment log](index.md) · [What counts as a finish?](research/camera-finish.md)
+
+## What does 100% generalisation mean?
+
+Start with the [coverage inventory](research/coverage-registry.md). Freeze the catalog, trainability rules, history and [layout split](research/families.md)
+**before** evaluating the final checkpoint. On every eligible unfamiliar layout,
+require an official, deterministic full finish on the reference kart with no
+external action edits or resets. One non-finish fails the gate; an unexecuted
+eligible layout makes the run incomplete. Never replace failed or blocked
+layouts. Report the number of unsupported and unverified layouts alongside
+coverage. Even perfect eligible coverage is not a claim about unsupported game
+modes, all future roads or geometric novelty beyond the review.
+
+Keep a separate robustness gate for each kart and disturbance, plus the
+worst-family finish rate. Use development roads to debug. A revealed family
+cannot serve as a fresh test of a tuned descendant; if the available fresh
+set is exhausted, report that rather than quietly reusing it.
 
 ## Follow a branch
 
@@ -55,7 +86,7 @@ decisions, not a leaderboard or a list of releases.
   </g>
   <g><path d="M14 795 H32" stroke="currentColor"/><a href="#next"><text x="39" y="801" font-weight="700" text-decoration="underline">6   Prove independent driving</text></a>
     <path d="M49 808 V891" fill="none" stroke="currentColor" opacity="0.55"/>
-    <path d="M49 827 H66" stroke="currentColor" opacity="0.55"/><text x="72" y="832" font-size="15" font-weight="600">○ Open</text><text x="162" y="832" font-size="15">Clean neural finish, no teacher</text>
+    <path d="M49 827 H66" stroke="currentColor" opacity="0.55"/><text x="72" y="832" font-size="15" font-weight="600">✓ Done</text><text x="162" y="832" font-size="15">Camera-only finish: 198.432 s</text>
     <path d="M49 859 H66" stroke="currentColor" opacity="0.55"/><text x="72" y="864" font-size="15" font-weight="600">○ Open</text><text x="162" y="864" font-size="15">Repeat under new disturbances</text>
     <path d="M49 891 H66" stroke="currentColor" opacity="0.55"/><text x="72" y="896" font-size="15" font-weight="600">○ Open</text><text x="162" y="896" font-size="15">Test sealed track families</text>
   </g>
@@ -123,9 +154,16 @@ predictions without a stable finish. [Camera case study](research/camera-finish.
 
 | Milestone | Acceptance test | What does not count |
 |---|---|---|
-| M1 · Independent finish | A frozen camera-only neural policy finishes two laps with no teacher, steering override, manual reset, lookup table or step-indexed commands. Verify a second run. | A progress percentage, a mixed training run, or a forced turn. |
+| M1 · Independent finish ✓ | A frozen camera-only neural policy finishes two laps with no teacher, steering override, manual reset, lookup table or step-indexed commands. Verify a second run. | A progress percentage, a mixed training run, or a forced turn. |
 | M2 · Robustness | Freeze the driver and test prespecified new perturbations and independent training seeds. Report changed inputs, failures and finishes. | Picking only the input that produced a finish. |
 | M3 · Generalisation | Test on sealed, layout-disjoint families before any adaptation. | Counting the reverse layout after training on it. |
+| M4 · Track expert | Beat equal-practice controls on capped decisions to pace without losing reliability, under the [transfer protocol](research/transfer.md). | A home-selected checkpoint or a TAS gain. |
+| M5 · Competitive 1v1 | Improve win rate against held-out drivers across swapped grids, holding finish rates and contact costs to account. Compare with opponent features masked. | Winning a solo time trial or a passive slipstream bonus. |
+| M6 · Cooperative 2v2 | Verify scoring, ties, DNFs and shared boost. Improve team outcomes against fixed lineups across slot and partner swaps versus a teammate-blind control. | Adding up four independent lap times. |
+
+M1 and the state studies can proceed independently. M5 needs validated shared
+physics; M6 needs M5 and verified team rules. [Models and verified runs](research/records.md)
+separates the evidence for each driver from the records set by fixed inputs.
 
 The simulator's built-in automatic assistance stays at its default and must be
 reported. No milestone here implies performance in the original game. For the

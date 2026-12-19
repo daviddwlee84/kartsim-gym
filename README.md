@@ -99,6 +99,14 @@ To train small students from matched teacher demonstrations see the
 [distillation pilot](docs/research/distillation.md). The student checkpoints use a
 separate architecture, not the PPO checkpoint loader.
 
+## Shared-world research
+
+`PackEnv` in `kartsim_gym.pack_env` steps up to eight karts in one local
+JS world. This is not a vector of independent solo races. See the
+[shared-policy experiment](docs/research/pack.md) for an eight-seat PPO
+pilot and opponent masking. [AI board submissions](docs/research/ai-board.md)
+use standard inputs, not weights; these tools never log in or submit runs.
+
 ## Watching a race
 
 `kartsim-gym render` draws a race as a top-down video: the road from the
@@ -184,8 +192,21 @@ Each worker keeps its own track, including on auto-reset. The list starts with
 By default each track gets equal **decisions**, not necessarily equal numbers
 of episodes. For home-track rehearsal, `--home-weight N` assigns N workers to
 the home track per worker on each extra track. `--num-workers` must be a
-multiple of N plus the number of extra tracks (or 0 for automatic sizing).
-No track ID is added to the 82 observations.
+multiple of `(N + extra track count) × (1 + extra kart count)` or 0 for
+automatic sizing. Each `--extra-karts` ID gets a full copy of the weighted
+track schedule. Only `--kart` is used for timed evaluations. The policy sees
+neither a track nor a kart ID in its 82 observations. See the [paired driving
+panel](docs/research/driving-panel.md) and [two-driver test](docs/research/duel.md).
+
+```bash
+just train-ppo --init best.pt --kart 0 --extra-karts 1398 83 --num-workers 3 \
+    --chain base --rounds 1 --envs-per-worker 4 --rollout 8 --threads 1 \
+    --epochs 1 --engine native --lr 0 --out runs/multi-kart-smoke
+```
+
+This checks worker assignment, not learning. With the reference expert, the
+96-decision smoke recorded three distinct training kart IDs (0, 1398, 83) in
+`manifest.json` and evaluated kart 0 in 102.640 s.
 
 ```bash
 kartsim-gym setup --native --tracks village_R01 village_R03 forest_R02 desert_R01
@@ -312,6 +333,14 @@ an R button to KRL1. It separates three interventions:
   until release. Then either replay the original inputs (forward after the
   sequence runs out) or return control to the policy. Unchanged trials are
   recorded but not scored.
+
+## Reverse practice and cross-kart evaluation
+
+`train-ppo --kart 51167 --reverse-start --chain base` selects a stock kart,
+reverses mid-track practice orientation and biases fresh policies toward reverse.
+Official starts stay normal. Specify the same `--kart` for `evaluate`; it defaults
+to the practice kart. See the [controlled experiments](docs/research/reverse-driving.md)
+for reproducible commands and the difference between reverse driving and a reverse layout.
 
 ## Benchmark
 

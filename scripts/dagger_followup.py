@@ -29,6 +29,12 @@ UPDATES = 384
 BATCH = 64
 LR = 0.00006
 SEED = 601
+STEER_WEIGHT = 3
+
+
+def _check_steer_weight(weight: int) -> None:
+    if type(weight) is not int or weight not in (1, 3):
+        raise ValueError("steer_weight must be 1 (equal KL) or 3 (steering emphasis)")
 
 
 @torch.no_grad()
@@ -81,8 +87,11 @@ def collect(env, teacher, checkpoint, block, seed):
     return combine(parts), episodes
 
 
-def steering_loss(pred, target):
-    """Give steering three votes, each other action head one."""
+def steering_loss(pred, target, steer_weight: int = STEER_WEIGHT):
+    """Weight only the steering head; keep the sum of head weights normalised."""
+    _check_steer_weight(steer_weight)
+    if steer_weight == 1:
+        return distillation_loss(pred, target)
     n = actions.HEADS[0]
     steering = F.kl_div(
         pred[:, :n].log_softmax(-1),
@@ -91,10 +100,11 @@ def steering_loss(pred, target):
         reduction="batchmean",
     )
     heads = len(actions.HEADS)
-    return (heads * distillation_loss(pred, target) + 2 * steering) / (heads + 2)
+    extra = steer_weight - 1
+    return (heads * distillation_loss(pred, target) + extra * steering) / (heads + extra)
 
 
-def fit(checkpoint, base, accumulated, seed, dest):
+def fit(checkpoint, base, accumulated, seed, dest, *, steer_weight: int = STEER_WEIGHT):
     saved = torch.load(checkpoint, map_location="cpu", weights_only=True)
     model = Student(MODE, HISTORY)
     model.load_state_dict(saved["weights"])
@@ -107,7 +117,7 @@ def fit(checkpoint, base, accumulated, seed, dest):
         fresh = torch.randint(clean, len(y), (BATCH - len(demo),), generator=rng)
         ids = torch.cat([demo, fresh])
         optimizer.zero_grad(set_to_none=True)
-        loss = steering_loss(model(x[idx[ids]]), y[ids])
+        loss = steering_loss(model(x[idx[ids]]), y[ids], steer_weight)
         if not torch.isfinite(loss):
             raise ValueError("non-finite training loss")
         loss.backward()
@@ -115,8 +125,16 @@ def fit(checkpoint, base, accumulated, seed, dest):
     torch.save({**saved, "weights": model.state_dict()}, dest)
 
 
-def pilot(data: Path, teacher: Path, study: Path, out: Path, seed: int = SEED):
-    """Use the seed-101 study and local demos. Start collection and fitting at seed."""
+def pilot(
+    data: Path,
+    teacher: Path,
+    study: Path,
+    out: Path,
+    seed: int = SEED,
+    steer_weight: int = STEER_WEIGHT,
+):
+    """Use the seed-101 study and local demos. Steering KL gets 1 or 3 votes per update."""
+    _check_steer_weight(steer_weight)
     if seed < 0 or seed + len(BLOCKS) > 2**64:
         raise ValueError("round seeds must be unsigned 64-bit integers")
     if {74, 999}.intersection(range(seed, seed + len(BLOCKS))):
@@ -173,7 +191,7 @@ def pilot(data: Path, teacher: Path, study: Path, out: Path, seed: int = SEED):
         "updates_per_round": UPDATES,
         "batch": BATCH,
         "demo_per_batch": BATCH // 4,
-        "steer_weight": 3,
+        "steer_weight": steer_weight,
         "lr": LR,
         "eval_seed": 999,
         "rounds": [],
@@ -185,11 +203,12 @@ def pilot(data: Path, teacher: Path, study: Path, out: Path, seed: int = SEED):
     with TeacherCameraEnv(TRACK, width=48, height=27, auto_setup=False) as env:
         if env.workspace.upstream.commit != KARTSIM_COMMIT:
             raise ValueError("simulator checkout changed")
+        options = {} if steer_weight == STEER_WEIGHT else {"steer_weight": steer_weight}
         for round_seed, block in enumerate(BLOCKS, start=seed):
             fresh, episodes = collect(env, expert, checkpoint, block, round_seed)
             accumulated.append(fresh)
             dest = out / f"block-{block}.pt"
-            fit(checkpoint, base, accumulated, round_seed, dest)
+            fit(checkpoint, base, accumulated, round_seed, dest, **options)
             row = {
                 "seed": round_seed,
                 "student_block": block,

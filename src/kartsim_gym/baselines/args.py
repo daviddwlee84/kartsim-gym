@@ -50,16 +50,36 @@ class PpoArgs:
     rounds: int | None = None
     """Run exactly this many PPO updates instead of using --minutes. Stage shares apply to rounds."""
 
+    kart: int | None = None
+    """Stock kart catalog ID for training and evaluation (default: practice kart)."""
+    reverse_start: bool = False
+    """Face backwards in mid-track practice and favour reverse on a fresh policy. Timed starts stay official."""
+
+    extra_karts: tuple[int, ...] = ()
+    """Additional stock kart IDs for balanced training on each track. Timed races use --kart."""
+
     def workers(self, cores: int) -> int:
+        if self.extra_karts:
+            karts = (self.kart or 0, *self.extra_karts)
+            if "kart" in self.config_overrides or min(karts) < 0 or len(set(karts)) != len(karts):
+                raise ValueError("use distinct non-negative kart IDs without a kart override")
+        if self.kart is not None and (self.kart < 0 or "kart" in self.config_overrides):
+            raise ValueError("use one non-negative kart ID, not both --kart and a kart override")
+        if "reverse_start" in self.config_overrides:
+            raise ValueError("use --reverse-start instead of a reverse_start config override")
         if self.rounds is not None and self.rounds < 1:
             raise ValueError("rounds must be positive")
         if self.rounds is not None and self.target_seconds is not None:
             raise ValueError("rounds and target_seconds are mutually exclusive")
-        if self.num_workers:
-            return self.num_workers
         if self.home_weight < 1:
             raise ValueError("home_weight must be positive")
-        count = self.home_weight + len(self.extra_tracks)
+        count = (self.home_weight + len(self.extra_tracks)) * (1 + len(self.extra_karts))
+        if self.num_workers:
+            if self.extra_karts and self.num_workers % count:
+                raise ValueError(
+                    f"num_workers must be a multiple of the track-kart count ({count})"
+                )
+            return self.num_workers
         if count > 16:
             raise ValueError("more than 16 weighted slots require an explicit num_workers")
         return max(1, min(16, cores) // count) * count

@@ -59,3 +59,5 @@ clean versus 351 m with memory cleared every decision. Neither finished.
 One seed shows dependence on history, not a reliable advantage or a ranking
 against the separately trained window GRU. Next, [test recovery](recovery.md)
 when a steering intervention actually changes the kart's path.
+
+[Short-term system identification](../research/vehicle-memory.md) compares a GRU with a snapshot. See [delayed actions](delay.md) for why an input echo can reveal latency.

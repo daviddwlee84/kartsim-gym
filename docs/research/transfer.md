@@ -6,6 +6,8 @@ C1–C2 compared fine-tuning on different source tracks, not learning a new targ
 
 ## Freeze the split before training
 
+Use [difficulty-stratified grouped folds](difficulty.md) for development if the training budget permits. The final sealed test is not a validation fold.
+
 Group each layout with its reverse, aliases and close variants sharing the same route. Check track hashes **and** route overlap; different hashes do not prove independence. Audit all ancestor manifests, training, benchmark, diagnostic, search and human inspection logs. Exclude uncertain families from fresh data.
 
 - **Source:** freeze four distinct families from the previous eight-track pool, one layout each. Designate the first as the single-source control.
@@ -27,7 +29,7 @@ Pair seeds 1, 2 and 3 across arms. A block is 64 native PPO updates × 4 workers
 
 General vs one-track isolates source diversity at equal cost. Scratch matches target practice only. Long scratch matches the full two-block training budget for one target. Reuse each source parent across targets, never a specialist. At block boundaries load `last.pt` including normalisation and return statistics, reset Adam and use the same second-block seed across arms. Never select by home `best.pt`.
 
-**Runner prerequisite:** scratch normally gets 150 extra warm-up steps per environment. Run the same seeded warm-up and reset in every block (19,200 additional decisions); initialise statistics only for random starts. Isolate evaluation RNG. Check actual per-track totals and log warm-up, evaluation, search, replay and elapsed cost separately. Equal training decisions do not imply equal runtime.
+**Runner prerequisite:** the opt-in `ppo.train(args, transfer_controls=True)` now matches the first 150 warm-up steps per environment, preserves loaded normalisation, isolates evaluation RNG and saves `round-0008.pt` and subsequent eight-round snapshots. `just test tests/test_transfer_controls.py` exercises this on short blocks. This is not the four-arm study: [layout review](families.md), independent pace references and the complete paired schedule are still required. Without the option, scratch normally gets 150 extra warm-up steps per environment. Run the same seeded warm-up and reset in every block (19,200 additional decisions); initialise statistics only for random starts. Isolate evaluation RNG. Check actual per-track totals and log warm-up, evaluation, search, replay and elapsed cost separately. Equal training decisions do not imply equal runtime.
 
 ## Score each objective independently
 

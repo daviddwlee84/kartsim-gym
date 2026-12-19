@@ -4,6 +4,8 @@
 
 The controller selects five discrete action heads every 32 ms. The 82 inputs include privileged information such as future route gates, ray distances, internal kart state and finish context. Some of it is not visible in one image, especially at forks or behind a blind corner. A camera policy need not reconstruct all 82 features to drive.
 
+See [what could generalise from real gameplay pixels](models.md#would-one-image-based-driver-be-easier-to-generalise) before interpreting the results below.
+
 ## Choose an input
 
 ```python

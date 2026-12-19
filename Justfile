@@ -221,6 +221,10 @@ stall-exposure:
 lesson-links:
     uv run python scripts/lesson_links.py --write
 
+# Repeat an unassisted camera-only run in new processes and verify the action replay.
+verify-camera *ARGS:
+    uv run --extra torch python scripts/verify_camera.py {{ARGS}}
+
 # Continue an image policy with alternating student and expert blocks.
 dagger-followup *ARGS:
     uv run --extra torch python scripts/dagger_followup.py {{ARGS}}
@@ -232,3 +236,123 @@ replica-panel *ARGS:
 # Check memorisation with a camera-only nearest-neighbour control.
 visual-retrieval *ARGS:
     uv run --extra torch python scripts/visual_retrieval.py {{ARGS}}
+
+# Train the state PPO baseline, optionally balancing tracks and stock karts.
+train-ppo *ARGS:
+    uv run --extra torch kartsim-gym train-ppo {{ARGS}}
+
+# Replay the same control sequence and the same policy after switching stock karts.
+cross-kart *ARGS:
+    uv run --extra torch python scripts/cross_kart_probe.py {{ARGS}}
+
+# Overlay inputs and inferred skills on a local recording of the same time trial.
+gameplay-hud *ARGS:
+    uv run --extra render python scripts/gameplay_hud.py {{ARGS}}
+
+# Compare personal and team boost in solo time trials.
+solo-boost *ARGS:
+    uv run --extra torch python scripts/solo_boost.py {{ARGS}}
+
+# Compare permutation-invariant and slot-ordered peer encoders.
+set-opponents *ARGS:
+    uv run --extra torch python scripts/set_opponents.py {{ARGS}}
+
+# Compare central and independent critics with local team observations.
+team-mappo *ARGS:
+    uv run --extra torch python scripts/team_mappo.py {{ARGS}}
+
+# Diagnose identification of vehicle dynamics from past commands and state.
+vehicle-memory *ARGS:
+    uv run --extra torch python scripts/vehicle_memory.py {{ARGS}}
+
+# Convert training manifests to wall time, simulated time and throughput estimates.
+training-clock *ARGS:
+    uv run python scripts/training_clock.py {{ARGS}}
+
+# Audit road inventory without running a policy.
+coverage-registry *ARGS:
+    uv run python scripts/coverage_registry.py {{ARGS}}
+
+# Compare equal-budget PPO continuations across actor and critic widths.
+ppo-scaling *ARGS:
+    uv run --extra torch python scripts/ppo_scaling.py {{ARGS}}
+
+# Compare state-student capacity, optimizer and learning rate.
+capacity-probe *ARGS:
+    uv run --extra torch python scripts/capacity_probe.py {{ARGS}}
+
+# Evaluate a single shared driver on one through eight seats.
+grid-sweep *ARGS:
+    uv run --extra torch python scripts/grid_sweep.py {{ARGS}}
+
+# Check a local candidate before any interactive browser submission.
+board-browser *ARGS:
+    uv run python scripts/board_browser.py {{ARGS}}
+
+# Optional visible browser. Still requires manual login and one-shot confirmation.
+board-submit *ARGS:
+    uv run --with playwright python scripts/board_browser.py --submit {{ARGS}}
+
+# Register and evaluate a fresh set of roads with frozen policies.
+novel-roads *ARGS:
+    uv run --extra torch python scripts/novel_roads.py {{ARGS}}
+
+# Compare recovery branches without bypassing the actuator delay.
+delay-recovery *ARGS:
+    uv run --extra torch python scripts/delay_recovery.py {{ARGS}}
+
+# Keep the team channel present while replacing its content on a fixed policy.
+team-placebo *ARGS:
+    uv run --extra torch python scripts/team_placebo.py {{ARGS}}
+
+# Compare teammate context in an offline four-kart proxy.
+team-learning *ARGS:
+    uv run --extra torch python scripts/team_learning.py {{ARGS}}
+
+# Rescore two four-kart grids under every teammate-blind 2v2 split.
+team-probe *ARGS:
+    uv run --extra torch python scripts/team_probe.py {{ARGS}}
+
+# Pair opponent visibility and swapped starting slots against a fixed rival.
+pack-eval *ARGS:
+    uv run --extra torch python scripts/pack_eval.py {{ARGS}}
+
+# Train one shared driver across all live seats of an offline race.
+pack-ppo *ARGS:
+    uv run --extra torch python scripts/pack_ppo.py {{ARGS}}
+
+# Compare sticky training and wall-speed penalties at equal budgets.
+robust-ppo *ARGS:
+    uv run --extra torch python scripts/robust_ppo.py {{ARGS}}
+
+# Compare frozen policies on a registered scouting panel.
+road-scout *ARGS:
+    uv run --extra torch python scripts/road_scout.py {{ARGS}}
+
+# Branch matched driving histories at a failure using different controllers.
+recovery-forks *ARGS:
+    uv run --extra torch python scripts/recovery_forks.py {{ARGS}}
+
+# Validate an input file locally without any leaderboard submission.
+board-candidate *ARGS:
+    uv run --extra torch python scripts/board_candidate.py {{ARGS}}
+
+# Compare two frozen policies in a shared world with slot swaps.
+race-duel *ARGS:
+    uv run --extra torch python scripts/race_duel.py {{ARGS}}
+
+# Evaluate development tracks, karts and steering interventions together.
+driving-panel *ARGS:
+    uv run --extra torch python scripts/driving_panel.py {{ARGS}}
+
+# Validate family membership and prior exposure before a transfer study.
+family-audit *ARGS:
+    uv run python scripts/family_audit.py {{ARGS}}
+
+# Verify two time trials and make a map-free input comparison.
+record-demo *ARGS:
+    uv run --extra torch --extra render python scripts/record_demo.py {{ARGS}}
+
+# Compare signed velocity with route progress from matched practice poses.
+reverse-probe *ARGS:
+    uv run python scripts/reverse_probe.py {{ARGS}}

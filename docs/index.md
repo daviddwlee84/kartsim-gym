@@ -1,8 +1,34 @@
 # Racing AI research log
 
-A recorded run can beat a trained driver on the clock. What happens when you nudge both of them off their line? In our [steering test](#c61c63-can-the-driver-correct-a-mistake), the driver finished nine times out of ten. The recording finished once.
+**Research snapshot · 2026-12-19.** Results below are verified pilots. The full disturbance matrix and final sealed-road benchmark are not included.
 
-**[Explore the research tree](roadmap.md)** · See what worked, which tests failed, and what counts as the next milestone. [Decode the C6 experiments](roadmap.md#recover).
+**[Start with the model guide](models.md)** · There is no universal checkpoint yet.
+Choose a task, check which inputs a driver sees, then follow the evidence.
+
+| If you are here to… | Start with |
+|---|---|
+| Run a driver or inspect a record | [Models and downloads](research/records.md) · [First race](guide/first-race.md) |
+| Compare state with images | [What the sensors see](models.md#would-one-image-based-driver-be-easier-to-generalise) · [First verified camera finish](research/camera-finish.md#independent-finish-verification) |
+| Design a generalisation study | [Difficulty and folds](research/difficulty.md) · [Training costs](research/training-clock.md) · [Transfer](research/transfer.md) |
+| Understand the project | [Roadmap](roadmap.md) · [RL learning map](learn/index.md) · [Round two](research/round-two.md) |
+
+## Generalist experiments
+
+- [All-road coverage](research/coverage-registry.md): 114 reserved speed entries, not 114 verified playable routes. No frozen driver has passed the 100% gate.
+- [Single-car team boost](research/solo-boost.md): distinguish a solo blue meter from team charge and the personal-only AI board.
+- [PPO scaling](research/ppo-scaling.md) measures closed-loop driving, separately from [imitation loss](research/capacity.md).
+- [Queue-aware feedback explained](learn/delay.md) · [Which delays can a GRU identify?](research/vehicle-memory.md)
+- [Peer ordering](research/set-opponents.md) and [central critic](research/team-mappo.md): changing the representation is not a guaranteed win.
+
+## Three questions under test
+
+- **New roads:** after [0/3 on the first scout](research/road-scout.md), the same frozen generalist finished [2/6 further layouts](research/novel-roads.md) on its first attempt. These are exploratory tests, not a sealed family benchmark.
+- **Recovery:** [removing the fault](research/recovery-forks.md) rescued three matched histories. With [64 ms delay retained](research/delay-recovery.md), a queue-aware wrapper improved 6/15 finishes to 8/15. [Separate practice from penalties](research/robust-training.md).
+- **Competition:** [peer-aware PPO](research/pack.md) changed decisions but did not consistently win more than its masked version. The [team experiment](research/team-learning.md) tests a different signal: the live gap to a teammate.
+
+[Which runs can go on the AI board?](research/ai-board.md) · [Local browser helper](research/board-browser.md) · [Gameplay HUD](research/records.md#overlay-the-same-run-on-your-own-gameplay-capture)
+
+**How much model is enough?** [One frozen policy on one through eight seats](research/grid-sweep.md) and [24 supervised capacity and optimizer fits](research/capacity.md) test different bottlenecks. [Team blue boost](research/team-learning.md#shared-blue-boost-separate-environment-and-new-pilot) changes the physics, not just the observation.
 
 ## Start here
 
@@ -30,6 +56,8 @@ Our question: can one driver recover on unfamiliar roads, then specialise faster
 These are objectives, not a mandatory progression. A single-track feedback policy is a specialist, not necessarily a TAS. A fast video alone cannot distinguish a feedback policy from input playback. General pretraining may reduce the cost of finding a viable line but can also bias a driver away from shortcuts. Report the cost of pretraining separately from adaptation and search.
 
 ## What we measured
+
+- **[Reverse driving and kart changes](research/reverse-driving.md):** one paper-box kart gained more route distance tail first in a matched standing launch. A fixed input tape failed on two unfamiliar karts where the feedback policy finished. Neither result proves a faster reverse lap.
 
 - **Record search:** 102.640 s to 101.968 s on `village_R01` in one hour of local search. The improved sequence replayed in JS. [Protocol](https://github.com/daviddwlee84/kartsim-gym/blob/main/README.md#rl-vs-search)
 - **C1–C2, transfer:** three paired training seeds, 2,097,152 decisions each. Four-track fine-tuning finished 31/108 held-out races vs 15/108 for single-track fine-tuning. Twelve of the sixteen additional finishes came from `wkc_R04`. [Results](https://github.com/daviddwlee84/kartsim-gym/blob/main/README.md#multi-track-ppo)
