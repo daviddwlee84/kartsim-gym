@@ -535,6 +535,16 @@ learning=5
 cost=2
 gate='Reproduce fall trajectories and isolate pre-fall states before proposing a training intervention.'
 
+[ideas.ground-loss]
+title='Align drop alerts to first loss of ground and matched non-events'
+lane='local'
+after=['fall-analysis']
+impact=5
+feasibility=3
+learning=5
+cost=3
+gate='Verify ground state independently, then show actionable advance warning before actual departure across seeds.'
+
 [[evidence]]
 id='first'
 result='pass'
@@ -820,3 +830,10 @@ result='pass'
 page='source-scale'
 finding='Sixteen won the three fixed-budget pairs at 74/177 vs 68/177, but lost 22 finishes, regressed on code 2 and completed no code 6. A separate 192-draw probe had 108 falls.'
 adjust={equal-exposure=2,fall-analysis=3}
+
+[[evidence]]
+id='fall-analysis'
+result='negative'
+page='fall-warning'
+finding='All 192 runs reproduced. Only 15/108 falls showed a warning 64–96 decisions before termination, and all seven finishes triggered at some point. The first irreversible departure is not isolated.'
+adjust={ground-loss=3}

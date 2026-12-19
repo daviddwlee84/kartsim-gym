@@ -38,6 +38,7 @@ nav = [
       { "Stock-kart input search" = "research/tape-tree.md" },
       { "First visits by difficulty" = "research/first-visits.md" },
       { "Feedback after contact" = "research/contact-response.md" },
+      { "Drop warning before a fall" = "research/fall-warning.md" },
       { "Eight vs sixteen from scratch" = "research/source-scale.md" },
       { "Changing lag across seeds" = "research/scratch-recovery.md" },
       { "Solo-pace matched rivals" = "research/pace-grid.md" },
