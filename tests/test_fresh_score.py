@@ -277,3 +277,27 @@ def test_reject_mismatched_warmup(score):
     manifest["transfer_controls"]["warmup_per_env"] = 0
     with pytest.raises(ValueError, match="warm-up"):
         verify_settings(manifest, 141)
+
+
+def test_equal_logit_combination_not_argmax_vote(score):
+    from scratch_blend import combine
+
+    torch = score.torch
+
+    class Model:
+        def __init__(self, value):
+            self.value = value
+
+        def norm(self, x):
+            return x + self.value
+
+        def actor(self, x):
+            outputs = torch.zeros((len(x), 13))
+            outputs[:, 1] = x[:, 0]
+            outputs[:, 2] = 1.0
+            return outputs
+
+    actors = [Model(0), Model(0), Model(4)]
+    assert combine(actors)(torch.zeros((1, 82))).tolist() == [[1, 0, 0, 0, 0]]
+    with pytest.raises(ValueError, match="three"):
+        combine(actors[:2])

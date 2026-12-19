@@ -8,7 +8,7 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 |---|---|---:|---|---|---|
 | `scratch-diversity` | ready | 11.33 (+3) | colab | Compare eight and sixteen scratch sources with matched seeds and total decisions | More model-held-out completions and no lower weakest fold across paired seeds, including hard-road accounting. |
 | `vote-trace` | ready | 8.0 (+0) | local | Locate sustained steering disagreement on the three vote flips | A matched, short controller swap changes a full-race outcome on at least two roads. |
-| `pace-learning` | ready | 7.0 (+0) | colab | Measure peer-aware learning in the fixed scratch pace band | Beat blind and masked on wins and clean pass conversion without extra contacts or DNFs; empty exposures do not qualify. |
+| `challenge-training` | ready | 7.0 (+2) | colab | Train on closing opportunities and verify conversion at matched gaps | Increase clean passes against each held-out rival without excess DNFs or contacts. |
 | `distill` | ready | 4.75 (+0) | colab | Distill complementary teachers into one driver | One deployable student beats the best teacher on new development folds. |
 | `camera` | ready | 4.0 (+0) | colab | Use verified recoveries as camera imitation targets | Keep clean camera finishes and recover under effective perturbations across seeds. |
 | `reserve` | review | 3.0 (+0) | review | Independent review of the final road reserve | Independent layout review and support audit; no silent denominator reductions. |
@@ -19,6 +19,9 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [pace-learning](pace-grid.md) (negative): Visible peer features changed 5,136 proposals but yielded 1/18 wins and 0/33 clean passes from common prefixes. Prioritize challenge training. Priority: challenge-training +2.
+- [scratch-blend](scratch-screen.md) (negative): The equal-logit driver fell to 25/59 vs 28/59 and lost weakest-fold coverage. Do not adopt the ensemble.
+- [scratch-contact](scratch-recovery.md) (negative): Holding the observation at contact or 128 decisions earlier rescued exactly the same two starts. No contact-specific feedback advantage in these 19 forks.
 - [scratch-recovery](scratch-recovery.md) (negative): Raw and continuous echo finished 43/54 each. Switching completion improved for only one seed, and R12 kart 83 failed all 18 starts.
 - [pace-rivals](pace-grid.md) (negative): Three rivals fell within five percent in solo pace, but the blind focal driver lost 6/6. One rival yielded no clean pass exposure.
 - [paired-scratch](scratch-screen.md) (pass): Eight beat Single on both criteria for seeds 141–143, 75/177 vs 23/177, but all eight-road policies failed codes 5 and 6. Do not select a driver by pooled wins. Priority: scratch-diversity +3.

@@ -2,7 +2,7 @@
 
 [Research log](../index.md) · [Research queue](research-queue.md) · [Learning map](../learn/index.md)
 
-**Status: proposed protocol.** No scores are reported here. The question is
+**Predeclared primary comparison.** The question is
 whether a single PPO driver trained from scratch on sixteen roads finishes
 more development directions than a driver trained on eight, without losing
 coverage in its weakest fold.
@@ -78,4 +78,32 @@ loading it. Each score directory contains the frozen `plan.json`, 118 evaluation
 rows in `rows.json`, verified finish traces and `summary.json`. Check the
 `training_seed` on each summary. `pair_pass` refers only to that seed;
 `study_pass` in `scripts/scale_score.py` checks the three summaries together.
-Keep raw artifacts under `runs/`.
+Keep raw artifacts under `runs/`. To validate all three pairs, recompute the
+registered metrics from the 354 individual rows, and check the replay files:
+
+```bash
+just scale-report \
+  --studies runs/source-scale/out/seed-151 runs/source-scale/out/seed-152 runs/source-scale/out/seed-153 \
+  --scores runs/scale-score/seed-151 runs/scale-score/seed-152 runs/scale-score/seed-153 \
+  --baseline runs/fold-drive-a --screened runs/fold-screen-a --out runs/scale-report
+```
+
+## Separate stochastic feasibility probe
+
+The first returned pair, 152, had no greedy finish on the three code 5 roads
+or the sole code 6 road. For each of those four directions and both actors,
+draw one complete trajectory from the stochastic parent-free policy per Torch
+seed 7110–7117. Use the identical JS start, action order and replay test. Freeze
+the draw list before sampling. Same weights and action seeds are correlated;
+this is neither 64 independent training seeds nor a best-of-eight driver.
+These attempts **do not** change any primary deterministic result.
+
+Sixteen finished China R09 in 296.368, 294.864 and 292.976 seconds at draws
+7110, 7112 and 7113. All three replayed. Eight finished none. The full 64
+attempts had 44 falls, 12 `noProgress`, five `stuck` and three finishes. Every
+Desert R03 attempt fell. Use the same draw list for the other two training
+seeds as a follow-up, not as part of the discovery sample.
+
+```bash
+just hard-draws --study "$STUDY" --baseline runs/fold-drive-a --screened runs/fold-screen-a --out runs/draws-152
+```

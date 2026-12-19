@@ -82,3 +82,14 @@ def test_observation_intersection(study):
     )
     with pytest.raises(ValueError, match="missing"):
         summarize(rows[:-1], (1,), ("r",))
+
+
+def test_prefix_cap_and_interrupted_windows(study, monkeypatch):
+    from types import SimpleNamespace
+
+    import racecraft_probe
+    from pace_score import closing_sources
+
+    events = [{"start": i * 112, "status": "interrupted"} for i in range(5)]
+    monkeypatch.setattr(racecraft_probe, "encounters", lambda frames, side: events)
+    assert closing_sources(SimpleNamespace(frames=[])) == ([0, 112, 224], 2)

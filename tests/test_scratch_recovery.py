@@ -92,3 +92,22 @@ def test_budget_stops_before_inference(recovery, monkeypatch):
     monkeypatch.setattr(recovery.lag.ld, "cpu_seconds", lambda: 149)
     with pytest.raises(TimeoutError):
         recovery.guarded(lambda _: pytest.fail("called"))(None)
+
+
+def test_freeze_boundary(monkeypatch):
+    import numpy as np
+
+    pytest.importorskip("torch")
+    from pathlib import Path
+
+    monkeypatch.syspath_prepend(str(Path(__file__).parents[1] / "scripts"))
+    from scratch_contact import Cut
+
+    live = Cut(lambda x: x, 3, False)
+    stale = Cut(lambda x: x, 3, True)
+    for i in range(36):
+        v = np.array([[i]])
+        assert live(v)[0, 0] == i
+        assert stale(v)[0, 0] == (3 if 3 <= i < 35 else i)
+    assert live.digest.digest() == stale.digest.digest()
+    assert stale.changed == 31 and not live.changed
