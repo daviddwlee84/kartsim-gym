@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Difficulty-stratified first visits, post-contact controls and matched
+  racecraft and teammate-identity probes on frozen policies.
+
 - `just tape-search` and `just tape-tree` for policy-free local input editing,
   reward-guided UCT comparisons and exhaustive selected-edit subsets.
 

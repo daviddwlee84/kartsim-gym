@@ -18,7 +18,13 @@ Choose a task, check which inputs a driver sees, then follow the evidence.
 101.328 s driver supplied a starting tape. The [tree-search study](learn/mcts.md)
 and a separate subset check led to a 101.280 s local replay, not a new driver.
 
-## What changed in the latest controls?
+## Does the driver use what it sees?
+
+- **New layouts:** on [11 first visits within development themes](research/first-visits.md), the frozen generalist finished two. Among six continuations the best individual result was four. No candidate finished every road.
+- **After contact:** with 64 ms delay still active, [live feedback finished 5/7 vs 0/7 for fixed playback](research/contact-response.md). Hiding only the wall signal did not remove the ability to recover.
+- **Traffic:** truthful peer geometry and presence alone each won [4/8 races](research/racecraft-probe.md). [Correct teammate flags](research/partner-placebo.md) did not beat deliberately misplaced flags. No stable tactical advantage was demonstrated.
+
+## Earlier controls
 
 - [Catalogue admission](research/support-audit.md): 33 of 114 reserved directions explicitly admitted, 59 with blockers, 22 unresolved. No reserved driving trials. [Doubling the training roads](research/road-diversity.md#seed-51-longer-progress-no-extra-finish) did not improve coverage. [Three paired seeds](research/road-diversity.md#paired-replications-seeds-6163) confirmed 2/5 development finishes per model with either default or 75% official starts.
 - [Variable latency](research/adaptive-delay.md): all 21 observed changes were identified, but re-identification alone did not improve completion.

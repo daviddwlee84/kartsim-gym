@@ -258,6 +258,22 @@ tape-tree *ARGS:
 tape-search source *ARGS:
     uv run kartsim-gym search --actions "$1" --tail open "${@:2}"
 
+# Test frozen drivers on first visits within development themes, not the reserve.
+first-visits *ARGS:
+    uv run --extra torch python scripts/first_visits.py {{ARGS}}
+
+# Compare post-contact feedback with playback while latency stays active.
+contact-response *ARGS:
+    uv run --extra torch python scripts/contact_response.py {{ARGS}}
+
+# Measure following, passing and lead retention under opponent masking.
+racecraft-probe *ARGS:
+    uv run --extra torch python scripts/racecraft_probe.py {{ARGS}}
+
+# Give one driver a wrong but count-preserving teammate marker.
+partner-placebo *ARGS:
+    uv run --extra torch python scripts/partner_placebo.py {{ARGS}}
+
 # Look up track and kart names in local regional catalogues, or search by label.
 [positional-arguments]
 names *ARGS:

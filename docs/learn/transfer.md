@@ -38,3 +38,5 @@ For the underlying ideas, see [Bengio et al., Curriculum Learning](https://doi.o
 **First-trial test:** inspect [six unfamiliar layouts](../research/novel-roads.md) and the two blocked routes before interpreting the finish rate.
 
 Before scaling to [sixteen sources](../research/road-diversity.md), distinguish [catalogue admission](../research/support-audit.md) from a verified driving result.
+
+How does a [first visit within a familiar theme](../research/first-visits.md) differ from the final sealed test?

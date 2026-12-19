@@ -71,13 +71,13 @@ def freeze(path, data):
     return file_sha256(path)
 
 
-def screen(ws, source):
+def screen(ws, source, *, history=HISTORY, candidates=TRACKS):
     """Use the prepared map tool in a private workspace, never building in the source."""
     for extension in ("ts", "mjs"):
         name = f"{render.HELPER}.{extension}"
         shutil.copyfile(source.client / name, ws.client / name)
     routes, hashes = {}, {}
-    for track in HISTORY:
+    for track in history:
         if track == "brodi_R01":  # No route admitted by the previous probe.
             continue
         if track in road_scout.TRACKS:
@@ -88,7 +88,7 @@ def screen(ws, source):
         hashes[track] = file_sha256(ws.track_file(track))
         routes[track] = signature(render.track_map(ws, track).centerline)
     planned = []
-    for track in TRACKS:
+    for track in candidates:
         try:
             meta = road_scout.prepare(ws, track)
             route = signature(render.track_map(ws, track).centerline)
