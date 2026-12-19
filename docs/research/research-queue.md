@@ -8,7 +8,7 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 |---|---|---:|---|---|---|
 | `first-action` | ready | 9.0 (+2) | local | Measure sensitivity to a single early steering choice across development layouts | Compare all gained and lost completions rather than only failed trajectories. |
 | `vote-trace` | ready | 8.0 (+0) | local | Locate sustained steering disagreement on the three vote flips | A matched, short controller swap changes a full-race outcome on at least two roads. |
-| `relative` | ready | 6.67 (+0) | colab | Ablate relative progress reward in paired duels | More clean passes and wins, no additional DNFs or contact ticks. |
+| `contact-cost` | ready | 7.67 (+1) | colab | Test a contact cost with the original own-progress objective | Fewer contact ticks without reducing wins or clean pass conversion on matched opponents. |
 | `delay` | ready | 6.25 (+2) | colab | Train a recurrent delay compensator against fixed-lag and changing queues | Beat adaptive echo on fresh switches without reducing clean completion. |
 | `distill` | ready | 4.75 (+0) | colab | Distill complementary teachers into one driver | One deployable student beats the best teacher on new development folds. |
 | `camera` | ready | 4.0 (+0) | colab | Use verified recoveries as camera imitation targets | Keep clean camera finishes and recover under effective perturbations across seeds. |
@@ -20,6 +20,7 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [relative](relative-duels.md) (negative): Relative visible won 18/24 versus 19/24 with own progress, with 202 extra contact ticks and no extra clean passes. Keep own progress as control. Priority: contact-cost +1.
 - [reflection-jitter](mirror-probe.md) (negative): Under two changing delays the parent finished 16/30, reflection 15/30. All three losses were on home. Fixed-lag gains alone are insufficient. Priority: delay +2.
 - [transfer-mirror](mirror-probe.md) (pass): Delayed completions rose from 20/45 to 27/45 at fixed lag. On post-contact forks, two saves cost one loss. Repeat on variable delays. Priority: reflection-jitter +2.
 - [mirror](mirror-probe.md) (pass): Exposed panel coverage rose from 14 to 17 and 19 of 59. Earlier-road retention was mixed, and only one of eight effective steering trials finished. Priority: transfer-mirror +3.
