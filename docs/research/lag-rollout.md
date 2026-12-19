@@ -177,6 +177,25 @@ particular sensor or intent to compensate for delay. Cases share roads and weigh
 just lag-forks --study runs/lag-study --out runs/lag-stale --feedback-check
 ```
 
+### Post-hoc independent scratch driver
+
+Use the [eight-road scratch driver](scratch-screen.md), seed 142, without
+mirror inference or a compensator. Repeat the five original pairs, the same
+four changing schedules, clean and fixed 64 ms. Same native evaluation and
+queue checks. This follow-up was proposed after the ordinary comparison,
+not part of its decision rule.
+
+Each schedule finished the same four of five starts. All six failures were
+Village R12 kart 83 (`noProgress`), including clean; Pulse and Return ended
+before the first lag change. The other four pairs finished all 24 runs. Of
+30 starts, 17 met the slow-contact threshold, 11 of those finished, and two
+of those 11 failed the short +100 m diagnostic. These observations do not
+identify why the controller recovered. All 127,529 steps passed queue checks.
+
+```bash
+just scratch-lag --study "$STUDY" --out runs/scratch-lag
+```
+
 ## Reproduce
 
 Use a prepared pinned workspace with all training and scoring roads. Keep raw

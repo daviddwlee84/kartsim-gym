@@ -2,7 +2,7 @@
 
 [Fold-drive panel](fold-drive.md) · [Split audit](fold-audit.md) · [Research log](../index.md)
 
-**Measured: 21/59 vs 6/59, but different training seeds.** Does the eight-road driver finish more directions
+**All three seed pairs improved in direction count and weakest-fold score.** Does the eight-road driver finish more directions
 without reducing coverage on its weakest fold? Compare two final policies,
 not the historical fold-drive scores. This is an exposed development panel,
 not a new blind test or a way to select a training checkpoint.
@@ -111,6 +111,48 @@ for schedule in counterpart paired; do
 done
 just paired-scratch --studies "$STUDY" runs/train-counterpart runs/train-paired --scores runs/fresh-score-a runs/score-counterpart runs/score-paired --screened runs/fold-screen-a --baseline runs/fold-drive-a --out runs/paired-analysis
 ```
+
+The optional `--legacy` flag on `paired-scratch` adds a separate JS run
+on the five older development directions per actor. These are diagnostics,
+not part of the 59-direction comparison. In particular, R01 reverse shares
+its family with Home. Do not describe it as family-held-out.
+
+## Matched results
+
+The follow-up met its screen on each seed, not just in aggregate. Gained and
+lost count Eight vs Single within the same seed. Fold percentages weight
+proxies equally, not directions.
+
+| Seed | Single / 59 | Eight / 59 | Gains / losses | Minimum fold, single → eight | All proxies, single → eight |
+|---|---:|---:|---|---|---|
+| 141 | 6 | 26 | 22 / 2 | 0% → 33.33% | 11.76% → 46.08% |
+| 142 | 10 | 21 | 12 / 1 | 9.09% → 25.00% | 15.69% → 35.29% |
+| 143 | 7 | 28 | 21 / 0 | 0% → 36.36% | 11.11% → 48.04% |
+
+Across the same 59 directions, **23/177 vs 75/177** (12.99% vs 42.37%,
++29.38 percentage points). Only three paired training seeds, two partially
+observed before the follow-up. Each of the three Eight models finished 2/7
+reverse directions, but none finished a code 5 or 6 direction. Fifteen
+directions were solved by every Eight actor, 33 by at least one; the latter
+is not single-driver performance. On the separate five older development
+roads, Single finished 1, 1 and 2; Eight finished 2, 2 and 2. None of the six
+finished R01 reverse or R12.
+
+The complementary and paired wrappers took 1,243.7 and 1,700.4 seconds in
+parallel. The 354 primary rows cover 31,457,280 training decisions in six runs
+including the two reused runs, not counting warm-up or evaluation. Verified
+all finish recordings and checked the three score digests. Combined report
+SHA256 `7a9a4e23d2bc708c1c386af214d8927fe236945fdc7080f3a2a0fc9591644156`.
+
+### Reflection sensitivity across seeds
+
+All six actors also ran with `--mirror`, not included above. Single finished
+3, 14 and 11; Eight finished 24, 24 and **33**. The last result belongs to one
+actor, Eight 143, and is a post-hoc observation, not a selected universal
+model. Eight 141 dropped two directions in net coverage; Eight 142 lost
+weakest-fold coverage as reported earlier. Even Eight 143 with reflection
+finished only 3/7 reverse and 0/4 code 5–6 cases. Prioritize a separate
+training-diversity study over choosing an inference rule per track.
 
 ## Reproduce after training
 

@@ -6,7 +6,7 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 | ID | State | Score (adjustment) | Lane | Hypothesis or task | Advance only if |
 |---|---|---:|---|---|---|
-| `paired-scratch` | ready | 11.33 (+3) | colab | Repeat parent-free single vs eight with paired initialization seeds | Improve direction completion and weakest-fold coverage across at least three paired seeds. |
+| `scratch-diversity` | ready | 11.33 (+3) | colab | Compare eight and sixteen scratch sources with matched seeds and total decisions | More model-held-out completions and no lower weakest fold across paired seeds, including hard-road accounting. |
 | `vote-trace` | ready | 8.0 (+0) | local | Locate sustained steering disagreement on the three vote flips | A matched, short controller swap changes a full-race outcome on at least two roads. |
 | `pace-rivals` | ready | 6.25 (+2) | colab | Build a separate rival pool matched to focal solo pace before evaluating tactics | Use an advance solo pace band and require clean exposure against each independent rival. |
 | `distill` | ready | 4.75 (+0) | colab | Distill complementary teachers into one driver | One deployable student beats the best teacher on new development folds. |
@@ -19,6 +19,7 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [paired-scratch](scratch-screen.md) (pass): Eight beat Single on both criteria for seeds 141–143, 75/177 vs 23/177, but all eight-road policies failed codes 5 and 6. Do not select a driver by pooled wins. Priority: scratch-diversity +3.
 - [cost-replicas](independent-duels.md) (negative): All four arms won every race against slower unrelated drivers. Visible contacts rose from 250 to 253 and clean passes stayed at 0/4. Priority: pace-rivals +2.
 - [scratch-screen](scratch-screen.md) (pass): The eight-road scratch driver finished 21/59 vs 6/59, weakest fold 25% vs 0%. Training seed differed, so a paired replication is required. Priority: paired-scratch +3.
 - [lag-forks](lag-rollout.md) (mixed): Both ordinary continuations finished 9/9 autonomous delayed starts. Freezing fresh observations cost three of 28 triggered finishes. Adding delay to training did not clear the paired recovery gate.
