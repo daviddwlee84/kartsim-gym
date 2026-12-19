@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Matched per-road training exposure, steering recovery under changing lag,
+  wheel contact diagnostics and training from fixed two-kart closing gaps.
+
 - Pre-action road-edge diagnostics and a frozen three-seed report with separate first-alert and terminal-window measurements.
 
 - Matched exposure windows and pre-contact feedback controls under changing lag.

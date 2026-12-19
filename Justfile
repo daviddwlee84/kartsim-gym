@@ -298,6 +298,26 @@ source-scale *ARGS:
 fall-report *ARGS:
     uv run --extra torch python scripts/fall_report.py {{ARGS}}
 
+# Align sensor alerts with an independent simulator support measurement.
+ground-loss *ARGS:
+    uv run --extra torch python scripts/ground_loss.py {{ARGS}}
+
+# Test delayed feedback on episodes with matched action interference.
+recovery-transfer *ARGS:
+    uv run --extra torch python scripts/recovery_transfer.py {{ARGS}}
+
+# Double the sixteen-source exposure under the fixed scratch protocol.
+exposure *ARGS:
+    uv run --extra torch python scripts/exposure.py {{ARGS}}
+
+# Verify per-road exposure and compare against both earlier budgets.
+exposure-score *ARGS:
+    uv run --extra torch python scripts/exposure_score.py {{ARGS}}
+
+# Train short two-kart pursuit episodes with a frozen rival.
+challenge-train *ARGS:
+    uv run --extra torch python scripts/challenge_train.py {{ARGS}}
+
 # Verify pre-action drop signals on the frozen difficult-road draws.
 fall-warning *ARGS:
     uv run --extra torch python scripts/fall_warning.py {{ARGS}}
