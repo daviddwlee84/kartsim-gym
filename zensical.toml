@@ -6,13 +6,34 @@ docs_dir = "docs"
 site_dir = "site"
 nav = [
   { "Research log" = "index.md" },
+  { "Roadmap and milestones" = "roadmap.md" },
   { "For new players" = [
       { "Your first race" = "guide/first-race.md" },
       { "Technique glossary" = "techniques.md" },
   ] },
+  { "Learn RL" = [
+      { "Learning map" = "learn/index.md" },
+      { "01 · The RL loop" = "learn/fundamentals.md" },
+      { "02 · PPO and GAE" = "learn/ppo.md" },
+      { "03 · Reward shaping" = "learn/rewards.md" },
+      { "04 · Evaluation" = "learn/evaluation.md" },
+      { "05 · Imitation and KL" = "learn/imitation.md" },
+      { "06 · DAgger" = "learn/dagger.md" },
+      { "07 · Camera observations" = "learn/vision.md" },
+      { "08 · Temporal memory" = "learn/memory.md" },
+      { "09 · Recovery" = "learn/recovery.md" },
+      { "10 · Multiple teachers" = "learn/teachers.md" },
+      { "11 · Transfer" = "learn/transfer.md" },
+      { "12 · TAS and search" = "learn/search.md" },
+  ] },
   { "Experiments" = [
       { "Vision and control" = "vision.md" },
+      { "Distillation pilot" = "research/distillation.md" },
+      { "Camera recovery" = "research/vision-followup.md" },
+      { "Did it learn to race?" = "research/camera-finish.md" },
+      { "Recovery experiments" = "research/recovery-experiments.md" },
       { "Transfer study design" = "research/transfer.md" },
+      { "Writing linked notes" = "research/note-pattern.md" },
   ] },
 ]
 

@@ -42,3 +42,11 @@ Average paired differences across seeds within each family, then weight families
 For equal pace and reliability, let `P` be one parent's training cost and `A` and `S` the per-target costs to criterion with adaptation and scratch, including evaluations and any required search. Use one hardware and cost unit. Compare `P + N × A` with `N × S`. Break-even is `ceil(P / (S - A))` targets if `S > A`; otherwise there is no saving. Do not infer uncensored costs from missed thresholds.
 
 **Hypothetical only:** at 12 machine-hours upfront, 2 per adapted target and 5 from scratch, four targets tie at 20 hours. Savings begin at five.
+
+<!-- related-lessons:begin -->
+## Related lessons
+
+- [04 · Evaluation](../learn/evaluation.md)
+- [11 · Transfer](../learn/transfer.md)
+- [12 · TAS and search](../learn/search.md)
+<!-- related-lessons:end -->

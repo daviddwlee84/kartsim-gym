@@ -33,6 +33,11 @@ runtime.
 For a local documentation preview, use `just docs-serve` (or `just docs-serve 8769`).
 `just docs-build` checks the static site, search and Markdown exports without deploying.
 
+[Research tree and milestones](docs/roadmap.md) · **[Learn RL by racing](https://daviddwlee84.github.io/kartsim-gym/learn/)**
+connects twelve short lessons, worked examples, primary references and the
+[measured experiments](docs/index.md). For a new run, follow the
+[linked-note pattern](docs/research/note-pattern.md).
+
 ## Quick start
 
 Requires Python 3.11+, `git`, and Node.js 22+ (downloaded automatically into
@@ -89,6 +94,10 @@ selects `state` (82 floats), `sensor_rgb` (96 × 96 road-ray diagram) or
 `camera_rgb` (96 × 54 synthetic perspective camera). The camera samples the
 3D collision surface at each decision; it is not the textured web client.
 See [observation modes and examples](docs/vision.md).
+
+To train small students from matched teacher demonstrations see the
+[distillation pilot](docs/research/distillation.md). The student checkpoints use a
+separate architecture, not the PPO checkpoint loader.
 
 ## Watching a race
 

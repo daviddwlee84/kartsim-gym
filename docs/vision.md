@@ -48,7 +48,7 @@ packet order and elapsed simulation time, and preserves the terminal frame until
 explicit reset. `env.episode_id` is a session-local counter. The official start
 is deterministic, independent of the requested seed. Practice starts, vector
 cameras and native C++ camera rendering are not implemented. There is no silent
-engine switch. A textured chase view and a trained vision policy remain future work.
+engine switch. A textured chase view remains future work. See the [first synthetic camera student](research/distillation.md).
 
 ## Try synchronous sensor pixels
 
@@ -110,3 +110,9 @@ Train and evaluate with the viewpoint intended for deployment. A third-person vi
 4. **Evaluate in closed loop.** The headless KRL1 server does not stream RGB. A sensor bridge must step, observe and accept controls on a shared simulation clock. A replay-only dataset supports an offline check, not a driving result. Measure execution delay, dropped frames, finish rate, time, unassisted recovery and sensitivity to steering perturbations. Compare against a state teacher with the same input delay. Hold out whole layouts, not adjacent frames. Keep the route, its reverse and close variants in the same split.
 
 A general policy may be a good starting point for track specialists. Verify this separately from the cost of adding vision: keep the observation interface fixed when comparing initialisations.
+
+<!-- related-lessons:begin -->
+## Related lessons
+
+- [07 · Camera observations](learn/vision.md)
+<!-- related-lessons:end -->

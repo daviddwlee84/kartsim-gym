@@ -56,7 +56,8 @@ src/kartsim_gym/
   camera_rgb.py     synthetic pinhole camera, JS official starts only
   vector_env.py     KartSimVectorEnv (gymnasium VectorEnv, SAME_STEP autoreset)
   integrations/     sb3.py: SB3 VecEnv adapter
-  baselines/        args.py (torch-free), ppo.py (single file), sb3_ppo.py
+  baselines/        args.py (torch-free), ppo.py (single file), sb3_ppo.py, student.py (distillation)
+  baselines/        takeover.py (diagnostic only), vision_variants.py (camera/speed/GRU)
   evaluate.py       timed races, KSV ghost, action save / replay
   benchmark.py      kartsim-gym-benchmark-v1 suite: tasks, seeded episodes, scores, benchmark.json/.md
   wrappers.py       Gymnasium disturbance wrappers: sticky / noisy / delayed actions, obs noise
@@ -114,8 +115,10 @@ metric definitions, commands and limitations. Keep raw artifacts under `runs/`.
 Distinguish a driver, a track specialist and a replay; never label an adaptation
 track as held out for its descendants. Keep proposals separate from results.
 
-For site changes, update the English navigation in `zensical.toml` and run
-`just docs-build`. The site is built only from `docs/`; do not include game
+For site changes, update the English navigation in `zensical.toml`. Each new
+lesson under `docs/learn/` links the learning map, a neighbouring lesson and
+concrete experiment evidence. Follow `docs/research/note-pattern.md`; run
+`just lesson-links` to regenerate backlinks, then `just docs-build`. The site is built only from `docs/`; do not include game
 assets, runs, hidden project files or user data. PRs are build-only. Only validated main-branch pushes deploy to Pages.
 
 ## After changing the CLI

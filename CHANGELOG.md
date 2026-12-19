@@ -6,6 +6,30 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- A [research tree](docs/roadmap.md) linking milestones, parked experiments,
+  open questions and acceptance criteria to their evidence.
+
+- Linked RL curriculum with a learning map, worked exercises, links to original
+  papers and automatic reverse citations from experiments (`just lesson-links`).
+- Camera-only block-mixed DAgger, image retrieval controls and a cross-study
+  steering panel. Separate unassisted runs from interventions and memory hits.
+
+- Recovery research pilots: audited teacher handoffs, verified-segment sampling,
+  executed action history, long-memory recurrence, PPO practice curricula,
+  stall penalties and multiple teachers. PPO supports an opt-in training-only
+  reward transform before scaling; evaluation remains unchanged.
+
+- Matched camera resolution, speed and recurrent input comparisons, an audit
+  command for DAgger replicates, student trajectory diagnostics, a secondary
+  steering panel and a separate bounded teacher-assistance pilot.
+
+- `just dagger-study` compares extra PPO demonstrations against iterative
+  student/teacher mixtures at equal labelling and optimisation budgets.
+
+- `just collect-teacher` records aligned pre-action state, synthetic camera
+  pixels and PPO logits. `just distill` trains three history-based students,
+  checks held-out agreement and runs clean and disturbed closed-loop races.
+
 - `make_eval_env(observation_mode=...)` selects state, sensor RGB or a live
   synthetic perspective camera. `CameraRGBEnv` uses the JS collision scene,
   not game graphics, policy sensors or a post-race recording.

@@ -1,0 +1,34 @@
+# Evaluation: which driver would you enter in a race?
+
+[Learning map](../learn/index.md) · Before this: [Policies and episodes](fundamentals.md) · [Your first race](../guide/first-race.md)
+
+One driver posts a 99-second time and crashes on four other attempts. Another finishes all five in 105 seconds each. The first set the fastest race time; the second finished more reliably in these trials. Decide **before testing** whether you want a record, reliable finishes or a driver that can handle a new track.
+
+## Read the denominator
+
+A policy assigns probabilities to controls. **Deterministic** driving takes the most likely choice for each control. **Sampled** driving draws from those probabilities. Even on a familiar start, one unlikely steering choice can send the driver into a corner it rarely sees. Repeating an identical deterministic race checks reproducibility, not robustness to those choices.
+
+KartSim's `evaluate --sampled 4` runs one deterministic official race plus four sampled races. The summary pools all five for `finish_rate`, but computes time percentiles only from finishes. The v1 benchmark's `official` task instead pools one deterministic and **16** sampled races. Always name the protocol.
+
+**Paper exercise (invented races).** The deterministic time is 102 s. The sampled outcomes are 100 s, timeout, 110 s and `stuck`. What goes in the report?
+
+- Overall finish rate: `3/5 = 60%`. Sampled alone: `2/4 = 50%`.
+- Pooled median finish time: 102 s, the middle of 100, 102 and 110.
+
+Now turn the 110-second finish into a crash. The median improves to 101 s while completion falls to 40%. Dropping the slowest finisher can make a worse driver look faster. Keep failures in the finish denominator; never assign them imaginary finish times.
+
+## Pair the tests, then check what changed
+
+Compare two training methods using the same parent and budget within each seed pair. Match evaluation conditions too: v1 uses `task.seed + episode index`. Calculate differences within pairs before summarising. More races from one checkpoint cannot replace independently trained policies.
+
+In the [three paired camera studies](../research/vision-followup.md), [DAgger](dagger.md) practised on states visited by the learner. Its comparison student got equally many additional labels from teacher driving. Starting weights matched **within** each pair but differed across studies. DAgger drove farther in all three clean comparisons, yet neither student finished in any pair. This supports better progress on this track, not dependable two-lap driving.
+
+What about recovery? Forcing right when a driver already steers right is a **no-op**. Report it, but require changed inputs on both sides for a paired recovery comparison. Only one of three right tests qualified. Even there, the override changed 7/8 DAgger decisions versus 2/8 for its counterpart. The same request did not deliver the same disturbance.
+
+## Protect the next test
+
+A race timeout is a failure. A different question is how much training the first finish takes. **Illustration:** one seed succeeds at update 40; another has not succeeded by the budget of 64. The latter is **right-censored**: its eventual time is unknown. Report 1/2 hits and a capped mean of `(40 + 64) / 2 = 52` updates, not a claim that both succeeded.
+
+Choosing a checkpoint after inspecting a track makes it development data. Keep reverse layouts and close variants together, and check parent training history before claiming [transfer](transfer.md). The [proposed transfer protocol](../research/transfer.md) explains how to seal a fresh test. For why small seed counts matter, see [Agarwal et al. (2021)](https://arxiv.org/abs/2108.13264).
+
+**Case study:** [Which finishes belong in the denominator?](../research/camera-finish.md)
