@@ -113,3 +113,13 @@ def test_contact_denominators(runners):
     assert summary["autonomous"]["contact_finishes"] == summary["fork"]["starts"] == 7
     with pytest.raises(ValueError, match="missing"):
         totals(rows[:-1])
+
+
+def test_stale_copies_and_releases(runners):
+    from lag_forks import stale
+
+    act = stale(lambda batch: batch, width=2)
+    x = np.array([1])
+    assert act(x)[0] == 1
+    x[0] = 2
+    assert act(x)[0] == 1 and act(x)[0] == 2

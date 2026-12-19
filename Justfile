@@ -286,9 +286,17 @@ lag-score *ARGS:
 fresh-driver *ARGS:
     uv run --extra torch python scripts/fresh_driver.py {{ARGS}}
 
+# Verify and pair all six scratch runs by training seed.
+paired-scratch *ARGS:
+    uv run --extra torch python scripts/paired_scratch.py {{ARGS}}
+
 # Evaluate a frozen scratch-trained driver on model-held-out groups.
 fresh-score *ARGS:
     uv run --extra torch python scripts/fresh_score.py {{ARGS}}
+
+# Compare common closing opportunities after controlled two-car start delays.
+head-start *ARGS:
+    uv run --extra torch python scripts/head_start.py {{ARGS}}
 
 # Test paired 1v1 policies against separately trained opponents.
 independent-duels *ARGS:

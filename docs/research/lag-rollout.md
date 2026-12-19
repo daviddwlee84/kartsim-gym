@@ -1,6 +1,6 @@
 # Does training through actuator lag improve driving without a compensator?
 
-**Status: proposed development protocol. No results here.** The earlier
+**Result: neither seed cleared the full screen.** The earlier
 [delay pilots](learned-delay.md) changed inference. Here the intervention is
 which actions the simulator executes during PPO collection. Can a policy using
 only its ordinary observations finish more changing-lag races than both the
@@ -104,6 +104,77 @@ seed vs its own clean-trained counterpart before advancing the recovery claim.
 
 ```bash
 just lag-forks --study runs/lag-study --out runs/lag-forks
+```
+
+## Results: keep the ordinary control
+
+Across both training seeds each condition completed **27/40 switching races** (13 + 14 for clean training, 11 + 16 for delay training).
+These are repeated conditions across seeds, not forty independent layouts.
+The parent controls appear once. Slow contacts below include clean conditions;
+local and finish are counted only among the runs with a qualifying contact.
+
+| Driver | Clean / 5 | Pulse / 5 | Step / 5 | Ramp / 5 | Return / 5 | Slow contacts | Local / finish after contact |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Raw parent | 4 | 4 | 3 | 3 | 4 | 20 | 15 / 13 |
+| Adaptive parent | 4 | 3 | 4 | 4 | 4 | 20 | 15 / 14 |
+| 131 clean | 3 | 4 | 3 | 3 | 3 | 23 | 22 / 14 |
+| 131 delay | 4 | 4 | 3 | 3 | 1 | 20 | 13 / 12 |
+| 132 clean | 4 | 4 | 3 | 3 | 4 | 19 | 18 / 13 |
+| 132 delay | 3 | 4 | 4 | 4 | 4 | 22 | 18 / 16 |
+
+The delayed actors gained Home 1398 Step and China 0 Ramp vs their same-seed
+controls. Seed 131 also lost China 0 Step, Home 0 Return and WKC 1398 Ramp
+and Return. On clean China 0, seed 131 gained a finish while 132 lost one.
+On repeat / additional blocks respectively, mean time differences on shared
+finishes vs same-seed clean training were −4.784 / −4.283 s (6 / 3 races)
+for 131 and −1.271 / −2.697 s (7 / 7) for 132. Faster shared finishes do not
+compensate for lost races. The 150 starts took 61.86 CPU seconds; all DNF
+labels, progress, contact cuts and pairwise timing differences remain in the
+local report. The training wrapper took 680.5 s with setup and transfers.
+131 and 132 respectively changed 381,064 and 381,297 proposed inputs, with
+1,443 and 1,403 noninitial target changes across slots.
+
+### Post-contact replication
+
+| Arm | Autonomous / 9 | With slow contact: finishes / triggered | Same-history forks / 7 | Fork +100 m / 7 |
+|---|---:|---:|---:|---:|
+| 131 clean | 9 | 7 / 7 | 6 | 7 |
+| 131 delay | 9 | 8 / 8 | 6 | 6 |
+| 132 clean | 9 | 8 / 8 | 6 | 7 |
+| 132 delay | 7 | 4 / 5 | 7 | 7 |
+
+All 28 diagnostic prefixes matched. The 132 delay actor recovered every prior
+fork but failed two of its own starts (Home 1398 and China 0). The clean-trained
+actors finished 18/18 combined without a hand-selected intervention, including
+15 runs with slow contact. Those outcomes are evidence of closed-loop driving
+on these cases, not evidence that adding training latency caused the improvement.
+Neither paired seed beat its clean control on both criteria.
+
+### Post-hoc: does fresh feedback after contact matter?
+
+For each of the four actors' own qualifying contacts, replay that actor's
+prefix and keep feeding the first post-contact observation for 32 proposals
+(1.024 s), then resume fresh sensing. This freezes **all** 82 inputs, not just
+the contact bit. The first proposal and both queued inputs must match. Every
+branch changed at least one command. All baseline rows and the original
+28 common-history diagnostic forks were reproduced exactly.
+
+| Actor | Triggered | Live finishes | Stale finishes |
+|---|---:|---:|---:|
+| 131 clean | 7 | 7 | 5 |
+| 131 delay | 8 | 8 | 8 |
+| 132 clean | 8 | 8 | 8 |
+| 132 delay | 5 | 4 | 3 |
+
+Live feedback finished 27/28 vs 24/28. Stale sensing changed three finishes
+to `noProgress` and rescued none: China R07 kart 1398 for 131 clean and 132
+delay, and WKC R04 kart 0 for 131 clean. The other eight of 36 original starts
+never met the contact criterion and are not recovery attempts. The interventions
+support use of fresh feedback in specific delayed races, not the necessity of a
+particular sensor or intent to compensate for delay. Cases share roads and weights.
+
+```bash
+just lag-forks --study runs/lag-study --out runs/lag-stale --feedback-check
 ```
 
 ## Reproduce

@@ -2,7 +2,7 @@
 
 [Fold-drive panel](fold-drive.md) · [Split audit](fold-audit.md) · [Research log](../index.md)
 
-**Status: protocol only.** Does the eight-road driver finish more directions
+**Measured: 21/59 vs 6/59, but different training seeds.** Does the eight-road driver finish more directions
 without reducing coverage on its weakest fold? Compare two final policies,
 not the historical fold-drive scores. This is an exposed development panel,
 not a new blind test or a way to select a training checkpoint.
@@ -47,6 +47,70 @@ or duplicate grid, changed input or replay mismatch invalidates the comparison.
   Home or the pooled score for the primary measure. Training seeds differ and
   there is only one run per arm, so this cannot isolate a causal effect of
   training grid size.
+
+## Measured model-held-out coverage
+
+Neither scratch driver saw any of the 59 test directions during training.
+Both manifests had null initialization. Each used 24,000 extra warm-up
+decisions and fixed `last.pt`. The two runs took 1,512.3 s in one CPU wrapper
+including setup and transfers. No additional exposure to the 114 reserved
+entries. This is one independent initialization per arm; distinguish training
+exposure from researcher exposure. Replicate with paired seeds before
+attributing the difference to road diversity alone.
+
+| Metric | Single 141 | Eight 142 |
+|---|---:|---:|
+| Finishes | 6/59 | 21/59 |
+| Folds 1 / 2 / 3 (%) | 18.18 / 18.18 / 0 | 36.36 / 45.45 / 25.00 |
+| Folds 4 / 5 (%) | 10.00 / 11.11 | 30.00 / 38.89 |
+| Weakest fold | 0% | 25.00% |
+| Pooled equal-proxy | 11.76% | 35.29% |
+| Worst proxy | 0% | 0% |
+| Forward / reverse | 6/52 · 0/7 | 19/52 · 2/7 |
+| Code 2 / 3 / 4 | 4/12 · 2/27 · 0/16 | 7/12 · 11/27 · 3/16 |
+| Code 5 / 6 | 0/3 · 0/1 | 0/3 · 0/1 |
+| Home diagnostic | 136.496 s | 144.960 s |
+
+Eight gained 16 and lost one direction relative to Single. The minimum fold
+improved, but 38 directions remained unfinished. Both reverse finishes
+(`china_R02_rvs` and `village_I02_rvs`) count as directions, not new families.
+All 27 test finishes and two Home diagnostics replayed. Reference rows SHA256
+`073e87f1180bc23f3ed747d6a74ba1fa34e5eb4dd1af9103b7bfa502365fd7c1`.
+
+### Post-hoc reflection
+
+Repeat with `--mirror` and a fresh output directory. Keep the [earlier
+inference rule](mirror-probe.md) unchanged. Single fell from 6 to 3/59 (no
+gains, three losses); Eight rose to **24/59** (seven gains, four losses).
+Eight reached 42.16% equal-proxy coverage but its weakest fold declined from
+25.00% to 11.11%. Home took 141.600 and 143.600 s respectively. All finishes
+replayed. These are the same weights and roads. Retain ordinary inference for
+the primary comparison; do not choose different inference rules per road.
+
+## Seed-matched follow-up protocol
+
+The initial screen was exploratory. Without changing the source roads, budget,
+optimizer or final-weight rule, train the missing Eight 141 and Single 142 in
+one batch and a new complete 143 pair in a second. The original actors remain
+frozen. Only 143 is a completely new training seed. The original and follow-up
+VM packages differ by an optional lag hook that is disabled for every scratch
+run. All use the same pin and immediate proposal path. Seed pairing controls
+initialization, not the different state distributions or all VM variation.
+
+Require more finishes and higher weakest-fold completion for **each** seed.
+Use ordinary inference only. No mixture, per-direction adaptation or choice
+between reflection and ordinary inference. Verify manifest arguments, null
+initialization, actor and checkpoint digests and all replays. Report paired
+gains and losses. An aggregate total over three seeds is not 177 independent
+roads. The 59 directions are model-held-out but researcher-exposed.
+
+```bash
+for schedule in counterpart paired; do
+    just fresh-driver --schedule "$schedule" --out "runs/train-$schedule"
+    just fresh-score --study "runs/train-$schedule" --schedule "$schedule" --baseline runs/fold-drive-a --screened runs/fold-screen-a --out "runs/score-$schedule"
+done
+just paired-scratch --studies "$STUDY" runs/train-counterpart runs/train-paired --scores runs/fresh-score-a runs/score-counterpart runs/score-paired --screened runs/fold-screen-a --baseline runs/fold-drive-a --out runs/paired-analysis
+```
 
 ## Reproduce after training
 

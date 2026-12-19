@@ -45,11 +45,39 @@ def totals(rows):
     return result
 
 
+def stale(policy, width=32):
+    """Hold the first post-contact observation, then resume the same live actor."""
+    first = None
+    remaining = width
+
+    def act(batch):
+        nonlocal first, remaining
+        if remaining > 0:
+            if first is None:
+                first = batch.copy()
+            remaining -= 1
+            return policy(first)
+        return policy(batch)
+
+    return act
+
+
+def verify_feedback(env, model, trace, trigger):
+    if trigger is None:
+        return None
+    held, _ = cr.ad.drive(env, stale(model), cr.PROFILE, "baseline", prefix=trace[:trigger])
+    result = cr.contrast(trace, held, trigger)
+    if held[trigger].proposed != trace[trigger].proposed:
+        raise ValueError("initial post-contact input differs")
+    return result
+
+
 def run(
     study: Path,
     out: Path,
     init: Path = Path("runs/r3-inputs/eight.pt"),
     reference: Path = Path("runs/contact-response-v2/summary.json"),
+    feedback_check: bool = False,
 ):
     torch.set_num_threads(1)
     if file_sha256(reference) != REFERENCE:
@@ -77,6 +105,8 @@ def run(
             "trained": report,
             "gate": "more autonomous and fork finishes in both pairs",
             "lag": cr.LAG,
+            "stale_steps": 32 if feedback_check else 0,
+            "earlier_offset": 128 if feedback_check else None,
         },
     )
     rows = []
@@ -104,6 +134,12 @@ def run(
                     **cr.outcome(trace),
                     "trigger": trigger,
                 }
+                if feedback_check:
+                    row.setdefault("stale", {})[arm] = verify_feedback(env, model, trace, trigger)
+                    if trigger is not None and trigger <= 128:
+                        raise ValueError("not enough pre-contact history")
+                    earlier = None if trigger is None else trigger - 128
+                    row.setdefault("earlier", {})[arm] = verify_feedback(env, model, trace, earlier)
                 if cut is not None:
                     branch, _ = cr.ad.drive(
                         env, model, cr.PROFILE, "baseline", prefix=baseline[:cut]
