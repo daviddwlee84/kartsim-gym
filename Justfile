@@ -249,6 +249,26 @@ cross-kart *ARGS:
 gameplay-hud *ARGS:
     uv run --extra render python scripts/gameplay_hud.py {{ARGS}}
 
+# Compare an 8-road continuation with double the road diversity.
+road-diversity *ARGS:
+    uv run --extra torch python scripts/road_diversity.py {{ARGS}}
+
+# Test fixed and changing latency with a causal control history.
+adaptive-delay *ARGS:
+    uv run --extra torch python scripts/adaptive_delay.py {{ARGS}}
+
+# Cross opponent masking and slipstream rules with frozen historical rivals.
+traffic-transfer *ARGS:
+    uv run --extra torch python scripts/traffic_transfer.py {{ARGS}}
+
+# Test frozen team policies against different partners and opponents.
+team-transfer *ARGS:
+    uv run --extra torch python scripts/team_transfer.py {{ARGS}}
+
+# Audit support status without evaluating reserved roads.
+support-audit *ARGS:
+    uv run python scripts/support_audit.py {{ARGS}}
+
 # Compare personal and team boost in solo time trials.
 solo-boost *ARGS:
     uv run --extra torch python scripts/solo_boost.py {{ARGS}}

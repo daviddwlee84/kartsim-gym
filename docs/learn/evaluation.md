@@ -42,3 +42,5 @@ Test [the same weights on one to eight seats](../research/grid-sweep.md) without
 Compare a [fixed inventory](../research/coverage-registry.md) with a [peer-permutation test](../research/set-opponents.md): which changes the population, and which changes the same observation?
 
 Why do all four legacy test roads share one code? Inspect [difficulty and grouped validation](../research/difficulty.md) before extrapolating.
+
+Compare [peer visibility and slipstream](../research/traffic-transfer.md) with the [teammate-only intervention](../research/team-transfer.md). Why not count every burst or teammate-sensitive action as a success?

@@ -12,6 +12,12 @@ Choose a task, check which inputs a driver sees, then follow the evidence.
 | Design a generalisation study | [Difficulty and folds](research/difficulty.md) · [Training costs](research/training-clock.md) · [Transfer](research/transfer.md) |
 | Understand the project | [Roadmap](roadmap.md) · [RL learning map](learn/index.md) · [Round two](research/round-two.md) |
 
+## What changed in the latest controls?
+
+- [Catalogue admission](research/support-audit.md): 33 of 114 reserved directions explicitly admitted, 59 with blockers, 22 unresolved. No reserved driving trials. [Doubling the training roads](research/road-diversity.md#seed-51-longer-progress-no-extra-finish) still gave 2/5 common development finishes.
+- [Variable latency](research/adaptive-delay.md): all 21 observed changes were identified, but re-identification alone did not improve completion.
+- [Opponent visibility](research/traffic-transfer.md): extra slipstream bursts did not translate to more wins. [Teammate flags](research/team-transfer.md) changed decisions but hurt paired scores.
+
 ## Generalist experiments
 
 - [All-road coverage](research/coverage-registry.md): 114 reserved speed entries, not 114 verified playable routes. No frozen driver has passed the 100% gate.

@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Metadata-only simulator admission checks, matched eight- vs sixteen-road
+  training, changing-delay controls and frozen rival/teammate experiments.
+
 - Model guide, training-clock estimates, catalog difficulty histograms and optional family-grouped development folds (`coverage-registry-v2`).
 
 - Solo boost comparisons, delayed-action lesson, road inventory audit, peer-set,
