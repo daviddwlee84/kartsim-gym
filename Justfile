@@ -262,6 +262,38 @@ tape-search source *ARGS:
 approach-probe *ARGS:
     uv run --extra torch python scripts/approach_probe.py {{ARGS}}
 
+# Validate reflection on three karts with and without latency.
+mirror-transfer *ARGS:
+    uv run --extra torch python scripts/mirror_transfer.py {{ARGS}}
+
+# Compare a frozen actor with left-right logit averaging on exposed layouts.
+mirror-probe *ARGS:
+    uv run --extra torch python scripts/mirror_probe.py {{ARGS}}
+
+# Diagnose matched forward and reverse driving histories.
+direction-gap *ARGS:
+    uv run --extra torch python scripts/direction_gap.py {{ARGS}}
+
+# Trace downstream failures after initial recovery.
+long-recovery *ARGS:
+    uv run --extra torch python scripts/long_recovery.py {{ARGS}}
+
+# Attribute changes in steering agreement on successful training roads.
+anchor-disagreement *ARGS:
+    uv run --extra torch python scripts/anchor_disagreement.py {{ARGS}}
+
+# Compare both directions of teammate identity rotation.
+partner-rotation *ARGS:
+    uv run --extra torch python scripts/partner_rotation.py {{ARGS}}
+
+# Audit both reward arms and report outcomes over shared finishers.
+relative-report *ARGS:
+    uv run --extra torch python scripts/relative_report.py {{ARGS}}
+
+# Test progress relative to a live opponent under paired duel training.
+relative-duels *ARGS:
+    uv run --extra torch python scripts/relative_duels.py {{ARGS}}
+
 # Compare frozen drivers after registering the geometry-corrected split.
 fold-drive *ARGS:
     uv run --extra torch python scripts/fold_drive.py {{ARGS}}

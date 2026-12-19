@@ -296,6 +296,55 @@ learning=4
 cost=2
 gate='Identify a sustained changed head before deviation and test its effect on the same prefix.'
 
+[ideas.mirror]
+title='Average left-right reflected actor logits at inference'
+lane='local'
+after=['new-panel']
+impact=5
+feasibility=4
+learning=5
+cost=2
+gate='Increase parent finishes across 59 exposed roads without lowering weakest-fold coverage.'
+
+[ideas.transfer-mirror]
+title='Test reflected inference under changed karts and persistent disturbances'
+lane='local'
+requires=['mirror']
+impact=5
+feasibility=4
+learning=5
+cost=3
+gate='Increase paired completion across multiple karts without losing clean home finishes.'
+
+[ideas.team-rotation]
+title='Check both wrong teammate label rotations against truthful labels'
+lane='local'
+impact=4
+feasibility=4
+learning=3
+cost=2
+gate='True labels beat both cyclic alternatives with all cars finishing.'
+
+[ideas.first-action]
+title='Measure sensitivity to a single early steering choice across development layouts'
+lane='local'
+after=['anchor-disagreement']
+impact=4
+feasibility=4
+learning=5
+cost=3
+gate='Compare all gained and lost completions rather than only failed trajectories.'
+
+[ideas.reflection-jitter]
+title='Test reflection under variable actuator delays and held-out switch times'
+lane='local'
+requires=['transfer-mirror']
+impact=5
+feasibility=4
+learning=4
+cost=2
+gate='Gain completions under changed lag without losing clean or fixed-lag rescues.'
+
 [[evidence]]
 id='first'
 result='pass'
@@ -412,3 +461,49 @@ result='negative'
 page='fold-drive'
 finding='Parent and Control 101 each finished 14/59, with four gains offset by four losses. Both failed all seven reverse directions.'
 adjust={direction-gap=3}
+
+[[evidence]]
+id='direction-gap'
+result='mixed'
+page='direction-gap'
+finding='Only two of fourteen reverse trials failed to reach 200 m. Most paired forward starts also failed to finish; a reverse-specific cause remains unproven.'
+
+[[evidence]]
+id='anchor-disagreement'
+result='negative'
+page='anchor-disagreement'
+finding='Neither failing Gold driver had three sustained disagreements. A short external teacher intervention changed only one steering decision and rescued both runs.'
+adjust={first-action=2}
+
+[[evidence]]
+id='long-recovery'
+result='mixed'
+page='long-recovery'
+finding='All nine fell behind clean pace, including the three finishers. Releasing steering saved one and lost two. Do not enable this guard.'
+
+[[evidence]]
+id='team-rotation'
+result='negative'
+page='partner-rotation'
+finding='Correct teammate labels scored below both cyclic permutations even with all DNFs removed.'
+
+[[evidence]]
+id='mirror'
+result='pass'
+page='mirror-probe'
+finding='Exposed panel coverage rose from 14 to 17 and 19 of 59. Earlier-road retention was mixed, and only one of eight effective steering trials finished.'
+adjust={transfer-mirror=3}
+
+[[evidence]]
+id='transfer-mirror'
+result='pass'
+page='mirror-probe'
+finding='Delayed completions rose from 20/45 to 27/45 at fixed lag. On post-contact forks, two saves cost one loss. Repeat on variable delays.'
+adjust={reflection-jitter=2}
+
+[[evidence]]
+id='reflection-jitter'
+result='negative'
+page='mirror-probe'
+finding='Under two changing delays the parent finished 16/30, reflection 15/30. All three losses were on home. Fixed-lag gains alone are insufficient.'
+adjust={delay=2}
