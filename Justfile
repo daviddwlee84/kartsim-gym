@@ -290,6 +290,30 @@ fresh-driver *ARGS:
 scratch-lag *ARGS:
     uv run --extra torch python scripts/scratch_lag.py {{ARGS}}
 
+# Compare parent-free PPO on eight vs sixteen sources with the same worker layout.
+source-scale *ARGS:
+    uv run --extra torch python scripts/source_scale.py {{ARGS}}
+
+# Score the source-count comparison against the frozen grouped JS panel.
+scale-score *ARGS:
+    uv run --extra torch python scripts/scale_score.py {{ARGS}}
+
+# Test new disturbance schedules on independent scratch drivers.
+scratch-recovery *ARGS:
+    uv run --extra torch python scripts/scratch_recovery.py {{ARGS}}
+
+# Train a blind and visible 1v1 adapter for each pace-matched seed.
+pace-train *ARGS:
+    uv run --extra torch python scripts/pace_train.py {{ARGS}}
+
+# Evaluate the final adapters against the preregistered pace-matched rivals.
+pace-score *ARGS:
+    uv run --extra torch python scripts/pace_score.py {{ARGS}}
+
+# Measure matched-pace traffic among previously frozen scratch actors.
+pace-grid *ARGS:
+    uv run --extra torch python scripts/pace_grid.py {{ARGS}}
+
 # Verify and pair all six scratch runs by training seed.
 paired-scratch *ARGS:
     uv run --extra torch python scripts/paired_scratch.py {{ARGS}}

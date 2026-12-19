@@ -1,0 +1,81 @@
+# Does doubling the training roads help at a fixed budget?
+
+[Research log](../index.md) · [Research queue](research-queue.md) · [Learning map](../learn/index.md)
+
+**Status: proposed protocol.** No scores are reported here. The question is
+whether a single PPO driver trained from scratch on sixteen roads finishes
+more development directions than a driver trained on eight, without losing
+coverage in its weakest fold.
+
+## Matched training pairs
+
+Use KartSim `6c631c8ca1c8ad5986823602b1b5da181052a9e4` throughout. Train both
+arms independently from scratch with each of **151, 152 and 153**. The eight-road
+control uses `road_diversity.BASE`; the sixteen-road candidate adds all of
+`road_diversity.ADDED` in order. The scoring label `parent` means the control,
+not a checkpoint ancestor. Neither arm inherits weights or normalization
+statistics. Use the final actor, never the fastest Home snapshot.
+
+Each arm runs native PPO with the `race` schedule (pace then polish), a
+256-unit network, initial learning rate 0.0003 and no KL early stop. Match the
+initialization seed, stage resets and 150 warm-up decisions per environment.
+Use no action delay or sticky actions. Each arm gets 128 updates × 16 workers ×
+10 environments × 256 decisions = **5,242,880 training decisions**, excluding
+warm-up and timed evaluations. The control gets two workers per road (655,360
+decisions); the candidate gets one (327,680). A loss could reflect less
+practice per road. This comparison does not isolate diversity at equal
+per-road exposure or test other choices of added roads.
+
+## Frozen development panel
+
+Reuse the revised fold-drive split: **59 directions, 51 layout proxies, five
+folds**. The panel is held out from these models, but previous studies have
+exposed its outcomes to researchers. It is not a blind test. Check the frozen
+registration, screen, fold plan, JS server and direction files. All sixteen
+training IDs must be in the screen history with distinct, matching file hashes.
+Reject training/evaluation overlap by either ID or hash. Do not substitute roads.
+
+For each model, drive once per direction from the official start with the raw
+deterministic policy, JS engine, practice kart and evaluation seed 999. Do not
+mirror, sample or search. Replay every finish open-loop and require matching
+actions, time and outcome. A DNF counts as zero; an incomplete grid or failed
+verification invalidates the comparison. Run Home separately for both models
+and verify its finishes too. Home is a training road and never enters the gate.
+
+## Decision rule
+
+Count finishes out of 59, including both directions where available. Separately,
+average the binary finishes within each layout proxy, then average proxies
+equally within each fold. Compare the minimum of the five fold means for each
+model. Inspect gained and lost directions and report **code 5 and code 6**
+separately as finishes / directions, including zeros. These are diagnostics,
+not extra votes.
+
+Advance only if sixteen has **strictly more direction finishes and at least as
+high a minimum fold mean in every one of the three pairs**. A tie on the minimum
+is acceptable; a tie on finishes is not. Even a large pooled improvement cannot
+make up for a regression in one seed. With missing or invalid pairs, withhold
+the decision. Otherwise, if the gate fails, keep eight as the control and inspect
+which directions traded off before changing the budget.
+
+## Reproduce one pair
+
+Use a prepared training workspace and the original screened workspace and
+fold-drive plan. Run the training command on the training host. Transfer the
+complete seed directory before scoring offline. Repeat with 152 and 153, using
+a fresh output directory for each pair.
+
+```bash
+just source-scale --seed 151 --out runs/source-scale/out/seed-151
+just scale-score --study runs/source-scale/out/seed-151 \
+  --baseline runs/fold-drive-a --screened runs/fold-screen-a \
+  --out runs/scale-score/seed-151
+```
+
+The scorer checks both training manifests, per-road budgets and checkpoint
+digests before loading the flat tensor exports. It hashes `last.pt` without
+loading it. Each score directory contains the frozen `plan.json`, 118 evaluation
+rows in `rows.json`, verified finish traces and `summary.json`. Check the
+`training_seed` on each summary. `pair_pass` refers only to that seed;
+`study_pass` in `scripts/scale_score.py` checks the three summaries together.
+Keep raw artifacts under `runs/`.

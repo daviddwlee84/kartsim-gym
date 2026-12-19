@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Eight vs sixteen scratch training with fixed worker topology, matched-pace
+  opponents, and switching-delay evaluation across independent seeds.
+
 - Separate legacy direction and lag diagnostics for scratch drivers.
 
 - Optional scratch-policy reflection, seed-matched scratch analysis, controlled
