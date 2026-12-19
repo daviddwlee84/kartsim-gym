@@ -122,7 +122,7 @@ class QueueCheck:
 
 
 @torch.inference_mode()
-def race(env, policy, mode, model, profile):
+def race(env, policy, mode, model, profile, *, lead=None):
     estimator = {"raw": None, "adaptive": ad.AdaptiveEcho, "gru": lambda: LearnedEcho(model)}[mode]
     observer = estimator() if estimator else None
     line, check = ad.Actuator(), QueueCheck()
@@ -138,7 +138,8 @@ def race(env, policy, mode, model, profile):
             raise TimeoutError("CPU reserve reached")
         pending = observer.pending() if observer is not None else []
         local = dr.forecast(obs, pending) if pending else obs
-        command = tuple(map(int, policy(local[None])[0]))
+        proposal = policy(local[None]) if lead is None else lead(obs[None], len(pending))
+        command = tuple(map(int, proposal[0]))
         target = changes.get(i, target)
         applied = line.apply(command, target)
         after, _, term, trunc, info = env.step(applied)

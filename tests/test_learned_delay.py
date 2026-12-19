@@ -81,3 +81,15 @@ def test_gate_requires_complete_panel_strict_gain_and_clean_retention(study):
     assert study.score(rows)["gate"] == "pass"
     rows[0]["outcome"] = "finished"
     assert study.score(rows)["gate"] == "fail"
+
+
+def test_lead_never_uses_the_next_episode(study):
+    from lead_policy import Lead, targets
+
+    torch = study.torch
+    i, lag, j = targets(100, torch.Generator().manual_seed(12))
+    assert torch.all(j == i + lag) and int(j.max()) < 100 and int(lag.min()) >= 1
+    actor = Lead()
+    with torch.no_grad():
+        actor.net[-1].bias.fill_(1)
+    assert not actor(torch.ones(3, 82), torch.zeros(3)).any()

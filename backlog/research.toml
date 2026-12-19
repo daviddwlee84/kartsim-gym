@@ -395,6 +395,26 @@ learning=5
 cost=3
 gate='Recover more whole races than unmodified control on two schedules without degrading clean coverage.'
 
+[ideas.cost-replicas]
+title='Test the contact-cost intervention against independent rival lineages'
+lane='colab'
+requires=['contact-cost']
+impact=4
+feasibility=3
+learning=5
+cost=3
+gate='Reduce contacts and improve paired clean conversions without sacrificing win rate across independent rivals.'
+
+[ideas.on-policy-delay]
+title='Collect correction labels on trajectories actually driven with lag'
+lane='colab'
+after=['delay-policy']
+impact=5
+feasibility=4
+learning=5
+cost=3
+gate='Beat both raw and continuous compensation on repeat and additional changing-delay schedules.'
+
 [[evidence]]
 id='first'
 result='pass'
@@ -595,3 +615,17 @@ result='negative'
 page='learned-delay'
 finding='The same GRU finished 7/10 vs 8/10 on four-switch conditions. Across both panels all three methods finished 15/20.'
 adjust={delay-policy=2}
+
+[[evidence]]
+id='contact-cost'
+result='pass'
+page='contact-duels'
+finding='The visible arm reduced contact ticks by 168 and won one additional race. Clean passing on identical setups stayed 1/15 across conditions. Replication needed.'
+adjust={cost-replicas=1}
+
+[[evidence]]
+id='delay-policy'
+result='negative'
+page='learned-delay'
+finding='A lead actor trained on a clean trajectory finished 7/10 switching races versus 8/10 for continuous forecast. Train on the perturbed distribution next.'
+adjust={on-policy-delay=2}
