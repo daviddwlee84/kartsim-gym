@@ -8,6 +8,54 @@ User-visible changes and migration notes are recorded here.
 
 - Identify straight-line cuts and extended corner drifts using the route and gauge. Distinguish a single drift exit boost from an unclassified mini boost.
 
+- A [research tree](docs/roadmap.md) linking milestones, parked experiments,
+  open questions and acceptance criteria to their evidence.
+
+- Linked RL curriculum with a learning map, worked exercises, links to original
+  papers and automatic reverse citations from experiments (`just lesson-links`).
+- Camera-only block-mixed DAgger, image retrieval controls and a cross-study
+  steering panel. Separate unassisted runs from interventions and memory hits.
+
+- Recovery research pilots: audited teacher handoffs, verified-segment sampling,
+  executed action history, long-memory recurrence, PPO practice curricula,
+  stall penalties and multiple teachers. PPO supports an opt-in training-only
+  reward transform before scaling; evaluation remains unchanged.
+
+- Matched camera resolution, speed and recurrent input comparisons, an audit
+  command for DAgger replicates, student trajectory diagnostics, a secondary
+  steering panel and a separate bounded teacher-assistance pilot.
+
+- `just dagger-study` compares extra PPO demonstrations against iterative
+  student/teacher mixtures at equal labelling and optimisation budgets.
+
+- `just collect-teacher` records aligned pre-action state, synthetic camera
+  pixels and PPO logits. `just distill` trains three history-based students,
+  checks held-out agreement and runs clean and disturbed closed-loop races.
+
+- `make_eval_env(observation_mode=...)` selects state, sensor RGB or a live
+  synthetic perspective camera. `CameraRGBEnv` uses the JS collision scene,
+  not game graphics, policy sensors or a post-race recording.
+
+- Zensical site with GitHub Pages deployment from `main`, beginner guide and transfer study design. Use
+  `just docs-build` for validation or `just docs-serve` for a local preview.
+- `SensorRGB` for live road-ray pixels. `just camera-sync` checks JS pose
+  timing against KRL1; it does not capture a game camera.
+- `just clearance-probe` for paired slow-approach tests on validated starts.
+
+- [Research log](docs/index.md) and [camera driving proposal](docs/vision.md).
+- `just section-study` compares targeted and uniform section practice;
+  `just recovery-assist` evaluates a short post-contact gate controller.
+
+- `just recovery` separates standing and flying section starts, steering
+  perturbations and externally assisted section rescue from episode resets.
+
+- `train-ppo --extra-tracks` for balanced multi-track rollouts, with per-worker
+  track metadata and per-track decision totals. `--rounds` for fixed-budget
+  runs and `just compare-tracks` for paired training, scale, curriculum and
+  rehearsal studies. `--home-weight` adjusts the share of home-track practice.
+- `just diagnose` records deterministic control and sensor traces with optional
+  per-decision diagnostic video (`--video`, requires ffmpeg).
+
 - `render --fingering` replays standard 8/16 ms player input. `--techniques`
   adds optional technique names in Taiwanese Chinese, Simplified Chinese,
   Korean or English to the main kart's HUD (`--technique-locale`).
@@ -63,6 +111,9 @@ User-visible changes and migration notes are recorded here.
   (`fingering.export_actions`: upstream race-probe with a scripted driver).
 
 ### Changed
+
+- `train-ppo --engine native` now requires native for training and timed
+  evaluations instead of allowing training fallback and evaluating on JS.
 
 - `evaluate.race(engine="native")` raises instead of falling back to JS
   (`fallback=True` opts in); `Race.engine` records the engine that ran.

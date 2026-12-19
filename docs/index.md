@@ -1,0 +1,141 @@
+# Racing AI research log
+
+A recorded run can beat a trained driver on the clock. What happens when you nudge both of them off their line? In our [steering test](#c61c63-can-the-driver-correct-a-mistake), the driver finished nine times out of ten. The recording finished once.
+
+**[Explore the research tree](roadmap.md)** · See what worked, which tests failed, and what counts as the next milestone. [Decode the C6 experiments](roadmap.md#recover).
+
+## Start here
+
+**[Learn reinforcement learning by racing](learn/index.md)** · Choose a question,
+try a small exercise and follow the evidence back to its limitations.
+Start with [the first decision](learn/fundamentals.md), [why DAgger changes the
+training data](learn/dagger.md), or [when a reward fails to teach](learn/rewards.md).
+
+- **New to KartRider?** [Follow one right-hand bend](guide/first-race.md) from the first turn to the exit boost.
+- **Watching a replay?** 雙噴 means two drift-exit bursts. 雙重加速 means two phases of a single nitro burn. [Compare HUD names in four languages](techniques.md#hud-names-by-locale) or [look up the inputs and evidence](techniques.md).
+- **Running experiments?** [Install the Gymnasium adapter](https://github.com/daviddwlee84/kartsim-gym/blob/main/README.md#quick-start), then [compare the three observation modes](vision.md#choose-an-input).
+
+Our question: can one driver recover on unfamiliar roads, then specialise faster than a driver trained for one track from scratch? [Read the proposed transfer experiment](research/transfer.md).
+
+**[Did the camera driver learn to race?](research/camera-finish.md)** A fast finish can come from recognising every image in a demonstration. Compare a lookup table, a neural policy and a forced steering intervention before deciding what counts as progress.
+
+## Three different objectives
+
+| Objective | What counts as success | What it does not prove |
+|---|---|---|
+| 1. General driver | Finish unseen tracks, recover after perturbations, resume from varied starts | A record time |
+| 2. Track specialist | Improve time at a fixed adaptation budget while retaining reliability | Transfer to other tracks |
+| 3. Record search | Reproduce a faster input sequence under fixed rules | Ability to respond to a changed state |
+
+These are objectives, not a mandatory progression. A single-track feedback policy is a specialist, not necessarily a TAS. A fast video alone cannot distinguish a feedback policy from input playback. General pretraining may reduce the cost of finding a viable line but can also bias a driver away from shortcuts. Report the cost of pretraining separately from adaptation and search.
+
+## What we measured
+
+- **Record search:** 102.640 s to 101.968 s on `village_R01` in one hour of local search. The improved sequence replayed in JS. [Protocol](https://github.com/daviddwlee84/kartsim-gym/blob/main/README.md#rl-vs-search)
+- **C1–C2, transfer:** three paired training seeds, 2,097,152 decisions each. Four-track fine-tuning finished 31/108 held-out races vs 15/108 for single-track fine-tuning. Twelve of the sixteen additional finishes came from `wkc_R04`. [Results](https://github.com/daviddwlee84/kartsim-gym/blob/main/README.md#multi-track-ppo)
+- **C3–C5, scale and diagnosis:** one training seed, 10,240,000 decisions per arm. Eight-track fine-tuning finished 18/36 vs 13/36 on four tracks. All 18 came from two tracks. The eight-track final checkpoint ran 109.536 s at home vs the initial 102.640 s. [Design and limitations](https://github.com/daviddwlee84/kartsim-gym/blob/main/README.md#larger-studies-and-failure-diagnostics)
+
+### C6.1–C6.3: can the driver correct a mistake?
+
+Starting model: the eight-track `last.pt` above. [Probe and controls](https://github.com/daviddwlee84/kartsim-gym/blob/main/README.md#recovery-probe-research-only).
+
+- On `village_R01`, force steering for 256 ms at five fractions of the clean run in both directions. Feedback finished **9/10**; open-loop continuation finished **1/10**. These are ten interventions on one reference, not independent training seeds.
+- On the final lap, one jittered start of each kind per valid practice section, seed `91 + section`. Below, **clear** means reaching 100 m or finishing, and **finish** means reaching the end of the remaining route. Automatic simulator assistance is unchanged.
+
+| Track | Standing clear | Standing finish | Flying clear | Flying finish |
+|---|---:|---:|---:|---:|
+| `village_R01` | 59/61 | 58/61 | 60/61 | 59/61 |
+| `village_R01_rvs` | 57/62 | 49/62 | 57/62 | 52/62 |
+| `village_R12` | 56/60 | 8/60 | 56/60 | 9/60 |
+
+A single external section rescue 512 ms after first contact kept the home run finishable (112.176 s) but did not rescue either failed track. This was not a learned reset action. A practice start is not a literal in-race respawn.
+
+### C6.4: hard-section pilot
+
+**Split change:** `village_R01_rvs` is now an adaptation track. Do not count it as unseen for these descendants. Treat `village_R12` as development data after repeated inspection. Freeze fresh, layout-disjoint test tracks before claiming new transfer results.
+
+```bash
+just section-study --init runs/scale/eight/last.pt --out runs/section-pilot
+```
+
+Training seed 7; 32 updates of 4,096 decisions per arm. Both use `polish` with a 25% official-start probability, moving practice starts and weak-spot sampling disabled. Only the practice section differs. Evaluate the final checkpoints, not the best home times. For each section, 16 native slots per start type, process seed `42000 + section`, 12 s limit. Only the first episode in each slot counts. A wall flag on the clearance step counts as contact.
+
+| Policy | Clear from sections 4–6 | Clear from section 7 | Reverse official end | Original home time |
+|---|---:|---:|---:|---:|
+| Initial | 0/96 | 32/32 | 332.2 m | 109.536 s |
+| Random sections | 0/96 | 32/32 | 323.1 m | 109.904 s |
+| Section 4 only for practice | 0/96 | 32/32 | 334.1 m | 114.896 s |
+
+No arm finished the reverse official race. This small test did not show a benefit from oversampling the approach. Section 7 is a downstream sanity check, not evidence that the policy passed the obstacle.
+
+### C6.5: geometry baseline, not a trained recovery policy
+
+```bash
+just recovery-assist --checkpoint runs/scale/eight/last.pt --out runs/assist.json
+```
+
+After identical policy inputs up to 512 ms after the first wall contact, steer toward a route gate with throttle for 64 decisions (2.048 s), then resume PPO. No manual reset. Compare peak progress gain within 12 s of intervention or until termination, whichever comes first. One deterministic pair per track, original eight-track checkpoint.
+
+| Track | PPO alone | Gate assist | Result |
+|---|---:|---:|---|
+| `village_R01` | 832.0 m | 32.8 m | A finish became `stuck` |
+| `village_R01_rvs` | 3.0 m | 3.0 m | Both `noProgress` |
+| `village_R12` | 7.6 m | 1.1 m | Both `noProgress` |
+
+Do not enable this intervention by default. First contact is a poor proxy for being stuck. This is a discrete bearing heuristic, not a test of Autoware or an MPC implementation.
+
+### C6.5 follow-up: is a slower approach enough?
+
+`just clearance-probe --checkpoint runs/scale/eight/last.pt` compares the original
+eight-track policy against a slower ray-guided gate controller. Four standing
+and four flying starts per section use the same initial observations in both
+arms (`42000 + section`, native). Only the first episode counts. A pass requires
+100 m within 375 decisions (12 s), not merely finishing a shorter segment.
+
+Both controllers failed all 24 trials across sections 4–6. On the downstream
+section 7 the policy passed 8/8 and the slow controller 0/8. **The slow controller
+failed the positive control**, so this does not rule out a better braking strategy.
+Before changing rewards, check the gate bearing against a known drivable path.
+
+### V3/V6: matched student pilot
+
+[Distilling a PPO teacher](research/distillation.md) compares one- and four-step
+histories on the same three training races and one validation race. Only the
+four-state student finished the undisturbed race (187.472 s vs 102.640 s for
+the teacher). Neither RGB student finished. This single-track pilot separates
+matching teacher actions from driving independently; it is not a transfer test.
+
+### DAgger: whose trajectories should the teacher label?
+
+[Matched data expansion](research/distillation.md#matched-data-expansion-dagger-vs-more-teacher-driving)
+compares extra teacher-only demonstrations with progressively more student
+control. Each arm receives 98,304 additional labels over three rounds on
+`village_R01`. Across [three paired T4 studies](research/vision-followup.md#three-paired-t4-studies),
+DAgger drove farther on all three clean starts (median 2,187 m vs 260 m),
+but won only two of three left interventions and lost the only effective
+right comparison. Neither arm finished. The initial student was shared within
+each pair but differed across runs. See [camera recovery](research/vision-followup.md)
+for the failure analysis, bounded teacher assistance and model comparisons.
+
+### Recovery experiments
+
+[Recovery studies](research/recovery-experiments.md) separate expert capability,
+student observations, supervision and the training reward. A handoff is not an
+autonomous finish, and progress over a short window is not a complete race.
+
+## Next falsifiable tests
+
+1. Before more PPO, verify a feasible line through the reverse bottleneck with a scripted or human reference. Compare road rays, gate direction and speed before impact, then train recovery on actual failure states. Keep automatic rescue, manual rescue and unassisted runs separate.
+2. Compare scratch, single-track and general initialisations on fresh target layouts. Match target decisions, seed sets, reward schedules and search budgets. Log decisions to first finish, time to a fixed pace threshold, final finish rate, best verified time and regression on the original suite. Count timeouts as failures, not missing data.
+3. Test third-person vision against the same checkpoints and perturbations. [Vision protocol](vision.md)
+
+## Updating this log
+
+For each material run, add the question, training and test split (including any promotion to development), parent checkpoint, seed set, budget, evaluation rule, commands, numbers and limitations in the same change. Retain per-run JSON and manifests locally under `runs/`; do not publish game resources or recordings. Link detailed tables instead of duplicating them. These are curated reports, not a live feed.
+
+<!-- related-lessons:begin -->
+## Related lessons
+
+- [11 · Transfer](learn/transfer.md)
+- [12 · TAS and search](learn/search.md)
+<!-- related-lessons:end -->

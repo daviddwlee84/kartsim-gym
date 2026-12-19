@@ -110,3 +110,125 @@ colab-test *ARGS:
 # Colab sessions still running (they bill compute units while idle).
 colab-sessions:
     colab sessions
+
+# Paired single-track vs four-track fine-tuning. Requires the native engine.
+compare-tracks *ARGS:
+    uv run --extra torch python scripts/compare_tracks.py {{ARGS}}
+
+# Save post-decision telemetry for deterministic starts on prepared tracks.
+diagnose *ARGS:
+    uv run --extra torch --extra render python scripts/diagnose.py {{ARGS}}
+
+# Separate practice starts from externally assisted in-race rescue (research only).
+recovery *ARGS:
+    uv run --extra torch python scripts/recovery.py {{ARGS}}
+
+# Matched random vs hard-section PPO pilot (the reverse track becomes training data).
+section-study *ARGS:
+    uv run --extra torch python scripts/section_study.py {{ARGS}}
+
+# Compare PPO and a short gate-bearing assist after the first wall contact.
+recovery-assist *ARGS:
+    uv run --extra torch python scripts/recovery_assist.py {{ARGS}}
+
+# Strict site build, Markdown exports, search, links and clipboard targets (no deployment).
+docs-build:
+    uv run --locked --group docs python scripts/lesson_links.py
+    uv run --locked --group docs zensical build --strict
+    uv run --locked --group docs python scripts/check-docs-site.py
+
+# Preview documentation locally. Set a different port if the default is in use.
+docs-serve port="8000" host="127.0.0.1":
+    uv run --locked --group docs zensical serve --dev-addr "{{host}}:{{port}}"
+
+# Verify JS pose metadata against each KRL1 observation, without a camera renderer.
+camera-sync *ARGS:
+    uv run python scripts/camera_sync.py {{ARGS}}
+
+# Compare a slow ray-guided baseline and PPO using paired practice starts.
+clearance-probe *ARGS:
+    uv run --extra torch python scripts/clearance_probe.py {{ARGS}}
+
+# Collect privileged state and camera frames aligned before each teacher action.
+collect-teacher *ARGS:
+    uv run --extra torch python scripts/collect_teacher.py {{ARGS}}
+
+# Distil aligned state and RGB observations; evaluate every checkpoint in closed loop.
+distill *ARGS:
+    uv run --extra torch python scripts/distill.py {{ARGS}}
+
+# Matched camera data expansion: extra teacher demonstrations vs three DAgger rounds.
+dagger-study *ARGS:
+    uv run --extra torch python scripts/dagger_study.py {{ARGS}}
+
+# Re-render existing, verified actions at 96x54 and require identical pre-action states.
+paired-camera *ARGS:
+    uv run python scripts/paired_camera.py {{ARGS}}
+
+# Audit downloaded studies and compare the last round of each seed.
+summarize-dagger *ARGS:
+    uv run python scripts/summarize_dagger.py {{ARGS}}
+
+# Trace autonomous rollouts and compare with counterfactual expert advice.
+diagnose-student *ARGS:
+    uv run --extra torch python scripts/diagnose_student.py {{ARGS}}
+
+# Diagnostic only: bounded teacher takeover is not autonomous driving.
+assisted-pilot *ARGS:
+    uv run --extra torch python scripts/assisted_pilot.py {{ARGS}}
+
+# Compare four-frame camera, signed-speed hybrid and finite-window GRU students.
+vision-ablation *ARGS:
+    uv run --extra torch python scripts/vision_ablation.py {{ARGS}}
+
+# Secondary disturbance panel; never substitute it for the original paired endpoint.
+steering-panel *ARGS:
+    uv run --extra torch python scripts/steering_panel.py {{ARGS}}
+
+# Measure matched student vs teacher continuations from selected states.
+recovery-audit *ARGS:
+    uv run --extra torch python scripts/recovery_audit.py {{ARGS}}
+
+# Compare uniform and verified recovery sampling on one matched dataset.
+verified-dagger *ARGS:
+    uv run --extra torch python scripts/verified_dagger.py {{ARGS}}
+
+# Compare camera and speed with or without past executed controls.
+action-history *ARGS:
+    uv run --extra torch python scripts/action_history.py {{ARGS}}
+
+# Test across-chunk GRU memory against explicit hidden-state resets.
+long-memory *ARGS:
+    uv run --extra torch python scripts/long_memory.py {{ARGS}}
+
+# Compare PPO practice starts and wall-speed costs at fixed budgets.
+recovery-ppo *ARGS:
+    uv run --extra torch python scripts/recovery_ppo.py {{ARGS}}
+
+# Compare terminal stall cost with and without a one-time recovery bonus.
+stall-penalty *ARGS:
+    uv run --extra torch python scripts/stall_penalty.py {{ARGS}}
+
+# Compare per-head specialist and mixed teacher targets.
+multi-teacher *ARGS:
+    uv run --extra torch python scripts/multi_teacher.py {{ARGS}}
+
+# Check bonus activation offline after controlled braking, not a new training arm.
+stall-exposure:
+    uv run --extra torch python -m scripts.stall_exposure
+
+# Regenerate reverse links from the published lessons to the cited experiments.
+lesson-links:
+    uv run python scripts/lesson_links.py --write
+
+# Continue an image policy with alternating student and expert blocks.
+dagger-followup *ARGS:
+    uv run --extra torch python scripts/dagger_followup.py {{ARGS}}
+
+# Match the effective steering interventions across multiple DAgger studies.
+replica-panel *ARGS:
+    uv run --extra torch python scripts/replica_panel.py {{ARGS}}
+
+# Check memorisation with a camera-only nearest-neighbour control.
+visual-retrieval *ARGS:
+    uv run --extra torch python scripts/visual_retrieval.py {{ARGS}}

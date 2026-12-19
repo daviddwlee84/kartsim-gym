@@ -26,6 +26,18 @@ runtime.
   the pinned simulator and only the ~70 MB of resources one track needs. See
   [NOTICE.md](NOTICE.md).
 
+[Research log and roadmap](docs/index.md) · [Camera driving and open-source baselines](docs/vision.md)
+
+[Research website](https://daviddwlee84.github.io/kartsim-gym/) · New to the game? [Read a first race](docs/guide/first-race.md) and
+[compare technique names](docs/techniques.md#hud-names-by-locale).
+For a local documentation preview, use `just docs-serve` (or `just docs-serve 8769`).
+`just docs-build` checks the static site, search and Markdown exports without deploying.
+
+[Research tree and milestones](docs/roadmap.md) · **[Learn RL by racing](https://daviddwlee84.github.io/kartsim-gym/learn/)**
+connects twelve short lessons, worked examples, primary references and the
+[measured experiments](docs/index.md). For a new run, follow the
+[linked-note pattern](docs/research/note-pattern.md).
+
 ## Quick start
 
 Requires Python 3.11+, `git`, and Node.js 22+ (downloaded automatically into
@@ -76,6 +88,16 @@ kartsim-gym export-fingering --checkpoint runs/ppo/best.pt --out best-fingering.
 `kartsim_gym/config.py` for each field and the slot it fills). Evaluation
 always uses the official standing start, 2 laps and no practice shaping, like
 KartSim's own timed races.
+
+For an official-start JS race, `kartsim_gym.make_eval_env(observation_mode=...)`
+selects `state` (82 floats), `sensor_rgb` (96 × 96 road-ray diagram) or
+`camera_rgb` (96 × 54 synthetic perspective camera). The camera samples the
+3D collision surface at each decision; it is not the textured web client.
+See [observation modes and examples](docs/vision.md).
+
+To train small students from matched teacher demonstrations see the
+[distillation pilot](docs/research/distillation.md). The student checkpoints use a
+separate architecture, not the PPO checkpoint loader.
 
 ## Watching a race
 
@@ -153,6 +175,143 @@ Mac, and about 1k on the free Colab runtime (measured with `just colab-test`:
 the first finished race, 152.3 s, came after 5.2 minutes of training from
 scratch). On Colab, loading the pretrained policy or fine-tuning it is the fast
 path; a Colab Pro high-RAM runtime (8 vCPU) trains several times faster.
+
+## Multi-track PPO
+
+`train-ppo` can share one actor, critic and observation normaliser across tracks.
+Each worker keeps its own track, including on auto-reset. The list starts with
+`--track` followed by `--extra-tracks` and repeats once per group of workers.
+By default each track gets equal **decisions**, not necessarily equal numbers
+of episodes. For home-track rehearsal, `--home-weight N` assigns N workers to
+the home track per worker on each extra track. `--num-workers` must be a
+multiple of N plus the number of extra tracks (or 0 for automatic sizing).
+No track ID is added to the 82 observations.
+
+```bash
+kartsim-gym setup --native --tracks village_R01 village_R03 forest_R02 desert_R01
+kartsim-gym train-ppo --track village_R01 --extra-tracks village_R03 forest_R02 desert_R01 \
+    --num-workers 4 --engine native --init best.pt --rounds 64 --chain race --out runs/mixed
+```
+
+`--rounds` replaces `--minutes` with a fixed number of PPO updates, including
+for the curriculum split. Stage boundaries round to the nearest update; very
+short runs may skip stages. Do not combine it with `--target-seconds`.
+`best.pt` is still selected on **the home track only**. Use `last.pt` for a
+fixed-budget comparison. `summary.json` reports `worker_tracks` and
+`decisions_by_track` (training only, excluding warm-up). In `manifest.json`,
+`training_tracks` records each track's hash; use the individual process records
+for its track, laps and KRL1 header, not the first worker's aggregate fields.
+
+For a paired experiment from the same local KartSim-format `best.pt`:
+
+```bash
+just compare-tracks --init best.pt --out runs/paired --rounds 64 --seed 1
+```
+
+This recipe requires native setup and a fresh output directory. It fine-tunes
+on `village_R01` alone and on the four tracks above, with the same seed, batch
+size, and update count. Only after training does it benchmark the starting
+policy and both final policies on `official` and the four held-out `track`
+tasks. `comparison.json` contains per-task statistics; the individual benchmark
+reports include every episode. Use an initial checkpoint that has never trained
+on the held-out tracks. This subset is not a full suite score.
+
+On Colab (8 vCPU, native), each arm trained for 2,097,152 decisions per seed
+from the published `village_R01` policy. Each evaluation used the same nine
+races per held-out track (one deterministic, eight sampled). The initial policy
+finished 5/36, scored 31.99 on the track group and ran 102.640 s at home.
+
+| Training seed | Held-out finishes (single / mixed) | Track score (single / mixed) | Deterministic home time, s (single / mixed) |
+|---|---:|---:|---:|
+| 1 | 4 / 12 | 30.11 / 43.12 | 103.856 / 105.312 |
+| 2 | 5 / 11 | 26.38 / 43.61 | 103.920 / 104.944 |
+| 3 | 6 / 8 | 33.85 / 37.75 | 103.824 / 105.648 |
+
+Mixed training finished more held-out races in all three pairs (31/108 vs
+15/108) but was 1.435 s slower at home on average. Most of the gain came from
+`wkc_R04` (26/27 vs 14/27), with the rest on `china_R07` (5/27 vs 1/27).
+Neither arm finished `village_R01_rvs` or `village_R12`. These are three
+training seeds on four fixed test tracks, not 108 independent tests of transfer.
+
+### Larger studies and failure diagnostics
+
+The expanded set adds `village_R04`, `forest_R04`, `desert_R02` and `forest_R05`.
+The following studies use 160 parallel environments, 256 decisions per rollout,
+and 250 updates (10,240,000 training decisions per arm, excluding warm-up).
+
+```bash
+for study in scale strategy rehearsal; do
+    just compare-tracks --study "$study" --init best.pt --out "runs/$study" --rounds 250 --seed 1
+done
+```
+
+- `scale`: four vs eight tracks, fine-tuning with `pace -> polish`.
+- `strategy`: eight tracks, `base -> pace -> polish`, with and without
+  pretraining. Compare the pretrained arm to `scale/eight` for the curriculum effect.
+- `rehearsal`: same curriculum and initial weights as `scale/eight`, with
+  30% rather than 12.5% home decisions. This changes the worker layout from
+  8 x 20 to 10 x 16, so the simulator seed streams are not identical.
+
+Results on Colab (8 vCPU, native, training seed 1, final checkpoints only):
+
+| Policy | Home deterministic (s) | Home mean (s) | Held-out finishes | Track group score |
+|---|---:|---:|---:|---:|
+| Initial | 102.640 | 104.061 | 5/36 | 31.99 |
+| Four tracks | 107.568 | 109.113 | 13/36 | 45.45 |
+| Eight tracks | 109.536 | 111.620 | 18/36 | 54.02 |
+| Curriculum | 112.960 | 110.814 | 15/36 | 48.19 |
+| Scratch | 138.448 | 143.589 | 17/36 | 52.01 |
+| Rehearsal | 109.760 | 109.427 | 15/36 | 46.80 |
+
+All policies finished all 17 home races (one deterministic and 16 sampled).
+Rehearsal improved mean home time relative to eight-track fine-tuning but not
+its deterministic time. Eight-track fine-tuning finished all nine races each
+on `china_R07` and `wkc_R04`, and none on the two village tracks. On
+`village_R12` all nine runs contacted a wall at 218–223 m; only sampled seeds
+1102 and 1108 got past 300 m, reaching 3,169 and 3,220 m. These results describe
+one training seed, not a ranking across seeds.
+
+For deterministic failures on the two village tasks, prepare the tracks and run:
+
+```bash
+kartsim-gym setup --native --tracks village_R01_rvs village_R12
+just diagnose --checkpoint runs/scale/eight/last.pt --out runs/diagnostics --video
+```
+
+`--tracks` overrides the two default IDs. Each CSV row pairs the selected
+controls with the **post-decision** observation, including the terminal step.
+The optional MP4 (requires ffmpeg) shows the next gate relative to the kart,
+signed forward speed, front ray distance and wall contact. One frame is one
+decision; elapsed seconds start at reset, not the race clock. A front ray
+can end at an edge or its range limit; it is not a collision detector.
+
+### Recovery probe (research only)
+
+```bash
+kartsim-gym setup --native --tracks village_R01 village_R01_rvs village_R12
+just recovery --checkpoint runs/scale/eight/last.pt --out runs/recovery.json --perturb
+```
+
+This experiment does not change the policy's actions, publish a race, or add
+an R button to KRL1. It separates three interventions:
+
+- **Practice:** every valid practice section, one seeded standing start and
+  one flying start with the same initial jitter, on the final lap. `clear`
+  means reaching 100 m of progress or finishing. `finished` requires driving
+  the remaining route. These are not literal in-race rescue poses. The native
+  engine's automatic assistance is unchanged. `--official-only` skips practice.
+- **External rescue:** the unmodified JS race must match the reference action
+  sequence, outcome, time and progress (within 1 cm). At 16 decisions after
+  first wall contact, compare no intervention, one neutral decision, and
+  `resetFromCurrentSection()` followed by one neutral decision. The latter
+  checks lap and clock preservation. This is simulator assistance, not a
+  policy choice or a claim of identical game-client R behaviour.
+- **Steering (`--perturb`):** for a finishing native reference, force left or
+  right for eight decisions at 10, 30, 50, 70 and 90% of the decision sequence.
+  Both runs use the same prefix and keep all non-steering controls identical
+  until release. Then either replay the original inputs (forward after the
+  sequence runs out) or return control to the policy. Unchanged trials are
+  recorded but not scored.
 
 ## Benchmark
 

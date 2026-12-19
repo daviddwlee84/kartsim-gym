@@ -1,0 +1,78 @@
+# Created by zensical-site-bootstrap; project-owned after initialization.
+[project]
+site_name = "KartSim Gym · Racing AI Lab"
+site_url = "https://daviddwlee84.github.io/kartsim-gym/"
+docs_dir = "docs"
+site_dir = "site"
+nav = [
+  { "Research log" = "index.md" },
+  { "Roadmap and milestones" = "roadmap.md" },
+  { "For new players" = [
+      { "Your first race" = "guide/first-race.md" },
+      { "Technique glossary" = "techniques.md" },
+  ] },
+  { "Learn RL" = [
+      { "Learning map" = "learn/index.md" },
+      { "01 · The RL loop" = "learn/fundamentals.md" },
+      { "02 · PPO and GAE" = "learn/ppo.md" },
+      { "03 · Reward shaping" = "learn/rewards.md" },
+      { "04 · Evaluation" = "learn/evaluation.md" },
+      { "05 · Imitation and KL" = "learn/imitation.md" },
+      { "06 · DAgger" = "learn/dagger.md" },
+      { "07 · Camera observations" = "learn/vision.md" },
+      { "08 · Temporal memory" = "learn/memory.md" },
+      { "09 · Recovery" = "learn/recovery.md" },
+      { "10 · Multiple teachers" = "learn/teachers.md" },
+      { "11 · Transfer" = "learn/transfer.md" },
+      { "12 · TAS and search" = "learn/search.md" },
+  ] },
+  { "Experiments" = [
+      { "Vision and control" = "vision.md" },
+      { "Distillation pilot" = "research/distillation.md" },
+      { "Camera recovery" = "research/vision-followup.md" },
+      { "Did it learn to race?" = "research/camera-finish.md" },
+      { "Recovery experiments" = "research/recovery-experiments.md" },
+      { "Transfer study design" = "research/transfer.md" },
+      { "Writing linked notes" = "research/note-pattern.md" },
+  ] },
+]
+
+[project.theme]
+language = "en"
+font = false
+features = [
+  "content.action.copy",
+  "content.code.copy",
+  "navigation.footer",
+  "navigation.sections",
+  "navigation.top",
+  "search.highlight",
+]
+
+[[project.theme.palette]]
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to light mode"
+
+[project.markdown_extensions]
+admonition = {}
+attr_list = {}
+toc.permalink = true
+pymdownx.details = {}
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.superfences.custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
+pymdownx.tabbed.alternate_style = true
+
+[project.plugins.llmstxt]
+full_output = "llms-full.txt"
+
+[project.plugins.llmstxt.sections]
+# **/*.md alone omits root pages in the tested Zensical release.
+Documentation = ["*.md", "**/*.md"]

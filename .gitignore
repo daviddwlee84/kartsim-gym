@@ -24,6 +24,7 @@ htmlcov/
 # Training outputs, checkpoints and anything derived from game resources: never commit these.
 runs/
 *.pt
+*.npz
 *.zip
 *.pkl
 *.ksv
@@ -38,3 +39,7 @@ kart-profiles.json
 mlflow.db
 mlruns/
 mlartifacts/
+
+# Local documentation build and preview
+/site/
+/.cache/

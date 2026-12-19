@@ -248,8 +248,8 @@ the same exact input sequence.
 [other]: https://www.bilibili.com/video/BV1yDsTeEE1B/
 [mobile]: https://liushuohuan.pixnet.net/blog/posts/13361527945
 [driftgame]: https://www.youtube.com/watch?v=ksrdheCLIb0
-[obs]: ../src/kartsim_gym/observation.py
-[ksv]: ../src/kartsim_gym/render.py
+[obs]: https://github.com/daviddwlee84/kartsim-gym/blob/main/src/kartsim_gym/observation.py
+[ksv]: https://github.com/daviddwlee84/kartsim-gym/blob/main/src/kartsim_gym/render.py
 [keys]: https://github.com/kbl13350/KartSim/blob/6c631c8ca1c8ad5986823602b1b5da181052a9e4/FINGERING_STANDARD.md#L56-L98
 [phases]: https://github.com/kbl13350/KartSim/blob/6c631c8ca1c8ad5986823602b1b5da181052a9e4/kart-train/webclone/bench/kartrl.ts#L674-L683
 [commands]: https://github.com/kbl13350/KartSim/blob/6c631c8ca1c8ad5986823602b1b5da181052a9e4/client/src/driving/vehicle-commands.ts#L99-L142

@@ -52,9 +52,12 @@ src/kartsim_gym/
   actions.py        MultiDiscrete <-> KartSim's flat 96 actions
   observation.py    names of the 82 observation features
   env.py            KartSimEnv (gym.Env, one race)
+  sensor_rgb.py     opt-in single-env ray projection (not a camera)
+  camera_rgb.py     synthetic pinhole camera, JS official starts only
   vector_env.py     KartSimVectorEnv (gymnasium VectorEnv, SAME_STEP autoreset)
   integrations/     sb3.py: SB3 VecEnv adapter
-  baselines/        args.py (torch-free), ppo.py (single file), sb3_ppo.py
+  baselines/        args.py (torch-free), ppo.py (single file), sb3_ppo.py, student.py (distillation)
+  baselines/        takeover.py (diagnostic only), vision_variants.py (camera/speed/GRU)
   evaluate.py       timed races, KSV ghost, action save / replay
   benchmark.py      kartsim-gym-benchmark-v1 suite: tasks, seeded episodes, scores, benchmark.json/.md
   wrappers.py       Gymnasium disturbance wrappers: sticky / noisy / delayed actions, obs noise
@@ -103,6 +106,20 @@ scripts/            repo helpers, NOT importable from the package
   [taskipy](https://github.com/taskipy/taskipy) alternative puts the same
   commands under `[tool.taskipy.tasks]` in `pyproject.toml`, at the cost of a
   runtime dependency that cannot run before the environment exists.
+
+## Research reporting
+
+Update `docs/index.md` alongside material experiments, including negative results.
+Record the parent checkpoint, training/evaluation split changes, budget, seeds,
+metric definitions, commands and limitations. Keep raw artifacts under `runs/`.
+Distinguish a driver, a track specialist and a replay; never label an adaptation
+track as held out for its descendants. Keep proposals separate from results.
+
+For site changes, update the English navigation in `zensical.toml`. Each new
+lesson under `docs/learn/` links the learning map, a neighbouring lesson and
+concrete experiment evidence. Follow `docs/research/note-pattern.md`; run
+`just lesson-links` to regenerate backlinks, then `just docs-build`. The site is built only from `docs/`; do not include game
+assets, runs, hidden project files or user data. PRs are build-only. Only validated main-branch pushes deploy to Pages.
 
 ## After changing the CLI
 
@@ -242,41 +259,51 @@ usage: kartsim-gym train-ppo [-h] [TRAIN-PPO OPTIONS]
 Train the single-file PPO (KartSim's trainer, re-implemented). Needs the torch extra.
 
 ╭─ options ────────────────────────────────────────────────────────────────────────────────────╮
-│ -h, --help       show this help message and exit                                             │
-│ --track STR      (default: village_R01)                                                      │
-│ --out PATH       (default: runs/ppo)                                                         │
-│ --minutes FLOAT  Wall-clock training budget for the whole chain. (default: 60.0)             │
-│ --chain STR      kartsim (base -> pace -> polish), base, race (pace -> polish) or polish.    │
-│                  (default: kartsim)                                                          │
+│ -h, --help        show this help message and exit                                            │
+│ --track STR       (default: village_R01)                                                     │
+│ --out PATH        (default: runs/ppo)                                                        │
+│ --minutes FLOAT   Wall-clock training budget for the whole chain. (default: 60.0)            │
+│ --chain STR       kartsim (base -> pace -> polish), base, race (pace -> polish) or polish.   │
+│                   (default: kartsim)                                                         │
 │ --init {None}|PATH                                                                           │
-│                  Start from this KartSim-format checkpoint (fine-tuning). (default: None)    │
+│                   Start from this KartSim-format checkpoint (fine-tuning). (default: None)   │
 │ --num-workers INT                                                                            │
-│                  Env processes; 0 = one per CPU core (at most 16). (default: 0)              │
+│                   Env processes; 0 = auto (up to 16). Must be a multiple of the weighted     │
+│                   track count. (default: 0)                                                  │
 │ --envs-per-worker INT                                                                        │
-│                  (default: 32)                                                               │
-│ --rollout INT    (default: 256)                                                              │
-│ --epochs INT     (default: 4)                                                                │
-│ --minibatch INT  (default: 4096)                                                             │
-│ --lr FLOAT       (default: 0.0003)                                                           │
-│ --gamma FLOAT    (default: 0.997)                                                            │
-│ --lam FLOAT      (default: 0.95)                                                             │
-│ --clip FLOAT     (default: 0.2)                                                              │
-│ --entropy FLOAT  (default: 0.01)                                                             │
-│ --max-kl FLOAT   (default: 0.03)                                                             │
-│ --eval-every INT                                                                             │
-│                  Rounds between timed races (deterministic, official start). (default: 10)   │
-│ --seed INT       (default: 1)                                                                │
-│ --engine STR     (default: js)                                                               │
-│ --threads INT    Torch threads; 0 = leave one core per env process free when possible.       │
-│                  (default: 0)                                                                │
-│ --hidden INT     (default: 256)                                                              │
+│                   (default: 32)                                                              │
+│ --rollout INT     (default: 256)                                                             │
+│ --epochs INT      (default: 4)                                                               │
+│ --minibatch INT   (default: 4096)                                                            │
+│ --lr FLOAT        (default: 0.0003)                                                          │
+│ --gamma FLOAT     (default: 0.997)                                                           │
+│ --lam FLOAT       (default: 0.95)                                                            │
+│ --clip FLOAT      (default: 0.2)                                                             │
+│ --entropy FLOAT   (default: 0.01)                                                            │
+│ --max-kl FLOAT    (default: 0.03)                                                            │
+│ --eval-every INT  Rounds between timed races (deterministic, official start). (default: 10)  │
+│ --seed INT        (default: 1)                                                               │
+│ --engine {js,native}                                                                         │
+│                   (default: js)                                                              │
+│ --threads INT     Torch threads; 0 = leave one core per env process free when possible.      │
+│                   (default: 0)                                                               │
+│ --hidden INT      (default: 256)                                                             │
 │ --target-seconds {None}|FLOAT                                                                │
-│                  Stop early once the deterministic race is this fast. (default: None)        │
+│                   Stop early once the deterministic race is this fast. (default: None)       │
 │ --config-overrides [STR FLOAT [STR FLOAT ...]]                                               │
-│                  (default: )                                                                 │
+│                   (default: )                                                                │
 │ --mlflow, --no-mlflow                                                                        │
-│                  Log params, per-update metrics and artifacts to MLflow (mlflow extra; or    │
-│                  KARTSIM_GYM_MLFLOW=1). (default: False)                                     │
+│                   Log params, per-update metrics and artifacts to MLflow (mlflow extra; or   │
+│                   KARTSIM_GYM_MLFLOW=1). (default: False)                                    │
+│ --extra-tracks [STR [STR ...]]                                                               │
+│                   Train on --track and these additional tracks. Timed races still use        │
+│                   --track. (default: )                                                       │
+│ --home-weight INT                                                                            │
+│                   Workers on --track per worker on each additional track (positive integer). │
+│                   (default: 1)                                                               │
+│ --rounds {None}|INT                                                                          │
+│                   Run exactly this many PPO updates instead of using --minutes. Stage shares │
+│                   apply to rounds. (default: None)                                           │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────╯
 ```
 
