@@ -1,0 +1,76 @@
+# Did the camera driver learn to race?
+
+[Learning map](../learn/index.md) · [Three observation modes](../vision.md) · [Previous camera studies](vision-followup.md)
+
+A driver sees only four recent 48 × 27 RGB images and completes two laps of Village Highway in **104.688 seconds**. Can it correct a steering error? Before reading further, decide what you would test. Is the problem the input, the policy or the race conditions?
+
+## Three claims that need different tests
+
+| Claim | Minimum evidence | Insufficient evidence |
+|---|---|---|
+| A camera policy can reproduce a run | Live pre-action frames, actions selected from images, official finish | A movie of a recorded race |
+| A neural student can finish independently | Model weights frozen before the test; no teacher, scripted controls or privileged inputs at evaluation; a clean `finished` outcome | Finishing after a forced turn, or covering nearly the whole distance |
+| A driver can recover reliably | Multiple effective interventions, matched controls and independent training runs | One lucky recovery, or a forced action the driver already chose |
+
+All runs here are development tests on `village_R01`. The camera is a **synthetic perspective view**. It is not a capture of the original game. At evaluation, neither the image lookup policy nor the CNN receives the 82 state features, a track position, an episode clock or the next command.
+
+## A visual memory can finish
+
+The first driver is a nearest-neighbour lookup, **not a neural network**. At every decision it hashes the four latest images and looks for a matching history in the training set. On a miss it looks for the nearest pooled brightness descriptor. There is no playback cursor. Two recorded runs can nevertheless start with the same image and different actions. We tested both fixed lexicographic tie rules, not just the better one.
+
+| Training memory | Tie rule | Clean | Left override | Right override |
+|---|---|---:|---:|---:|
+| All three training races | Max | 104.688 s | 339 m | 195 m |
+| Exclude greedy demonstration | Max | 104.688 s | 492 m | 187 m |
+| All three training races | Min | 401 m | 1,575 m | 232 m |
+| Exclude greedy demonstration | Min | 401 m | 342 m | 573 m |
+
+Seconds denote a finish; metres denote progress at failure. In both successful runs, **3,272 of 3,272** histories matched exactly. The whole action sequence matched the sampled training run `race-1.npz`. Removing the greedy demonstration did not remove that race. All eight disturbed runs failed. An image-only interface did not prevent memorisation.
+
+## What changed when the student drove longer blocks?
+
+The [first DAgger study](distillation.md#matched-data-expansion-dagger-vs-more-teacher-driving) switched drivers by coin flip at each decision. In this pilot the student drives uninterrupted for 64, 96, then 128 decisions in successive rounds. A greedy state teacher gets 32 decisions between blocks. The teacher labels pre-action states; sampled launch prefixes are excluded from new targets. At test time the student drives alone.
+
+Our starting point was the strongest clean parent of the three earlier DAgger runs (study 101). One chain used training seeds 601–603, **not** three independent replicas. Each round used 8,192 simulator decisions and 384 Adam updates of 64 rows at learning rate 0.00006. A quarter of each batch came from the original demonstrations, the rest from the growing collection. Steering KL counted three times as much as each other head. The local and Colab demonstration archives have different hashes despite matching episode metadata.
+
+| Final checkpoint | Clean | Forced left | Forced right |
+|---|---:|---:|---:|
+| Original seed-101 DAgger | 3,078 m | 230 m | No change |
+| Block-mixed pilot, first seed 601 | 7,282 m | 7,188 m | 1,505 m |
+
+The pilot ended `stuck` on clean and left, and `noProgress` on right. **None finished.** The two mixed-control finishes while collecting examples are not student finishes. Multiple changes were introduced together; this comparison cannot isolate steering loss, block duration or extra training alone.
+
+## One neural finish after an intervention
+
+For the original three paired studies, force left or right for eight decisions beginning at 32, 64, 100, 160 or 240. Require changed inputs on both sides, leaving 20 paired windows out of 30. The short-term criterion was 100 m of extra progress within 12 s of the intervention or a finish. The study-301 DAgger checkpoint finished after six steering changes in the left window beginning at decision 160. This is an **intervention-assisted trajectory**, not a clean finish.
+
+| Study | Teacher-only local passes | DAgger local passes | Full finishes, teacher-only / DAgger |
+|---|---:|---:|---:|
+| 101 | 3/6 | 5/6 | 0 / 0 |
+| 201 | 5/6 | 5/6 | 0 / 0 |
+| 301 | 4/8 | 7/8 | 0 / 1 |
+
+The two policies can be at different places at the same decision. As a sensitivity check, exclude the original decision-100 window, keep only studies 201 and 301, and require that both clean runs already meet the local criterion. The apparent advantage becomes **7/7 vs 7/7**. The original result supports continued testing of driving progress, not a claim that DAgger alone fixes recovery.
+
+## Reproduce and challenge
+
+Use the inputs from the [distillation pilot](distillation.md), the final student from study 101, and new output directories. Each panel directory below contains `teacher_only.json` and `dagger.json` from `just steering-panel`. Use local checkpoints only; these commands do not fetch the unpublished students.
+
+```bash
+just visual-retrieval --data runs/demos-v1 --out runs/retrieval
+just dagger-followup --data runs/demos-v1 --teacher runs/pack-dagger/init.pt \
+  --study runs/study101 --out runs/block-601 --seed 601
+just replica-panel --pair runs/study101 runs/panel101 --pair runs/study201 runs/panel201 \
+  --pair runs/study301 runs/panel301 --out runs/panel-summary.json
+```
+
+**Exercise:** why is the first row of the visual memory table faster than the block-mixed pilot? It is not meaningful to compare their times: one finished and the other did not. First ask [which outcomes count](../learn/evaluation.md), then decide whether to invest in [better training data](../learn/dagger.md) or [verified recovery](../learn/recovery.md).
+
+<!-- related-lessons:begin -->
+## Related lessons
+
+- [04 · Evaluation](../learn/evaluation.md)
+- [06 · DAgger](../learn/dagger.md)
+- [07 · Camera observations](../learn/vision.md)
+- [12 · TAS and search](../learn/search.md)
+<!-- related-lessons:end -->

@@ -45,3 +45,11 @@ For example, on Village Highway the RL driver finished in **102.640 s**.
 Search found a sequence that replayed in **101.968 s**. The sequence saved
 **0.672 s**. To see whether the driver can correct a steering mistake, look
 instead at the recovery tests in the [research log](../index.md).
+
+<!-- related-lessons:begin -->
+## Related lessons
+
+- [01 · The RL loop](../learn/fundamentals.md)
+- [04 · Evaluation](../learn/evaluation.md)
+- [12 · TAS and search](../learn/search.md)
+<!-- related-lessons:end -->

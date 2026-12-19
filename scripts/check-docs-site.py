@@ -16,10 +16,13 @@ class Page(HTMLParser):
         super().__init__()
         self.copy_urls = []
         self.links = []
+        self.ids = set()
         self.feed(text)
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if attrs.get("id"):
+            self.ids.add(attrs["id"])
         if "data-md-copy-url" in attrs:
             self.copy_urls.append(attrs["data-md-copy-url"])
         if tag == "a" and attrs.get("href"):
@@ -97,6 +100,8 @@ def check(root):
     exported = [local_file(link) for link in links]
     require(len(exported) == len(set(exported)), "duplicate pages in llms.txt")
     expected = set()
+    anchors = {}
+    fragments = []
     for source in sources:
         relative = source.relative_to(docs)
         directory = relative.parent if relative.name == "index.md" else relative.with_suffix("")
@@ -107,6 +112,7 @@ def check(root):
         content = markdown.read_text().strip()
         require(content and content in full, f"full output omits content from {relative}")
         page = Page(html.read_text())
+        anchors[html.resolve()] = page.ids
         html_url = urljoin(base, html.relative_to(site).as_posix())
         require(page.copy_urls, f"missing Copy as Markdown button for {relative}")
         for url in page.copy_urls:
@@ -115,12 +121,17 @@ def check(root):
                 f"copy button selects the wrong source for {relative}",
             )
         for href in page.links:
-            if href.startswith("#"):
-                continue
             url = urljoin(html_url, href)
             parsed = urlsplit(url)
             if (parsed.scheme, parsed.netloc) == (origin.scheme, origin.netloc):
-                local_file(url)
+                target = local_file(url)
+                if parsed.fragment:
+                    fragments.append((target, unquote(parsed.fragment), relative))
+    for target, anchor, source in fragments:
+        require(
+            anchor in anchors.get(target, set()),
+            f"{source}: missing #{anchor} in {target.name} ({target.parent.name})",
+        )
     require(
         set(exported) == expected, "llms.txt does not cover exactly the intended Markdown pages"
     )

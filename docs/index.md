@@ -4,11 +4,18 @@ A recorded run can beat a trained driver on the clock. What happens when you nud
 
 ## Start here
 
+**[Learn reinforcement learning by racing](learn/index.md)** · Choose a question,
+try a small exercise and follow the evidence back to its limitations.
+Start with [the first decision](learn/fundamentals.md), [why DAgger changes the
+training data](learn/dagger.md), or [when a reward fails to teach](learn/rewards.md).
+
 - **New to KartRider?** [Follow one right-hand bend](guide/first-race.md) from the first turn to the exit boost.
 - **Watching a replay?** 雙噴 means two drift-exit bursts. 雙重加速 means two phases of a single nitro burn. [Compare HUD names in four languages](techniques.md#hud-names-by-locale) or [look up the inputs and evidence](techniques.md).
 - **Running experiments?** [Install the Gymnasium adapter](https://github.com/daviddwlee84/kartsim-gym/blob/main/README.md#quick-start), then [compare the three observation modes](vision.md#choose-an-input).
 
 Our question: can one driver recover on unfamiliar roads, then specialise faster than a driver trained for one track from scratch? [Read the proposed transfer experiment](research/transfer.md).
+
+**[Did the camera driver learn to race?](research/camera-finish.md)** A fast finish can come from recognising every image in a demonstration. Compare a lookup table, a neural policy and a forced steering intervention before deciding what counts as progress.
 
 ## Three different objectives
 
@@ -88,6 +95,32 @@ section 7 the policy passed 8/8 and the slow controller 0/8. **The slow controll
 failed the positive control**, so this does not rule out a better braking strategy.
 Before changing rewards, check the gate bearing against a known drivable path.
 
+### V3/V6: matched student pilot
+
+[Distilling a PPO teacher](research/distillation.md) compares one- and four-step
+histories on the same three training races and one validation race. Only the
+four-state student finished the undisturbed race (187.472 s vs 102.640 s for
+the teacher). Neither RGB student finished. This single-track pilot separates
+matching teacher actions from driving independently; it is not a transfer test.
+
+### DAgger: whose trajectories should the teacher label?
+
+[Matched data expansion](research/distillation.md#matched-data-expansion-dagger-vs-more-teacher-driving)
+compares extra teacher-only demonstrations with progressively more student
+control. Each arm receives 98,304 additional labels over three rounds on
+`village_R01`. Across [three paired T4 studies](research/vision-followup.md#three-paired-t4-studies),
+DAgger drove farther on all three clean starts (median 2,187 m vs 260 m),
+but won only two of three left interventions and lost the only effective
+right comparison. Neither arm finished. The initial student was shared within
+each pair but differed across runs. See [camera recovery](research/vision-followup.md)
+for the failure analysis, bounded teacher assistance and model comparisons.
+
+### Recovery experiments
+
+[Recovery studies](research/recovery-experiments.md) separate expert capability,
+student observations, supervision and the training reward. A handoff is not an
+autonomous finish, and progress over a short window is not a complete race.
+
 ## Next falsifiable tests
 
 1. Before more PPO, verify a feasible line through the reverse bottleneck with a scripted or human reference. Compare road rays, gate direction and speed before impact, then train recovery on actual failure states. Keep automatic rescue, manual rescue and unassisted runs separate.
@@ -97,3 +130,10 @@ Before changing rewards, check the gate bearing against a known drivable path.
 ## Updating this log
 
 For each material run, add the question, training and test split (including any promotion to development), parent checkpoint, seed set, budget, evaluation rule, commands, numbers and limitations in the same change. Retain per-run JSON and manifests locally under `runs/`; do not publish game resources or recordings. Link detailed tables instead of duplicating them. These are curated reports, not a live feed.
+
+<!-- related-lessons:begin -->
+## Related lessons
+
+- [11 · Transfer](learn/transfer.md)
+- [12 · TAS and search](learn/search.md)
+<!-- related-lessons:end -->

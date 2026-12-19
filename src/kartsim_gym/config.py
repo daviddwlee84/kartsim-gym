@@ -4,7 +4,8 @@
 exactly the order and string form ``train.Worker`` uses, so the same settings give the
 same simulation (tested against upstream in ``tests/test_parity.py``).
 
-Rewards are computed inside the simulator (``kartrl.ts``), in metres of progress:
+Rewards are computed inside the simulator (``kartrl.ts``), in metre equivalents
+(multiply the following by 0.05 for raw reward before PPO normalisation):
 +1 per metre forward; ``gauge_reward`` per full nitro gauge; ``-wall_penalty`` per 32 ms
 touching a wall; ``-wall_speed_penalty`` per km/h lost hitting a wall; -100 falling off,
 -60 stuck / no progress, -2.5 per rescue.

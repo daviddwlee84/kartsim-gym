@@ -1,0 +1,60 @@
+# Recovery: did the teacher actually save the kart?
+
+[Learning map](../learn/index.md) · Prerequisite: [DAgger](dagger.md)
+
+The camera driver scrapes a wall. A teacher takes over and gets the kart moving.
+Should we practise those steering corrections more often? Before changing the
+training data, ask **what would have happened if the student had kept driving?**
+A scrape on the way out of a bend can look alarming even when the kart is already
+pointed down the next straight.
+
+## Choose when to intervene
+
+A *trigger* marks a moment to investigate. First wall contact is easy to detect
+but catches harmless scrapes. Waiting until 32 decisions before a race ends
+selects severe cases in hindsight. You cannot know that moment live. In the
+[handoff audit](../research/recovery-experiments.md), three of four such late
+cases had only `32 × 0.032 = 1.024` seconds left before `noProgress` ended the
+race. A poor result there may reflect the deadline as much as the driver.
+
+For training, the strict KartSim study used a separate set of steering
+perturbations. After the disturbance and no earlier than decision 200, it looked
+for signed forward speed below 45 km/h, or below 90 km/h while touching a wall.
+That catches reverse motion too. These simulator signals guide data collection;
+the camera student still has to recognise trouble from images alone.
+
+## Give both drivers the same problem
+
+Let the student continue. Then reset to the **original start** with the same seed
+and replay every executed control, including forced steering. Check that the
+image, simulator state, progress and clock match just before the chosen action.
+Now hand control to the state-based teacher. Do not reposition the kart or
+restart the stall timer at handoff. A standing restart would erase the momentum
+that might be pinning the kart against the wall.
+
+Score each branch on gaining 100 m from the handoff point or finishing within
+12 seconds. Count a **save** only when the student fails and the teacher passes.
+The reverse is a harm. If recording stops early without a game outcome or a
+success, the result is unknown, not a failure.
+
+**Try it on paper (illustrative).** Both drivers start at 840 m. Neither
+finishes. Over 12 seconds the student peaks at 932 m and the teacher at 946 m.
+The gains are 92 m and 106 m: a save. Change the student's peak to 941 m.
+Both now pass. Keeping only teacher successes would have labelled both cases
+as rescues.
+
+## Does practising saves help?
+
+In the [strict sampling experiment](../research/recovery-experiments.md), two
+of twelve overrides changed no inputs. The teacher passed all ten remaining
+cases, but the student passed eight. The two saves supplied **226 training
+targets, not 226 independent rescues**. Future outcomes selected examples
+offline. With the same training budget, giving those targets four times the
+sampling weight improved forced-left progress but cut clean progress from
+1,523 m to 734 m versus uniform sampling. Neither student finished.
+
+[Ross, Gordon and Bagnell](https://proceedings.mlr.press/v15/ross11a.html)
+explain why imitation learners need examples from states they visit. The paired
+save test asks a further question: which examples deserve extra practice?
+Next, compare [alternative teachers](teachers.md) and design an
+[unassisted evaluation](evaluation.md) on fresh cases.

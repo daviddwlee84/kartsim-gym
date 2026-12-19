@@ -7,9 +7,10 @@ It deliberately uses neither the game's graphics nor its camera implementation.
 from __future__ import annotations
 
 import json
+import struct
 import subprocess
 from importlib import resources
-from typing import Any
+from typing import IO, Any
 
 import gymnasium as gym
 import numpy as np
@@ -17,7 +18,7 @@ from numpy.typing import NDArray
 
 from kartsim_gym import render, runtime, spaces
 from kartsim_gym.build import Workspace
-from kartsim_gym.protocol import OUTCOMES
+from kartsim_gym.protocol import OBS_DIM, OUTCOMES
 
 
 class CameraRGBEnv(gym.Env[NDArray[np.uint8], Any]):
@@ -29,6 +30,8 @@ class CameraRGBEnv(gym.Env[NDArray[np.uint8], Any]):
 
     metadata = {"render_modes": ["rgb_array"]}  # noqa: RUF012
     render_mode = "rgb_array"
+    _channel: str | None = None
+    _header = b"CAM1 "
 
     def __init__(
         self,
@@ -78,6 +81,7 @@ class CameraRGBEnv(gym.Env[NDArray[np.uint8], Any]):
                 str(ws.track_info(self.track)["laps"]),
                 str(self.width),
                 str(self.height),
+                *([self._channel] if self._channel else []),
             ],
             cwd=ws.client,
             env=ws.env(),
@@ -86,6 +90,9 @@ class CameraRGBEnv(gym.Env[NDArray[np.uint8], Any]):
         )
         self._episode = 0
 
+    def _read_side(self, stream: IO[bytes]) -> None:
+        """Plain RGB packets end at the last pixel; only opt-in channels read more."""
+
     def _exchange(self, command: str):
         proc = self._proc
         assert proc and proc.stdin and proc.stdout
@@ -93,9 +100,9 @@ class CameraRGBEnv(gym.Env[NDArray[np.uint8], Any]):
             proc.stdin.write((command + "\n").encode("ascii"))
             proc.stdin.flush()
             line = proc.stdout.readline(2048)
-            if not line.startswith(b"CAM1 ") or not line.endswith(b"\n"):
+            if not line.startswith(self._header) or not line.endswith(b"\n"):
                 raise RuntimeError("missing or invalid camera header")
-            meta = json.loads(line[5:])
+            meta = json.loads(line[len(self._header) :])
             expected_ms = 32 * self._decision
             if (meta["episode"], meta["decision"]) != (self._episode, self._decision):
                 raise RuntimeError("stale or misordered camera packet")
@@ -108,6 +115,7 @@ class CameraRGBEnv(gym.Env[NDArray[np.uint8], Any]):
             if len(pixels) != size:
                 raise RuntimeError("incomplete camera frame")
             self._frame = np.frombuffer(pixels, dtype=np.uint8).reshape(self.height, self.width, 3)
+            self._read_side(proc.stdout)
             self._active = not meta["done"]
             info = {
                 "decision_id": self._decision,
@@ -167,3 +175,50 @@ class CameraRGBEnv(gym.Env[NDArray[np.uint8], Any]):
                     proc.wait(timeout=2)
                 except subprocess.TimeoutExpired:
                     proc.kill()
+
+
+class TeacherCameraEnv(CameraRGBEnv):
+    """Opt-in data collection only. Never use this class for student evaluation."""
+
+    _channel = "--teacher"
+    _teacher_state: NDArray[np.float32] | None = None
+
+    def _read_side(self, stream: IO[bytes]) -> None:
+        side = stream.read(OBS_DIM * 4)
+        if len(side) != OBS_DIM * 4:
+            raise RuntimeError("incomplete teacher state")
+        self._teacher_state = np.frombuffer(side, dtype="<f4").astype(np.float32)
+
+    def close(self) -> None:
+        self._teacher_state = None
+        super().close()
+
+    def teacher_state(self) -> NDArray[np.float32]:
+        """Privileged state aligned with the most recent frame, including the terminal one."""
+        if self._teacher_state is None:
+            raise RuntimeError("call reset() before teacher_state()")
+        return self._teacher_state.copy()
+
+
+class SpeedCameraEnv(CameraRGBEnv):
+    """Opt-in hybrid evaluation: RGB plus one signed, normalized forward speed."""
+
+    _channel = "--speed"
+    _header = b"CAMS "
+    _speed: float | None = None
+
+    def _read_side(self, stream: IO[bytes]) -> None:
+        side = stream.read(4)
+        if len(side) != 4:
+            raise RuntimeError("incomplete forward speed")
+        (self._speed,) = struct.unpack("<f", side)
+
+    def close(self) -> None:
+        self._speed = None
+        super().close()
+
+    def forward_speed(self) -> float:
+        """Return the simulator's forward_speed for the latest frame, including terminal."""
+        if self._speed is None:
+            raise RuntimeError("call reset() before forward_speed()")
+        return self._speed

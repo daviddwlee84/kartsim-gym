@@ -23,6 +23,7 @@ import dataclasses
 import json
 import math
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -159,16 +160,38 @@ CHAINS = {
 }
 
 
-def train(args: Args) -> dict[str, Any]:
+RewardTransform = Callable[
+    [np.ndarray, np.ndarray, np.ndarray, dict[str, Any], np.ndarray], np.ndarray
+]
+
+
+def _training_rewards(transform: RewardTransform, reward, terminated, truncated, info, next_obs):
+    result = np.asarray(
+        transform(reward.copy(), terminated, truncated, info, next_obs), dtype=reward.dtype
+    )
+    if result.shape != reward.shape or not np.isfinite(result).all():
+        raise ValueError("reward_transform must return one finite value per environment")
+    return result
+
+
+def train(args: Args, *, reward_transform: RewardTransform | None = None) -> dict[str, Any]:
     """Train; returns a summary. Writes ``best.pt``, ``last.pt``, ``progress.csv``, ``summary.json``
-    and ``manifest.json`` (see :mod:`kartsim_gym.manifest`); logs to MLflow with ``args.mlflow``."""
+    and ``manifest.json`` (see :mod:`kartsim_gym.manifest`); logs to MLflow with ``args.mlflow``.
+
+    Optional training-only transform receives raw rewards, terminated, truncated, info
+    and next_obs before return scaling. Read terminal observations from info['final_obs']
+    for ended slots. Stateful transforms must reset those slots and provide a reset()
+    method when using multiple stages. Evaluation and simulator metrics remain unshaped.
+    """
     with tracking.start(
         args.mlflow, run_name=f"ppo-{args.track}", tags={"kind": "train-ppo"}
     ) as tracker:
-        return _train(args, tracker)
+        return _train(args, tracker, reward_transform)
 
 
-def _train(args: Args, tracker: tracking.Tracker) -> dict[str, Any]:
+def _train(
+    args: Args, tracker: tracking.Tracker, reward_transform: RewardTransform | None = None
+) -> dict[str, Any]:
     run_started = time.time()
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
@@ -190,6 +213,10 @@ def _train(args: Args, tracker: tracking.Tracker) -> dict[str, Any]:
         "train-ppo", workspace=ws, track=args.track, args=args, seeds=seeds
     )
     record["training_tracks"] = [run_manifest.collect_track(ws, track) for track in tracks]
+    if reward_transform is not None:
+        record["reward_transform"] = getattr(
+            reward_transform, "__qualname__", type(reward_transform).__qualname__
+        )
     if args.init:
         record["init_sha256"] = run_manifest.file_sha256(args.init)
     manifest_path = run_manifest.write(out / run_manifest.FILENAME, record)
@@ -266,6 +293,9 @@ def _train(args: Args, tracker: tracking.Tracker) -> dict[str, Any]:
             stage_end = round(stage_end)
             if budget_used() >= stage_end:
                 continue
+        reset_transform = getattr(reward_transform, "reset", None)
+        if index and callable(reset_transform):
+            reset_transform()
         config = preset(stage.preset, **args.config_overrides)  # type: ignore[arg-type]
         for group in optim.param_groups:
             group["lr"] = args.lr * stage.lr_scale
@@ -327,6 +357,14 @@ def _train(args: Args, tracker: tracking.Tracker) -> dict[str, Any]:
                 action, logp, value = policy.act(obs)
                 obs_buf[t], act_buf[t], logp_buf[t], val_buf[t] = obs, action, logp, value
                 next_obs, reward, terminated, truncated, info = env.step(action.numpy())
+                if reward_transform is not None:
+                    try:
+                        reward = _training_rewards(
+                            reward_transform, reward, terminated, truncated, info, next_obs
+                        )
+                    except BaseException:
+                        env.close()
+                        raise
                 done = terminated | truncated
                 returns_acc = returns_acc * args.gamma + reward
                 total = state["ret_count"] + B
