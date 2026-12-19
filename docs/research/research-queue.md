@@ -6,9 +6,9 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 | ID | State | Score (adjustment) | Lane | Hypothesis or task | Advance only if |
 |---|---|---:|---|---|---|
-| `rehearsal` | ready | 13.67 (+7) | colab | Replay successful parent states during PPO with an actor KL anchor | Retain parent completions and add a road vs equal updates on three paired seeds. |
+| `direction-gap` | ready | 15.5 (+3) | local | Compare matched forward and reverse failure histories on exposed roads | Reproduce both directions and distinguish starts, route ambiguity and later common failures. |
+| `anchor-disagreement` | ready | 12.0 (+2) | local | Check where Gold demonstrations lose action agreement after PPO | Identify a sustained changed head before deviation and test its effect on the same prefix. |
 | `long-recovery` | ready | 12.0 (+2) | local | Trace the later failure after local recovery on Village R05 | Identify a repeatable downstream divergence in at least two effective trials and verify a matched intervention. |
-| `admission` | ready | 11.33 (+3) | local | Screen the next development panel for geometry, lineage and runtime support | Account for all 59 preselected entries and reject overlaps without replacing them. |
 | `vote-trace` | ready | 8.0 (+0) | local | Locate sustained steering disagreement on the three vote flips | A matched, short controller swap changes a full-race outcome on at least two roads. |
 | `relative` | ready | 6.67 (+0) | colab | Ablate relative progress reward in paired duels | More clean passes and wins, no additional DNFs or contact ticks. |
 | `distill` | ready | 4.75 (+0) | colab | Distill complementary teachers into one driver | One deployable student beats the best teacher on new development folds. |
@@ -16,13 +16,15 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 | `camera` | ready | 4.0 (+0) | colab | Use verified recoveries as camera imitation targets | Keep clean camera finishes and recover under effective perturbations across seeds. |
 | `reserve` | review | 3.0 (+0) | review | Independent review of the final road reserve | Independent layout review and support audit; no silent denominator reductions. |
 | `fork` | needs stall:pass | 12.5 (+0) | local | Trace the earliest loss of control before clustered DNFs | A short intervention rescues a matched prefix in multiple policies. |
-| `new-panel` | needs rehearsal, admission:pass | 8.33 (+0) | local | Compare one frozen driver to its parent across admitted grouped folds | Gain coverage with no regression on the weakest eligible fold. Keep all exclusions visible. |
 | `scale` | needs updates:pass | 7.67 (+0) | colab | Replicate the winning update recipe on independent seeds | The coverage gain survives three fresh paired training seeds. |
 | `curriculum` | needs fork:pass | 5.0 (+0) | colab | Weight failure sections without dropping rehearsal roads | New whole-race finishes, not just recovered sections, without regressions. |
 | `sealed` | needs reserve:pass | 3.75 (+0) | review | Evaluate one frozen policy on eligible sealed roads | Finish every eligible layout; report unsupported and unresolved cases separately. |
 
 ## Reviewed evidence
 
+- [new-panel](fold-drive.md) (negative): Parent and Control 101 each finished 14/59, with four gains offset by four losses. Both failed all seven reverse directions. Priority: direction-gap +3.
+- [admission](fold-drive.md) (pass): All 59 directions reset. The original split was invalid; a new plan merged three near-identical directions, preserving the full denominator.
+- [rehearsal](anchor-study.md) (negative): Anchor and Control tied at 13/48. Two anchored runs lost Gold despite replaying its demonstration. Diagnose action disagreement before scaling. Priority: anchor-disagreement +2.
 - [pass-fork](pass-forks.md) (negative): All three peer conditions produced the same single clean conversion in twenty matched first opportunities. Test incentives separately. Priority: relative +2.
 - [village-donor](donor-recovery.md) (pass): Effective perturbations on both sides yielded at least one finish; 9/9 passed locally but only 3/9 finished. Do not assume a robust teacher. Priority: long-recovery +2.
 - [approach](approach-probe.md) (negative): A brake pulse reduced signed speed in six of seven, but lost all three existing local crossings. Do not apply it by default.

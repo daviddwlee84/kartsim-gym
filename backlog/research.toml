@@ -276,6 +276,26 @@ learning=4
 cost=2
 gate='Identify a repeatable downstream divergence in at least two effective trials and verify a matched intervention.'
 
+[ideas.direction-gap]
+title='Compare matched forward and reverse failure histories on exposed roads'
+lane='local'
+after=['new-panel']
+impact=5
+feasibility=4
+learning=5
+cost=2
+gate='Reproduce both directions and distinguish starts, route ambiguity and later common failures.'
+
+[ideas.anchor-disagreement]
+title='Check where Gold demonstrations lose action agreement after PPO'
+lane='local'
+after=['rehearsal']
+impact=4
+feasibility=4
+learning=4
+cost=2
+gate='Identify a sustained changed head before deviation and test its effect on the same prefix.'
+
 [[evidence]]
 id='first'
 result='pass'
@@ -372,3 +392,23 @@ result='negative'
 page='pass-forks'
 finding='All three peer conditions produced the same single clean conversion in twenty matched first opportunities. Test incentives separately.'
 adjust={relative=2}
+
+[[evidence]]
+id='rehearsal'
+result='negative'
+page='anchor-study'
+finding='Anchor and Control tied at 13/48. Two anchored runs lost Gold despite replaying its demonstration. Diagnose action disagreement before scaling.'
+adjust={anchor-disagreement=2}
+
+[[evidence]]
+id='admission'
+result='pass'
+page='fold-drive'
+finding='All 59 directions reset. The original split was invalid; a new plan merged three near-identical directions, preserving the full denominator.'
+
+[[evidence]]
+id='new-panel'
+result='negative'
+page='fold-drive'
+finding='Parent and Control 101 each finished 14/59, with four gains offset by four losses. Both failed all seven reverse directions.'
+adjust={direction-gap=3}
