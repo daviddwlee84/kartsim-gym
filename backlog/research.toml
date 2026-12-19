@@ -881,3 +881,9 @@ result='pass'
 page='recovery-transfer'
 finding='With finishing donors, live feedback won 13/22 by the shared deadline and finished all 22 eventually vs 0 fixed. Only 1/7 with failed donors finished.'
 adjust={release-replication=2}
+
+[[evidence]]
+id='release-replication'
+result='pass'
+page='recovery-transfer'
+finding='At offsets 400 and 800 feedback beat fixed replay on each seed and side. Across all three timings it finished 72/72 from finishable donors but only 5/18 from failed donors.'

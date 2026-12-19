@@ -87,3 +87,17 @@ source budgets and both checkpoint digests, loading only the flat `actor.pt`
 with `weights_only=True`. It never deserializes `last.pt`. The output
 `pair_pass` is for one seed only; apply `study_pass` in `scripts/exposure_score.py`
 to the three verified summaries before reporting a decision.
+
+## Verify all three pairs
+
+Use the complete training export for each seed, the frozen R15 score root and
+one new JS score folder per seed. The scorer checks all 177 new direction rows
+against both sets of R15 controls, verifies successful replay digests and
+keeps Home separate. In both score roots use `seed-151`, `seed-152` and
+`seed-153` subdirectories. Do not mix model selection with the comparison.
+
+```bash
+just exposure-report --studies runs/exposure/seed-151 runs/exposure/seed-152 runs/exposure/seed-153 \
+  --reference runs/r15-score --scores runs/exposure-score \
+  --screened runs/fold-screen-a --baseline runs/fold-drive-a --out runs/exposure-report
+```

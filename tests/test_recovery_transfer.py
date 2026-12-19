@@ -136,3 +136,13 @@ def test_cpu_stop(rt, monkeypatch):
     monkeypatch.setattr(rt.lag.ld, "cpu_seconds", lambda: 161)
     with pytest.raises(TimeoutError):
         rt.guard(time.monotonic())
+
+
+@pytest.mark.parametrize(("at", "n"), [(240, 5), (400, 5), (800, 1)])
+def test_registered_delays_at_release(rt, at, n):
+    assert rt.pending_at_release(at) == n
+    tape = [(0, 1, 0, 0, 0)] * 1000
+    out, changed = rt.override(tape, "right", at)
+    assert changed == 8 and out[:at] == tape[:at] and out[at + 8 :] == tape[at + 8 :]
+    with pytest.raises(ValueError, match="unregistered"):
+        rt.pending_at_release(350)

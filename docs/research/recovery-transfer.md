@@ -86,3 +86,53 @@ The experiment establishes that live observation feedback can restore driving
 under this particular steering and changing-delay schedule. It does not
 establish delay identification, universal wall recovery or robustness on every
 road. The next replication must vary the perturbation timing before tuning.
+
+## Timing replication protocol
+
+After the 240 result, repeat the same unmodified policies, donors, seeds,
+queue schedule, comparisons and gate with `--offset 400` and `--offset 800`
+in separate fresh outputs. Keep five and one pending proposals respectively
+at release. The original 240 result is not part of this replication gate.
+Require the original common-deadline test at **each** additional offset. An
+early donor or a no-op is retained separately, never replaced. Report eventual
+finishes for all effective released pairs including those from failed donors.
+
+## Replication results
+
+All 18 donor proposal sequences and complete donor observation digests matched
+across offsets. These are repeated interventions on the same trajectories,
+not independent tracks or 72 independent drivers. There were no tape cutoffs
+among the primary comparisons. All first-stage input histories and pending
+queues matched before the live vs fixed branches diverged.
+
+| Offset | Changed with finishing donor | Timely live / fixed | Eventual live / fixed | Local +100 m live / fixed |
+|---|---:|---:|---:|---:|
+| 240 (original) | 22 | 13 / 0 | 22 / 0 | 22 / 18 |
+| 400 | 24 | 15 / 0 | 24 / 0 | 24 / 17 |
+| 800 | 26 | 14 / 0 | 26 / 0 | 26 / 22 |
+
+The two follow-ups passed independently. Timely live finishes by seed
+141/142/143 were 4/8, 4/7 and 7/9 at 400 and 4/9, 6/7 and 4/10 at 800.
+Left/right timely finishes were 8/11 and 7/13 at 400 and 7/14 and 7/12
+at 800. Fixed had none. The 400 run used 90 starts and 277,487 verified
+decisions (29.37 CPU s); 800 used 82 starts and 277,271 decisions (28.67 CPU s).
+
+Across all three timings, 108 planned side windows yielded 14 no-ops, four
+early donors and 90 effective released pairs. On the 72 with finishing donors,
+live finished 42 by the deadline and 30 later. On the other 18, live finished
+5 (1/7, 1/7, 3/4); fixed had no finish and one censored tape at 400. Thus **77
+of 90** live continuations finished. The 72/72 conditional result does not
+apply to the original failures. This is a reproducible benefit over aligned
+playback, not a demonstration of general collision avoidance or lag inference.
+
+Repeat the command above with `--offset 400` and `--offset 800`, each with a
+fresh `--out`. The original invocation still defaults to 240.
+
+Use the three full directories in order (240, 400, 800). This reads the
+saved proposals, pre-intervention and release snapshots, donor hashes and
+queue contents, not just the three summary counts. It does not execute any
+new races.
+
+```bash
+just recovery-report --studies runs/recovery-transfer runs/r17-recovery-400 runs/r17-recovery-800 --out runs/recovery-aggregate
+```
