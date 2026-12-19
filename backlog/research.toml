@@ -515,6 +515,26 @@ learning=5
 cost=4
 gate='Increase clean passes against each held-out rival without excess DNFs or contacts.'
 
+[ideas.equal-exposure]
+title='Separate total budget from per-road exposure in the sixteen-road comparison'
+lane='colab'
+requires=['scratch-diversity']
+impact=5
+feasibility=4
+learning=5
+cost=4
+gate='Improve weakest-fold and direction coverage without giving up hard-road finishes; report extra decisions explicitly.'
+
+[ideas.fall-analysis]
+title='Find first irreversible trajectory differences on hard-road falls'
+lane='local'
+after=['scratch-diversity']
+impact=5
+feasibility=4
+learning=5
+cost=2
+gate='Reproduce fall trajectories and isolate pre-fall states before proposing a training intervention.'
+
 [[evidence]]
 id='first'
 result='pass'
@@ -793,3 +813,10 @@ result='negative'
 page='pace-grid'
 finding='Visible peer features changed 5,136 proposals but yielded 1/18 wins and 0/33 clean passes from common prefixes. Prioritize challenge training.'
 adjust={challenge-training=2}
+
+[[evidence]]
+id='scratch-diversity'
+result='pass'
+page='source-scale'
+finding='Sixteen won the three fixed-budget pairs at 74/177 vs 68/177, but lost 22 finishes, regressed on code 2 and completed no code 6. A separate 192-draw probe had 108 falls.'
+adjust={equal-exposure=2,fall-analysis=3}
