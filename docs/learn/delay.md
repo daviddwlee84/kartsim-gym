@@ -77,3 +77,5 @@ motion, occlusions and other vehicles can remain hidden.
 Delays* (2021)](https://arxiv.org/abs/2010.02966) studies delayed interaction
 and uses richer history and replay corrections. Our fixed-delay heuristic is
 not an implementation of that method.
+
+[Changing lag during the race](../research/adaptive-delay.md) breaks the constant-delay assumption. Does identifying every switch guarantee a finish?

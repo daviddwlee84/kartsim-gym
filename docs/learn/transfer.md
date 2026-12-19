@@ -36,3 +36,5 @@ For the underlying ideas, see [Bengio et al., Curriculum Learning](https://doi.o
 **Freshness check:** why did we retire all four [scouting layouts](../research/road-scout.md), including the blocked one?
 
 **First-trial test:** inspect [six unfamiliar layouts](../research/novel-roads.md) and the two blocked routes before interpreting the finish rate.
+
+Before scaling to [sixteen sources](../research/road-diversity.md), distinguish [catalogue admission](../research/support-audit.md) from a verified driving result.
