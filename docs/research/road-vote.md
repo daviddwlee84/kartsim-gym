@@ -83,7 +83,7 @@ JS parent and child times, not partial reruns or mixture scores. Model and
 track hashes matched; the probe's one JS/native discrepancy was outside
 these six. That archive does not certify replay equality for those baselines.
 
-**Next check:** before another ensemble sweep, compare the first sustained
+**Follow-up:** [matched steering forks](vote-trace.md) tested the proposed handoff. The original question was to compare the first sustained
 steering disagreements on parent losses and the gain using matched observations.
 Check whether vote-only joint commands precede failures. Advance a replacement
 only if it adds coverage without losing the parent's finishes on this panel;

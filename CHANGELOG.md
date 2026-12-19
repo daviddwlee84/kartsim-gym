@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Separate automatic rescues from standard finishes, calibrate clean passing on
+  training inputs, and diagnose matched short handoffs after steering disagreement.
+
 - A local, digest-locked observer distinguishes simulator reset requests from
   the terminal rescue limit on the original wheel-contact pilot.
 

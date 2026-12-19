@@ -6,9 +6,8 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 | ID | State | Score (adjustment) | Lane | Hypothesis or task | Advance only if |
 |---|---|---:|---|---|---|
-| `calibrate-passes` | ready | 14.5 (+2) | local | Calibrate passing setups with successful and unsuccessful controls on training-only opponents | Demonstrate clean conversion across training rivals and reject trivial cases before locking an independent evaluation protocol. |
-| `rescue-free` | ready | 14.5 (+2) | local | Separate simulator-assisted finishes from rescue-free driving on difficult directions | Reproduce every original hard-road finish, count forced resets per trajectory and retain the original finish denominator. |
-| `vote-trace` | ready | 8.0 (+0) | local | Locate sustained steering disagreement on the three vote flips | A matched, short controller swap changes a full-race outcome on at least two roads. |
+| `rescue-coverage` | ready | 10.33 (+2) | local | Measure zero-rescue coverage across all paired model-held-out directions | Verify each recorded finish with the same actor and physics and report paired strict coverage without removing nonfinishers. |
+| `pass-feasibility` | ready | 8.67 (+2) | local | Check whether the approach window permits a clean lane change before scoring tactics | Use training-only rivals and fixed scoring; require clean conversions from both slots with a negative control that fails. |
 | `distill` | ready | 4.75 (+0) | colab | Distill complementary teachers into one driver | One deployable student beats the best teacher on new development folds. |
 | `camera` | ready | 4.0 (+0) | colab | Use verified recoveries as camera imitation targets | Keep clean camera finishes and recover under effective perturbations across seeds. |
 | `reserve` | review | 3.0 (+0) | review | Independent review of the final road reserve | Independent layout review and support audit; no silent denominator reductions. |
@@ -19,6 +18,9 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [vote-trace](vote-trace.md) (negative): Six matched controls reproduced. An eight-decision handoff changed completion only on Mine R04 and cost the parent its finish. No failed run was rescued.
+- [calibrate-passes](calibrate-passes.md) (negative): On eight windows from one training opponent the original, Expert and yielding controls each made zero clean passes. Do not use this panel to rank strategies. Priority: pass-feasibility +2.
+- [rescue-free](rescue-free.md) (pass): Eight successful recordings reproduced. One greedy and three stochastic finishes used automatic rescues. Only four stochastic finishes were rescue-free; the audit passed, not a driving milestone. Priority: rescue-coverage +2.
 - [reset-cause](reset-cause.md) (pass): All 20 resets on eight China R09 draws were traced: eight rail returns and twelve reset surfaces. Five fell outcomes came from the rescue limit; all three finishes also had rescues. Priority: rescue-free +2.
 - [exposure-drift](exposure-drift.md) (pass): The first China R09 command differed on the same observation. Swapping it cost the short-trained policy its finish, but the reciprocal intervention did not rescue the long-trained policy. No general opening rule follows.
 - [pass-positive-control](pass-positive-control.md) (negative): The frozen Home Expert converted only one of 11 closing histories versus zero for the original driver. No clean conversion against two rivals; this does not prove impossibility. Priority: calibrate-passes +2.

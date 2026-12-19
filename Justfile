@@ -298,6 +298,14 @@ source-scale *ARGS:
 fall-report *ARGS:
     uv run --extra torch python scripts/fall_report.py {{ARGS}}
 
+# Audit simulator rescues across the registered difficult-road finishes.
+rescue-free *ARGS:
+    uv run --extra torch python scripts/rescue_free.py {{ARGS}}
+
+# Calibrate closing setups on training-only opponents without peeking at test races.
+calibrate-passes *ARGS:
+    uv run --extra torch python scripts/calibrate_passes.py {{ARGS}}
+
 # Check whether a frozen reference driver can convert the matched gaps.
 pass-positive-control *ARGS:
     uv run --extra torch python scripts/pass_positive_control.py {{ARGS}}
@@ -477,6 +485,10 @@ score-updates *ARGS:
 # Screen conservative PPO updates on the exposed road panels.
 road-updates *ARGS:
     uv run --extra torch python scripts/road_updates.py {{ARGS}}
+
+# Swap the parent and vote briefly after sustained steering disagreement.
+vote-trace *ARGS:
+    uv run --extra torch python scripts/vote_trace.py {{ARGS}}
 
 # Compare a fixed multi-policy vote with its parent on development layouts.
 road-vote *ARGS:
