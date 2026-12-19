@@ -35,6 +35,32 @@ adds at least one development completion compared with its paired control,
 and still finishes home. Report coverage on the eight added training roads
 separately. Do not use a best-home snapshot or pool different drivers' wins.
 
+## Measured: no promotion
+
+| Seed | Arm | Dev / 16 | Gained / lost vs parent | Added training / 8 | Home (s) |
+|---|---|---:|---|---:|---:|
+| — | Parent | 4 | — | 2 | 109.536 |
+| 101 | Control | 7 | 3 / 0 | 2 | 117.520 |
+| 101 | Anchor | 5 | 2 / 1 | 1 | 109.712 |
+| 102 | Control | 2 | 0 / 2 | 2 | 112.464 |
+| 102 | Anchor | 3 | 1 / 2 | 1 | 114.976 |
+| 103 | Control | 4 | 2 / 2 | 1 | 114.112 |
+| 103 | Anchor | 5 | 3 / 2 | 2 | 113.296 |
+
+Both scored **13/48**. Anchor lost five prior development finishes across
+seeds versus four for Control, and finished 4/24 vs 5/24 on the added training
+roads. The anchors at seeds 101 and 102 even lost Gold, a demonstration
+road. This one coefficient and state distribution did not prevent forgetting.
+Control 101 was chosen for a [separate first-drive comparison](fold-drive.md)
+after seeing these scores, not as evidence for the regularizer.
+
+All three demonstration collections matched (3,423 + 4,529 + 4,951 states
+per seed). All six runs passed the terminal weight and budget checks. Two
+parallel wrappers took 823.9 s and 734.1 s including transfer and setup. The
+175 JS starts produced 48 replay-verified finishes, 85 `noProgress`, 23
+`stuck` and 19 `fell`; all 11 prior parent controls matched. Local report
+SHA256 `1478d98a37c6da2b5632293b6e3b57bd70c73070df696ed396340f264871a133`.
+
 ## Reproduce
 
 Use fresh paths and pin `6c631c8`. Supply trusted compact initial weights,

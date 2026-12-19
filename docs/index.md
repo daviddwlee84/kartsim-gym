@@ -4,6 +4,7 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **New development panel:** [59 first drives per driver](research/fold-drive.md) yielded 14/59 for both, with four gains and four losses. [Successful-state KL rehearsal](research/anchor-study.md) tied plain PPO at 13/48 on the prior panel. Neither recipe advances.
 - **Follow-up controls:** [59 development directions](research/fold-audit.md) passed metadata screening only. [Village R05](research/donor-recovery.md) recovered locally in 9/9 effective interventions but finished only 3/9. [Braking](research/approach-probe.md) lost every previous local crossing on Village R13. [Identical passing opportunities](research/pass-forks.md) produced one clean pass in twenty under each peer condition.
 - **Paired PPO updates:** [lower LR](research/road-updates.md) finished 6/16 and 3/16 versus 6/16 and 1/16 for controls. It finished Village R05 once, not consistently. Neither change passed both seeds.
 - **Generalist:** [voting](research/road-vote.md) lost both parent finishes. Even [perfect whole-race selection](research/road-portfolio.md) covers only six of eleven layouts. [Home pace](research/selection-audit.md) did not identify the strongest driver. [Shared stopping points](research/road-clusters.md) did not imply [shared first stalls](research/stall-trace.md).

@@ -6,6 +6,8 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Geometry screening and paired first-drive evaluation on all 59 registered development directions.
+
 - Optional PPO actor penalty and successful-trajectory rehearsal study, grouped
   road admission audit, steering and speed probes, and matched passing forks.
 

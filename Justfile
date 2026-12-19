@@ -262,6 +262,14 @@ tape-search source *ARGS:
 approach-probe *ARGS:
     uv run --extra torch python scripts/approach_probe.py {{ARGS}}
 
+# Compare frozen drivers after registering the geometry-corrected split.
+fold-drive *ARGS:
+    uv run --extra torch python scripts/fold_drive.py {{ARGS}}
+
+# Check geometry and JS startup before a frozen development comparison.
+fold-screen *ARGS:
+    uv run python scripts/fold_screen.py {{ARGS}}
+
 # Verify a family-grouped development split against the exposed panel.
 fold-audit *ARGS:
     uv run python scripts/fold_audit.py {{ARGS}}
