@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- `just road-diversity --start-study` compares official-start sampling rates
+  with the same sixteen-road training schedule and fixed evaluation rules.
+
 - Metadata-only simulator admission checks, matched eight- vs sixteen-road
   training, changing-delay controls and frozen rival/teammate experiments.
 

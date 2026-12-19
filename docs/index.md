@@ -14,7 +14,7 @@ Choose a task, check which inputs a driver sees, then follow the evidence.
 
 ## What changed in the latest controls?
 
-- [Catalogue admission](research/support-audit.md): 33 of 114 reserved directions explicitly admitted, 59 with blockers, 22 unresolved. No reserved driving trials. [Doubling the training roads](research/road-diversity.md#seed-51-longer-progress-no-extra-finish) still gave 2/5 common development finishes.
+- [Catalogue admission](research/support-audit.md): 33 of 114 reserved directions explicitly admitted, 59 with blockers, 22 unresolved. No reserved driving trials. [Doubling the training roads](research/road-diversity.md#seed-51-longer-progress-no-extra-finish) and [increasing official starts to 75%](research/road-diversity.md#seed-61-results) both left development completion at 2/5.
 - [Variable latency](research/adaptive-delay.md): all 21 observed changes were identified, but re-identification alone did not improve completion.
 - [Opponent visibility](research/traffic-transfer.md): extra slipstream bursts did not translate to more wins. [Teammate flags](research/team-transfer.md) changed decisions but hurt paired scores.
 

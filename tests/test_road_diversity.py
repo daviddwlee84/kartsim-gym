@@ -33,3 +33,15 @@ def test_reject_overlap(study, tmp_path, monkeypatch):
     monkeypatch.setattr(study, "DEV", (*study.DEV[:-1], study.ADDED[0]))
     with pytest.raises(ValueError, match="overlap"):
         study.plan(tmp_path / "init.pt", tmp_path, 51, 64)
+
+
+def test_starts_change_only_reset_distribution(study, tmp_path):
+    from dataclasses import asdict
+
+    arms = study.plan(tmp_path / "init.pt", tmp_path, 61, 128, True)
+    assert set(arms) == {"default", "official75"}
+    a, b = map(asdict, arms.values())
+    assert a.pop("config_overrides") == {} and b.pop("config_overrides") == {"official": 0.75}
+    assert a.pop("out") != b.pop("out") and a == b
+    assert len(a["extra_tracks"]) == 15
+    assert a["num_workers"] * a["envs_per_worker"] * a["rollout"] * a["rounds"] == 1048576

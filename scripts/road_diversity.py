@@ -29,11 +29,14 @@ DEV = (*benchmark.ZERO_SHOT_TRACKS, "northeu_R01")
 PARENT = "36b5a5e11e9814f1c701bd58d2167f92fe802080635f3359d42aafb6ea00baa7"
 
 
-def plan(init: Path, out: Path, seed: int, rounds: int):
+def plan(init: Path, out: Path, seed: int, rounds: int, start_study: bool = False):
     if len(set(BASE + ADDED + DEV)) != 21 or len(BASE) != 8 or len(ADDED) != 8:
         raise ValueError("source/development overlap or changed inventory")
     if not 0 <= seed < 2**32 or rounds < 2:
         raise ValueError("invalid seed or rounds")
+    schedules = (("eight", BASE), ("sixteen", BASE + ADDED))
+    if start_study:
+        schedules = (("default", BASE + ADDED), ("official75", BASE + ADDED))
     return {
         name: ppo.Args(
             track=BASE[0],
@@ -50,9 +53,10 @@ def plan(init: Path, out: Path, seed: int, rounds: int):
             seed=seed,
             rounds=rounds,
             max_kl=0.0,
+            config_overrides={"official": 0.75} if name == "official75" else {},
             eval_every=16,
         )
-        for name, tracks in (("eight", BASE), ("sixteen", BASE + ADDED))
+        for name, tracks in schedules
     }
 
 
@@ -72,9 +76,9 @@ def score(ws, path):
     return rows
 
 
-def run(init: Path, out: Path, seed: int = 51, rounds: int = 64):
+def run(init: Path, out: Path, seed: int = 51, rounds: int = 64, start_study: bool = False):
     """Compare frozen final weights on official starts. The five development roads are not blind."""
-    arms = plan(init, out, seed, rounds)
+    arms = plan(init, out, seed, rounds, start_study)
     if file_sha256(init) != PARENT:
         raise ValueError("expected the compact historical generalist")
     ws = runtime.workspace(BASE + ADDED + DEV, auto_setup=False, allow_node_download=False)
@@ -83,7 +87,8 @@ def run(init: Path, out: Path, seed: int = 51, rounds: int = 64):
     out.mkdir(parents=True, exist_ok=False)
     torch.set_num_threads(1)
     settings = {
-        "schema": "road-diversity-v1",
+        "schema": "road-start-study-v1" if start_study else "road-diversity-v1",
+        "training_overrides": {name: args.config_overrides for name, args in arms.items()},
         "pin": KARTSIM_COMMIT,
         "seed": seed,
         "rounds": rounds,
