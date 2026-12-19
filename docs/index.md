@@ -4,6 +4,7 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Follow-ups:** [changing delay](research/scratch-recovery.md) yielded 43/54 finishes with or without continuous compensation. A [solo pace filter](research/pace-grid.md) did not guarantee clean passing opportunities. [Eight vs sixteen from scratch](research/source-scale.md) fixes the worker layout.
 - **Matched scratch replication:** [eight-road training beat single-road training on all three seed pairs](research/scratch-screen.md#matched-results), 75/177 vs 23/177 on the same 59 directions. These are model-held-out roads, not a fresh blind panel. [Scratch under lag](research/lag-rollout.md#post-hoc-independent-scratch-driver) still failed R12 every time.
 - **R13:** [parent-free drivers](research/scratch-screen.md), [PPO rollouts under changing lag](research/lag-rollout.md) and [unrelated 1v1 opponents](research/independent-duels.md). The eight-road scratch driver finished 21/59 vs 6/59 on model-held-out directions. Training seeds differ. All duel arms won 12/12 against these slower opponents. Training under lag tied ordinary PPO at 27/40; post-contact feedback mattered in three paired runs.
 - **Contact costs:** [144 paired duels](research/contact-duels.md) produced fewer contacts and one extra visible win, but the same-state test still found 1/15 clean passes with or without peer information. A [learned action lead](research/learned-delay.md#learning-the-correction-itself) did not beat echo forecasting.
