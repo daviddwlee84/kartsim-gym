@@ -182,6 +182,54 @@ def _training_rewards(transform: RewardTransform, reward, terminated, truncated,
     return result
 
 
+class _DelayedRollout:
+    """Per-slot monotonic command cursors; no commands cross episode boundaries."""
+
+    def __init__(self, seed: int):
+        self.rng = np.random.default_rng(seed)
+        self.decisions = self.changed = self.switches = 0
+        self.ages = np.zeros(6, dtype=np.int64)
+        self.proposals, self.applied = sha256(), sha256()
+
+    def reset(self, slots):
+        self.t = np.zeros(slots, dtype=np.int64)
+        self.cursor = self.t.copy()
+        self.lag = self.t.copy()
+        self.history = np.zeros((slots, 6, len(HEADS)), dtype=np.int64)
+        self.ids = np.arange(slots)
+
+    def step(self, env, proposed):
+        draw = self.t % 256 == 0
+        if draw.any():
+            fresh = self.rng.integers(0, 6, size=int(draw.sum()))
+            self.switches += int(((self.t[draw] > 0) & (self.lag[draw] != fresh)).sum())
+            self.lag[draw] = fresh
+        self.history[self.ids, self.t % 6] = proposed
+        self.cursor = np.maximum(self.cursor, self.t - self.lag)
+        actual = self.history[self.ids, self.cursor % 6]
+        self.ages += np.bincount(self.t - self.cursor, minlength=6)
+        self.changed += int(np.any(actual != proposed, axis=1).sum())
+        self.decisions += len(proposed)
+        self.proposals.update(proposed.astype(np.uint8).tobytes())
+        self.applied.update(actual.astype(np.uint8).tobytes())
+        transition = env.step(actual)
+        done = transition[2] | transition[3]
+        self.t += 1
+        self.t[done] = 0
+        self.cursor[done] = 0
+        return transition
+
+    def report(self):
+        return {
+            "decisions": self.decisions,
+            "changed": self.changed,
+            "switches": self.switches,
+            "ages": self.ages.tolist(),
+            "proposal_sha256": self.proposals.hexdigest(),
+            "applied_sha256": self.applied.hexdigest(),
+        }
+
+
 class _StickyRollout:
     """Training actuator: repeat the last *applied* action per live slot."""
 
@@ -224,6 +272,7 @@ def train(
     reward_transform: RewardTransform | None = None,
     transfer_controls: bool = False,
     sticky_p: float | None = None,
+    delay_rollout: bool = False,
     adamw_decay: float | None = None,
     actor_penalty: Callable[[Policy], torch.Tensor] | None = None,
 ) -> dict[str, Any]:
@@ -232,6 +281,9 @@ def train(
 
     Transfer controls require a fixed budget. Warm up even a loaded policy without
     changing its normaliser, isolate evaluation RNG and snapshot every eight rounds.
+
+    With delay_rollout, draw lag 0..5 at reset and every 256 proposals per slot.
+    Evaluation and the transfer warm-up remain undelayed.
 
     With sticky_p, model a sticky actuator during policy rollouts only. PPO still
     scores the proposed actions. Set 0 to audit an undisturbed control.
@@ -246,6 +298,8 @@ def train(
     """
     if adamw_decay is not None and (not math.isfinite(adamw_decay) or adamw_decay < 0):
         raise ValueError("adamw_decay must be finite and nonnegative")
+    if delay_rollout and sticky_p is not None:
+        raise ValueError("select only one training actuator")
     if sticky_p is not None and not 0 <= sticky_p <= 1:
         raise ValueError("sticky_p must be in [0, 1]")
     if transfer_controls and args.rounds is None:
@@ -259,6 +313,7 @@ def train(
             reward_transform,
             transfer_controls=transfer_controls,
             sticky_p=sticky_p,
+            delay_rollout=delay_rollout,
             adamw_decay=adamw_decay,
             actor_penalty=actor_penalty,
         )
@@ -271,6 +326,7 @@ def _train(
     *,
     transfer_controls: bool = False,
     sticky_p: float | None = None,
+    delay_rollout: bool = False,
     adamw_decay: float | None = None,
     actor_penalty: Callable[[Policy], torch.Tensor] | None = None,
 ) -> dict[str, Any]:
@@ -302,6 +358,9 @@ def _train(
     if adamw_decay is not None:
         record["optimizer"] = {"name": "AdamW", "weight_decay": adamw_decay}
     record["training_tracks"] = [run_manifest.collect_track(ws, track) for track in tracks]
+    delayed = _DelayedRollout(args.seed) if delay_rollout else None
+    if delayed is not None:
+        record["delayed_training"] = {"maximum": 5, "period": 256, "seed": args.seed}
     sticky = _StickyRollout(sticky_p, args.seed) if sticky_p is not None else None
     if sticky is not None:
         record["sticky_training"] = {"p": sticky.p, "seed": args.seed}
@@ -464,6 +523,9 @@ def _train(
             warmed = True
         if sticky is not None:
             sticky.previous = None  # Brand new workers, even when the PPO weights carry over.
+        if delayed is not None:
+            delayed.reset(B)
+        actuator = delayed if delayed is not None else sticky
         returns_acc = np.zeros(B, dtype=np.float64)
         while budget_used() < stage_end:
             round_start = time.time()
@@ -475,7 +537,7 @@ def _train(
                 action, logp, value = policy.act(obs)
                 obs_buf[t], act_buf[t], logp_buf[t], val_buf[t] = obs, action, logp, value
                 proposed = action.numpy()
-                result = env.step(proposed) if sticky is None else sticky.step(env, proposed)
+                result = env.step(proposed) if actuator is None else actuator.step(env, proposed)
                 next_obs, reward, terminated, truncated, info = result
                 if reward_transform is not None:
                     try:
@@ -657,6 +719,8 @@ def _train(
         "totals": throughput.totals(time.time() - run_started)
         | {"eval_races": eval_races, "eval_decisions": eval_throughput.decisions},
     }
+    if delayed is not None:
+        summary["delayed_training"] = {**record["delayed_training"], **delayed.report()}
     if sticky is not None:
         summary["sticky_training"] = {**record["sticky_training"], **sticky.report()}
     (out / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), "utf-8")

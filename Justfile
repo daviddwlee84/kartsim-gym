@@ -270,6 +270,30 @@ mirror-transfer *ARGS:
 mirror-probe *ARGS:
     uv run --extra torch python scripts/mirror_probe.py {{ARGS}}
 
+# Fit the same PPO with and without a changing command queue.
+lag-study *ARGS:
+    uv run --extra torch python scripts/lag_study.py {{ARGS}}
+
+# Separate autonomous driving from controlled post-contact continuations.
+lag-forks *ARGS:
+    uv run --extra torch python scripts/lag_forks.py {{ARGS}}
+
+# Compare frozen checkpoints on the changing-lag panel.
+lag-score *ARGS:
+    uv run --extra torch python scripts/lag_score.py {{ARGS}}
+
+# Train from scratch on source roads only.
+fresh-driver *ARGS:
+    uv run --extra torch python scripts/fresh_driver.py {{ARGS}}
+
+# Evaluate a frozen scratch-trained driver on model-held-out groups.
+fresh-score *ARGS:
+    uv run --extra torch python scripts/fresh_score.py {{ARGS}}
+
+# Test paired 1v1 policies against separately trained opponents.
+independent-duels *ARGS:
+    uv run --extra torch python scripts/independent_duels.py {{ARGS}}
+
 # Check unconfirmed development directions offline, without driving.
 unlisted-roads *ARGS:
     uv run python scripts/unlisted_roads.py {{ARGS}}
