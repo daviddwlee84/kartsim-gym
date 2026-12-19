@@ -2,7 +2,7 @@
 
 [Research log](../index.md) · [Research queue](research-queue.md) · [Learning map](../learn/index.md)
 
-**Predeclared primary comparison.** The question is
+**Measured: all three pairs cleared the development gate.** The question is
 whether a single PPO driver trained from scratch on sixteen roads finishes
 more development directions than a driver trained on eight, without losing
 coverage in its weakest fold.
@@ -58,6 +58,43 @@ make up for a regression in one seed. With missing or invalid pairs, withhold
 the decision. Otherwise, if the gate fails, keep eight as the control and inspect
 which directions traded off before changing the budget.
 
+## Fixed-budget results
+
+| Seed | Eight / 59 | Sixteen / 59 | Gained / lost | Weakest fold, 8 → 16 | Equal proxies, 8 → 16 | Home seconds, 8 → 16 |
+|---|---:|---:|---:|---|---|---|
+| 151 | 24 | 25 | 8 / 7 | 27.27% → 27.27% | 42.16% → 42.16% | 139.824 → 150.288 |
+| 152 | 20 | 21 | 10 / 9 | 27.27% → 31.82% | 34.64% → 38.89% | DNF → 137.856 |
+| 153 | 24 | 28 | 10 / 6 | 27.27% → 33.33% | 41.18% → 49.02% | 142.816 → 141.088 |
+
+Eight and Sixteen completed **68/177 and 74/177** respectively (38.42% and
+41.81%, +3.39 percentage points). All three improved the direction count
+and none lost weakest-fold coverage. There were 28 gains and 22 losses, not
+six gains without regressions. The narrow net effect warrants replication at
+equal per-road exposure. Only three training seeds; the same directions recur.
+Do not compare with the [earlier 75/177](scratch-screen.md#matched-results)
+as a direct control: training seeds and worker topology changed.
+
+| Stratum | Eight | Sixteen |
+|---|---:|---:|
+| Forward | 64/156 | 69/156 |
+| Reverse | 4/21 | 5/21 |
+| Code 2 | 22/36 | 19/36 |
+| Code 3 | 33/81 | 40/81 |
+| Code 4 | 13/48 | 14/48 |
+| Code 5 | 0/9 | 1/9 |
+| Code 6 | 0/3 | 0/3 |
+
+The one deterministic code 5 finish was Sixteen 153 on `china_R09` in
+292.112 s. Code 2 regressed. Eight ended 50 times in `noProgress`, 38 in
+`fell`, 21 in `stuck`; Sixteen ended 65, 24 and 14 times respectively.
+No missing outcomes. Eight 152 failed Home (`noProgress`), which is outside
+the primary denominator. All 142 test and five Home finishes replayed.
+
+The two parallel CPU wrappers took 2,851.0 s (151, 153) and 1,494.0 s (152),
+including preparation and transfer. The six actors used 31,457,280 training
+decisions plus 144,000 warm-up decisions. Aggregate report SHA256
+`921b08eb51dd7905b33235bc5a2e68fa8fe5e1e967bc558863c92dae2a008200`.
+
 ## Reproduce one pair
 
 Use a prepared training workspace and the original screened workspace and
@@ -101,8 +138,13 @@ These attempts **do not** change any primary deterministic result.
 Sixteen finished China R09 in 296.368, 294.864 and 292.976 seconds at draws
 7110, 7112 and 7113. All three replayed. Eight finished none. The full 64
 attempts had 44 falls, 12 `noProgress`, five `stuck` and three finishes. Every
-Desert R03 attempt fell. Use the same draw list for the other two training
-seeds as a follow-up, not as part of the discovery sample.
+Desert R03 attempt fell. The same draw list was then used for seeds 151 and 153, not as part of the
+discovery sample. Sixteen 151 finished China R09 once at draw 7110 and
+Sixteen 153 three times at 7110, 7114 and 7116. Across 192 attempts there
+were 7 finishes, 108 falls, 58 `noProgress`, 18 `stuck` and one truncation.
+Every finish was on China R09 with Sixteen (7/24 vs Eight 0/24 on this road).
+Every finish replayed. Do not count multiple stochastic attempts as different
+roads or as additional independent learners.
 
 ```bash
 just hard-draws --study "$STUDY" --baseline runs/fold-drive-a --screened runs/fold-screen-a --out runs/draws-152
