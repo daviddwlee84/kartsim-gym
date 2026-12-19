@@ -14,6 +14,10 @@ Choose a task, check which inputs a driver sees, then follow the evidence.
 | Design a generalisation study | [Difficulty and folds](research/difficulty.md) · [Training costs](research/training-clock.md) · [Transfer](research/transfer.md) |
 | Understand the project | [Roadmap](roadmap.md) · [RL learning map](learn/index.md) · [Round two](research/round-two.md) |
 
+**[Can four edits beat the expert?](research/tape-tree.md)** On stock 1398 the
+101.328 s driver supplied a starting tape. The [tree-search study](learn/mcts.md)
+and a separate subset check led to a 101.280 s local replay, not a new driver.
+
 ## What changed in the latest controls?
 
 - [Catalogue admission](research/support-audit.md): 33 of 114 reserved directions explicitly admitted, 59 with blockers, 22 unresolved. No reserved driving trials. [Doubling the training roads](research/road-diversity.md#seed-51-longer-progress-no-extra-finish) did not improve coverage. [Three paired seeds](research/road-diversity.md#paired-replications-seeds-6163) confirmed 2/5 development finishes per model with either default or 75% official starts.

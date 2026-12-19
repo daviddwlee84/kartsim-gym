@@ -249,6 +249,15 @@ cross-kart *ARGS:
 gameplay-hud *ARGS:
     uv run --extra render python scripts/gameplay_hud.py {{ARGS}}
 
+# Compare random and reward-guided tree search on a fixed suffix edit space.
+tape-tree *ARGS:
+    uv run python scripts/tape_tree.py {{ARGS}}
+
+# Optimise an existing action recording without loading a policy.
+[positional-arguments]
+tape-search source *ARGS:
+    uv run kartsim-gym search --actions "$1" --tail open "${@:2}"
+
 # Look up track and kart names in local regional catalogues, or search by label.
 [positional-arguments]
 names *ARGS:

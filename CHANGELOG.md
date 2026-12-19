@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- `just tape-search` and `just tape-tree` for policy-free local input editing,
+  reward-guided UCT comparisons and exhaustive selected-edit subsets.
+
 - Offline track and kart names, regional import ID lookup, name search and report keys via `just names`.
 
 - `just retention-probe` for post-training parent/child action-logit comparisons
