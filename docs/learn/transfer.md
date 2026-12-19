@@ -28,3 +28,11 @@ To measure **retention**, rerun the parent and each specialist on the original t
 **Illustration, not a run.** Suppose pretraining costs 10 machine-hours. At equal pace and reliability, each new track costs 3 hours to adapt or 5 from scratch, including evaluation. Compare `10 + 3 × N` with `5 × N` for four, five and six tracks. You should get 22 vs 20, 25 vs 25, then 28 vs 30 hours. Five tracks repay the investment; six save time. If adaptation costs as much as scratch, reuse never repays that upfront cost.
 
 For the underlying ideas, see [Bengio et al., Curriculum Learning](https://doi.org/10.1145/1553374.1553380) and [Cobbe et al., Quantifying Generalization in Reinforcement Learning](https://proceedings.mlr.press/v97/cobbe19a.html). If only one verified time matters, compare the cost of [searching a replay](search.md) instead.
+
+**Measured example:** [Can the same driver adapt to a different kart without retraining?](../research/reverse-driving.md)
+
+**Before training:** Would a reverse layout count as new if the original was used for diagnostics? Audit the [family split](../research/families.md) before comparing target practice.
+
+**Freshness check:** why did we retire all four [scouting layouts](../research/road-scout.md), including the blocked one?
+
+**First-trial test:** inspect [six unfamiliar layouts](../research/novel-roads.md) and the two blocked routes before interpreting the finish rate.

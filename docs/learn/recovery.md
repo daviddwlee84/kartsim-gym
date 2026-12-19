@@ -58,3 +58,7 @@ explain why imitation learners need examples from states they visit. The paired
 save test asks a further question: which examples deserve extra practice?
 Next, compare [alternative teachers](teachers.md) and design an
 [unassisted evaluation](evaluation.md) on fresh cases.
+
+**Counterfactual:** compare [identical histories after a wall impact](../research/recovery-forks.md) with the input fault enabled and disabled.
+
+**Keep the fault active:** does [predicting the queued input echo](../research/delay-recovery.md) change the result without removing latency?

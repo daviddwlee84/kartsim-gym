@@ -72,3 +72,7 @@ for choosing a test and [rewards](rewards.md) for choosing a training signal.
 
 Original papers by Schulman and colleagues: [GAE](https://arxiv.org/abs/1506.02438)
 and [PPO](https://arxiv.org/abs/1707.06347).
+
+Distinguish [widening a PPO driver](../research/ppo-scaling.md) from giving the [critic extra information](../research/team-mappo.md).
+
+Compare [simulation time with wall time](../research/training-clock.md) before selecting a larger training budget.

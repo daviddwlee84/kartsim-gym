@@ -67,6 +67,9 @@ class EnvConfig:
     race_speed: int = DEFAULT_SPEED
     race_version: str = DEFAULT_RACE_VERSION
 
+    reverse_start: bool = False
+    """Face backwards at mid-track practice starts. Flying starts also launch in that direction."""
+
     def decision_seconds(self) -> float:
         return self.repeat * TICK_S
 
@@ -128,7 +131,7 @@ class EnvConfig:
             str(int(self.finish_drift_guard)),
             str(mini),
             str(low),
-            str(int(False)),  # reverse start
+            str(int(self.reverse_start and not evaluating)),
             str(0.0),
             str(0.0),
             str(0.0),

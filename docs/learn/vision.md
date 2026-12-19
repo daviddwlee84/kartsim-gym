@@ -63,3 +63,5 @@ privileged teachers for visual driving. To keep the student camera-only, try
 when [the student chooses its own route through the bend](dagger.md).
 
 **Case study:** [Can an image-only policy still memorise the demonstration?](../research/camera-finish.md)
+
+[Compare the model families](../models.md) and separate pixels rendered for a driver from a HUD drawn for a spectator.

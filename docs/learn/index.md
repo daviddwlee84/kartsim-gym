@@ -16,6 +16,7 @@ Start with [one right-hand bend](../guide/first-race.md) if you are new to KartR
 | What a camera can tell about motion | [Vision](vision.md) → [Memory and previous actions](memory.md) | [Camera ablations](../research/vision-followup.md#matched-camera-ablations) |
 | Whether an expert can get a student unstuck | [Recovery](recovery.md) → [Choosing teachers](teachers.md) | [Handoff audit](../research/vision-followup.md#full-handoff-audit-seed-101) |
 | Whether learning many tracks helps set a record | [Transfer](transfer.md) → [Search](search.md) → [Evaluation](evaluation.md) | [Proposed transfer study](../research/transfer.md) |
+| Why a delayed command can keep turning the kart | [Memory](memory.md) → [Delayed actions](delay.md) | [Queued input echoes at 64 ms](../research/delay-recovery.md) |
 
 ## How the ideas connect
 

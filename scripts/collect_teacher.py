@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from hashlib import sha256
 from pathlib import Path
 
 import numpy as np
@@ -13,6 +14,15 @@ from kartsim_gym import KARTSIM_COMMIT, actions
 from kartsim_gym.baselines import ppo
 from kartsim_gym.camera_rgb import TeacherCameraEnv
 from kartsim_gym.manifest import file_sha256
+
+
+def array_sha256(values: np.ndarray) -> str:
+    """Hash numeric data independently of the NPZ container and memory layout."""
+    if values.dtype.hasobject:
+        raise ValueError("object arrays cannot be fingerprinted")
+    digest = sha256(f"{values.dtype.str}:{values.shape}:".encode())
+    digest.update(np.ascontiguousarray(values).view(np.uint8))
+    return digest.hexdigest()
 
 
 @torch.no_grad()
@@ -53,16 +63,17 @@ def collect(
                 if term or trunc:
                     break
             name = f"race-{i}.npz"
-            np.savez(
-                out / name,
-                state=np.stack(states),
-                camera_rgb=np.stack(images),
-                logits=np.stack(labels),
-                actions=np.stack(commands),
-            )
+            arrays = {
+                "state": np.stack(states),
+                "camera_rgb": np.stack(images),
+                "logits": np.stack(labels),
+                "actions": np.stack(commands),
+            }
+            np.savez(out / name, **arrays)
             row = {
                 "file": name,
                 "sha256": file_sha256(out / name),
+                "array_sha256": {key: array_sha256(value) for key, value in arrays.items()},
                 "split": "validation" if i == train_races else "train",
                 "teacher_greedy": i == 0,
                 "seed": seed + i,

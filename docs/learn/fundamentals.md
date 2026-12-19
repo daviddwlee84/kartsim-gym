@@ -73,3 +73,5 @@ stalled. Compare the [observation modes](vision.md), or learn how
 For the formal definitions, see Sutton and Barto's
 [Reinforcement Learning, chapter 3](http://incompleteideas.net/book/the-book-2nd.html)
 and the [Gymnasium environment API](https://gymnasium.farama.org/api/env/).
+
+A single kart can still use a [team boost meter](../research/solo-boost.md). The race rules are part of the environment.

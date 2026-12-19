@@ -137,6 +137,19 @@ def test_study_design(tmp_path, monkeypatch) -> None:
         assert (args.init is None) == (name == "scratch")
         assert len(args.extra_tracks) == (3 if name == "four" else 7)
         assert args.home_weight == (3 if name == "rehearsal" else 1)
+    pair = study.plan(init, tmp_path, "expert", 64, 1, 2)
+    assert pair["single"].extra_tracks == ()
+    assert pair["eight"].extra_tracks == study.EXPANDED
+    for args in pair.values():
+        assert args.init == init and args.seed == 1 and args.engine == "native"
+        assert args.chain == "race" and args.lr == 1e-4
+        assert args.num_workers * args.envs_per_worker * args.rollout * args.rounds == 2_621_440
+    karts = study.plan(init, tmp_path, "karts", 16, 1, 2)
+    for name, args in karts.items():
+        assert args.workers(8) == 24 and args.envs_per_worker == 4
+        assert args.extra_tracks == study.EXPANDED
+        assert args.extra_karts == ((1398, 83) if name == "mixed_karts" else ())
+        assert args.num_workers * args.envs_per_worker * args.rollout * args.rounds == 393_216
     assert arms["scratch"].chain == arms["curriculum"].chain == "kartsim"
     assert arms["eight"].chain == arms["rehearsal"].chain == "race"
     monkeypatch.setattr(study, "EXPANDED", ("village_R12",))

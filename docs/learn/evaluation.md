@@ -32,3 +32,13 @@ A race timeout is a failure. A different question is how much training the first
 Choosing a checkpoint after inspecting a track makes it development data. Keep reverse layouts and close variants together, and check parent training history before claiming [transfer](transfer.md). The [proposed transfer protocol](../research/transfer.md) explains how to seal a fresh test. For why small seed counts matter, see [Agarwal et al. (2021)](https://arxiv.org/abs/2108.13264).
 
 **Case study:** [Which finishes belong in the denominator?](../research/camera-finish.md)
+
+**Try two controls:** Why are eight extra [finishes under steering error](../research/driving-panel.md) not eight extra recoveries? Why swap the starting slots in a [two-driver race](../research/duel.md) if the policies are frozen?
+
+**In traffic:** how many independent experiments are there when [eight seats share one policy](../research/pack.md) in the same world?
+
+Test [the same weights on one to eight seats](../research/grid-sweep.md) without treating correlated drivers as independent races.
+
+Compare a [fixed inventory](../research/coverage-registry.md) with a [peer-permutation test](../research/set-opponents.md): which changes the population, and which changes the same observation?
+
+Why do all four legacy test roads share one code? Inspect [difficulty and grouped validation](../research/difficulty.md) before extrapolating.

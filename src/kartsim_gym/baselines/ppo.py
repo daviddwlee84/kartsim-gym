@@ -25,6 +25,7 @@ import math
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
+from hashlib import sha256
 from pathlib import Path
 from typing import Any
 
@@ -36,7 +37,7 @@ from kartsim_gym import KartSimVectorEnv, actions, runtime, tracking
 from kartsim_gym import manifest as run_manifest
 from kartsim_gym.baselines.args import PpoArgs as Args
 from kartsim_gym.config import preset
-from kartsim_gym.evaluate import EVAL_SEED, Race, cpu_count, race
+from kartsim_gym.evaluate import EVAL_SEED, Race, cpu_count, race, save_actions
 from kartsim_gym.vector_env import assign_tracks
 
 HEADS = list(actions.HEADS)
@@ -60,15 +61,21 @@ def _mlp(inp: int, hidden: int, out: int, out_gain: float) -> nn.Sequential:
 class Policy(nn.Module):
     """Same parameter names and shapes as KartSim's ``train.Policy``."""
 
-    def __init__(self, obs_dim: int = 82, hidden: int = 256, heads: list[int] | None = None):
+    def __init__(
+        self,
+        obs_dim: int = 82,
+        hidden: int = 256,
+        heads: list[int] | None = None,
+        reverse_start: bool = False,
+    ):
         super().__init__()
         self.heads = list(heads or HEADS)
         self.actor = _mlp(obs_dim, hidden, sum(self.heads), 0.01)
         self.critic = _mlp(obs_dim, hidden, 1, 1.0)
         with torch.no_grad():
-            # Start out mostly holding forward, rarely drifting or boosting.
             steer_bias = [0.0, 0.0, 0.0, *([-4.6] if self.heads[0] == 4 else [])]
-            bias = [*steer_bias, 0, 1.5, -0.5, 0.75, -0.75, 0.5, -0.5, 0.75, -0.75]
+            accel_bias = [-0.5, -1.0, 1.5] if reverse_start else [0.0, 1.5, -0.5]
+            bias = [*steer_bias, *accel_bias, 0.75, -0.75, 0.5, -0.5, 0.75, -0.75]
             self.actor[-1].bias.copy_(torch.tensor(bias))
         self.register_buffer("obs_mean", torch.zeros(obs_dim))
         self.register_buffer("obs_var", torch.ones(obs_dim))
@@ -138,7 +145,8 @@ def load(path: str | Path, map_location: str = "cpu") -> tuple[Policy, dict[str,
     """A KartSim-format checkpoint (ours or KartSim's own ``best.pt``)."""
     checkpoint = torch.load(path, map_location=map_location, weights_only=False)
     heads = list(checkpoint.get("heads") or HEADS)
-    policy = Policy(heads=heads)
+    width = int(checkpoint["policy"]["actor.0.weight"].shape[0])
+    policy = Policy(heads=heads, hidden=width)
     policy.load_state_dict(checkpoint["policy"])
     return policy, checkpoint
 
@@ -174,23 +182,91 @@ def _training_rewards(transform: RewardTransform, reward, terminated, truncated,
     return result
 
 
-def train(args: Args, *, reward_transform: RewardTransform | None = None) -> dict[str, Any]:
+class _StickyRollout:
+    """Training actuator: repeat the last *applied* action per live slot."""
+
+    def __init__(self, p: float, seed: int):
+        self.p = p
+        self.rng = np.random.default_rng(seed)
+        self.previous: np.ndarray | None = None
+        self.decisions = self.repeated = self.changed = 0
+        self.proposals, self.applied = sha256(), sha256()
+
+    def step(self, env, proposed):
+        draw = self.rng.random(len(proposed))
+        actual = proposed.copy()
+        if self.previous is not None:
+            repeat = (draw < self.p) & self.live
+            actual[repeat] = self.previous[repeat]
+            self.repeated += int(repeat.sum())
+            self.changed += int(np.any(actual != proposed, axis=1).sum())
+        self.decisions += len(proposed)
+        self.proposals.update(proposed.astype(np.uint8).tobytes())
+        self.applied.update(actual.astype(np.uint8).tobytes())
+        transition = env.step(actual)
+        self.live = ~(transition[2] | transition[3])
+        self.previous = actual
+        return transition
+
+    def report(self):
+        return {
+            "decisions": self.decisions,
+            "repeated": self.repeated,
+            "changed": self.changed,
+            "proposal_sha256": self.proposals.hexdigest(),
+            "applied_sha256": self.applied.hexdigest(),
+        }
+
+
+def train(
+    args: Args,
+    *,
+    reward_transform: RewardTransform | None = None,
+    transfer_controls: bool = False,
+    sticky_p: float | None = None,
+    adamw_decay: float | None = None,
+) -> dict[str, Any]:
     """Train; returns a summary. Writes ``best.pt``, ``last.pt``, ``progress.csv``, ``summary.json``
     and ``manifest.json`` (see :mod:`kartsim_gym.manifest`); logs to MLflow with ``args.mlflow``.
+
+    Transfer controls require a fixed budget. Warm up even a loaded policy without
+    changing its normaliser, isolate evaluation RNG and snapshot every eight rounds.
+
+    With sticky_p, model a sticky actuator during policy rollouts only. PPO still
+    scores the proposed actions. Set 0 to audit an undisturbed control.
 
     Optional training-only transform receives raw rewards, terminated, truncated, info
     and next_obs before return scaling. Read terminal observations from info['final_obs']
     for ended slots. Stateful transforms must reset those slots and provide a reset()
     method when using multiple stages. Evaluation and simulator metrics remain unshaped.
     """
+    if adamw_decay is not None and (not math.isfinite(adamw_decay) or adamw_decay < 0):
+        raise ValueError("adamw_decay must be finite and nonnegative")
+    if sticky_p is not None and not 0 <= sticky_p <= 1:
+        raise ValueError("sticky_p must be in [0, 1]")
+    if transfer_controls and args.rounds is None:
+        raise ValueError("transfer controls require fixed rounds")
     with tracking.start(
         args.mlflow, run_name=f"ppo-{args.track}", tags={"kind": "train-ppo"}
     ) as tracker:
-        return _train(args, tracker, reward_transform)
+        return _train(
+            args,
+            tracker,
+            reward_transform,
+            transfer_controls=transfer_controls,
+            sticky_p=sticky_p,
+            adamw_decay=adamw_decay,
+        )
 
 
 def _train(
-    args: Args, tracker: tracking.Tracker, reward_transform: RewardTransform | None = None
+    args: Args,
+    tracker: tracking.Tracker,
+    reward_transform: RewardTransform | None = None,
+    *,
+    transfer_controls: bool = False,
+    sticky_p: float | None = None,
+    adamw_decay: float | None = None,
 ) -> dict[str, Any]:
     run_started = time.time()
     torch.manual_seed(args.seed)
@@ -203,6 +279,11 @@ def _train(
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     ws = runtime.workspace(tracks)
+    overrides = dict(args.config_overrides)
+    if args.kart is not None:
+        overrides["kart"] = args.kart
+    if args.extra_karts or args.kart is not None:
+        ws.kart_profiles(tuple(dict.fromkeys((0, args.kart or 0, *args.extra_karts))))
     seeds: dict[str, Any] = {
         "torch": args.seed,
         "numpy": args.seed,
@@ -212,13 +293,24 @@ def _train(
     record = run_manifest.collect(
         "train-ppo", workspace=ws, track=args.track, args=args, seeds=seeds
     )
+    if adamw_decay is not None:
+        record["optimizer"] = {"name": "AdamW", "weight_decay": adamw_decay}
     record["training_tracks"] = [run_manifest.collect_track(ws, track) for track in tracks]
+    sticky = _StickyRollout(sticky_p, args.seed) if sticky_p is not None else None
+    if sticky is not None:
+        record["sticky_training"] = {"p": sticky.p, "seed": args.seed}
     if reward_transform is not None:
         record["reward_transform"] = getattr(
             reward_transform, "__qualname__", type(reward_transform).__qualname__
         )
     if args.init:
         record["init_sha256"] = run_manifest.file_sha256(args.init)
+    if transfer_controls:
+        record["transfer_controls"] = {
+            "warmup_per_env": 150,
+            "snapshot_interval": 8,
+            "seed": args.seed,
+        }
     manifest_path = run_manifest.write(out / run_manifest.FILENAME, record)
     tracker.log_params({"args": record["command"]["args"]})
     throughput = run_manifest.Throughput()  # training env servers, warm-up included
@@ -228,10 +320,16 @@ def _train(
         policy, checkpoint = load(args.init)
         ret_var = float(checkpoint.get("state", {}).get("ret_var", 1.0))
         ret_count = float(checkpoint.get("state", {}).get("ret_count", 1e-4))
-        warmed = True
+        warmed = not transfer_controls
     else:
-        policy, ret_var, ret_count, warmed = Policy(hidden=args.hidden), 1.0, 1e-4, False
-    optim = torch.optim.Adam(policy.parameters(), lr=args.lr, eps=1e-5)
+        policy = Policy(hidden=args.hidden, reverse_start=args.reverse_start)
+        ret_var, ret_count, warmed = 1.0, 1e-4, False
+    if adamw_decay is None:
+        optim = torch.optim.Adam(policy.parameters(), lr=args.lr, eps=1e-5)
+    else:
+        optim = torch.optim.AdamW(
+            policy.parameters(), lr=args.lr, eps=1e-5, weight_decay=adamw_decay
+        )
     state: dict[str, Any] = {
         "steps": 0,
         "rounds": 0,
@@ -251,6 +349,9 @@ def _train(
             "heads": HEADS,
             "kartsim_gym": {"track": args.track, "training_tracks": tracks, **(extra or {})},
         }
+        payload["args"]["hidden"] = int(policy.actor[0].weight.shape[0])
+        payload["args"]["kart"] = int(overrides.get("kart", 0))
+        payload["args"]["repeat"] = int(overrides.get("repeat", 2))
         tmp = path.with_suffix(".tmp")
         torch.save(payload, tmp)
         tmp.replace(path)
@@ -296,13 +397,15 @@ def _train(
         reset_transform = getattr(reward_transform, "reset", None)
         if index and callable(reset_transform):
             reset_transform()
-        config = preset(stage.preset, **args.config_overrides)  # type: ignore[arg-type]
+        config = preset(stage.preset, reverse_start=args.reverse_start, **overrides)  # type: ignore[arg-type]
+        eval_config = config.replace(laps=0, reverse_start=False)
         for group in optim.param_groups:
             group["lr"] = args.lr * stage.lr_scale
         entropy_coef = args.entropy * stage.entropy_scale
         env = KartSimVectorEnv(
             args.track,
             extra_tracks=args.extra_tracks,
+            extra_karts=args.extra_karts,
             home_weight=args.home_weight,
             num_workers=workers,
             envs_per_worker=args.envs_per_worker,
@@ -318,7 +421,7 @@ def _train(
             run_manifest.eval_env_record(
                 ws,
                 args.track,
-                config.replace(laps=0),
+                eval_config,
                 f"eval:{stage.preset}",
                 engine_requested=args.engine,
                 engine=args.engine,
@@ -336,16 +439,23 @@ def _train(
         )
         obs = torch.from_numpy(obs_np)
         if not warmed:  # standing starts alone make a useless normaliser: drive a little first
+            if transfer_controls:
+                # Policy loading and random initialisation can consume different draws.
+                torch.manual_seed(args.seed)
             warm = [obs]
+            warm_accel = 2 if config.reverse_start else 1
             for _ in range(150):
                 a = torch.stack([torch.randint(0, h, (B,)) for h in HEADS], -1)
-                a[:, 1] = torch.where(torch.rand(B) < 0.8, 1, a[:, 1])
+                a[:, 1] = torch.where(torch.rand(B) < 0.8, warm_accel, a[:, 1])
                 obs = torch.from_numpy(env.step(a.numpy())[0])
                 warm.append(obs)
-            policy.update_norm(torch.cat(warm))
+            if args.init is None:
+                policy.update_norm(torch.cat(warm))
             throughput.add(len(warm) - 1, B, config.repeat)
             obs = torch.from_numpy(env.reset()[0])
             warmed = True
+        if sticky is not None:
+            sticky.previous = None  # Brand new workers, even when the PPO weights carry over.
         returns_acc = np.zeros(B, dtype=np.float64)
         while budget_used() < stage_end:
             round_start = time.time()
@@ -356,7 +466,9 @@ def _train(
             for t in range(T):
                 action, logp, value = policy.act(obs)
                 obs_buf[t], act_buf[t], logp_buf[t], val_buf[t] = obs, action, logp, value
-                next_obs, reward, terminated, truncated, info = env.step(action.numpy())
+                proposed = action.numpy()
+                result = env.step(proposed) if sticky is None else sticky.step(env, proposed)
+                next_obs, reward, terminated, truncated, info = result
                 if reward_transform is not None:
                     try:
                         reward = _training_rewards(
@@ -434,14 +546,19 @@ def _train(
             throughput.add(T, B, config.repeat)
             state["rounds"] += 1
             race_row: list[Any] = ["", "", ""]
-            if state["rounds"] % args.eval_every == 0 or budget_used() >= stage_end:
-                last_race = race(
-                    policy.as_policy(True),
-                    ws,
-                    args.track,
-                    config.replace(laps=0),
-                    engine=args.engine,
-                )
+            snapshot = transfer_controls and state["rounds"] % 8 == 0
+            if snapshot:
+                save(out / f"round-{state['rounds']:04d}.pt")
+            if snapshot or state["rounds"] % args.eval_every == 0 or budget_used() >= stage_end:
+                numpy_state = np.random.get_state() if transfer_controls else None
+                try:
+                    with torch.random.fork_rng(devices=[], enabled=transfer_controls):
+                        last_race = race(
+                            policy.as_policy(True), ws, args.track, eval_config, engine=args.engine
+                        )
+                finally:
+                    if numpy_state is not None:
+                        np.random.set_state(numpy_state)
                 eval_throughput.add(last_race.decisions, 1, config.repeat)
                 eval_races += 1
                 race_row = [
@@ -454,16 +571,8 @@ def _train(
                 ):
                     state["best"] = last_race.seconds
                     save(out / "best.pt", {"race_s": last_race.seconds, "stage": stage.preset})
-                    (out / "best_actions.json").write_text(
-                        json.dumps(
-                            {
-                                "track": args.track,
-                                "repeat": config.repeat,
-                                "seconds": last_race.seconds,
-                                "actions": last_race.actions,
-                            }
-                        ),
-                        "utf-8",
+                    save_actions(
+                        last_race, out / "best_actions.json", track=args.track, config=eval_config
                     )
                 save(out / "last.pt")
             minutes = (time.time() - started) / 60
@@ -535,6 +644,8 @@ def _train(
         "totals": throughput.totals(time.time() - run_started)
         | {"eval_races": eval_races, "eval_decisions": eval_throughput.decisions},
     }
+    if sticky is not None:
+        summary["sticky_training"] = {**record["sticky_training"], **sticky.report()}
     (out / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), "utf-8")
     record["totals"], record["results"] = summary["totals"], summary
     run_manifest.write(manifest_path, record)

@@ -299,6 +299,9 @@ class Evaluate:
     manifest: Path | None = None
     """Write the run manifest here (default with --out: <out stem>.manifest.json next to it)."""
 
+    kart: int = 0
+    """Stock kart catalog ID; defaults to the practice kart, not the checkpoint's training kart."""
+
     def run(self) -> int:
         from kartsim_gym import manifest as run_manifest
         from kartsim_gym import runtime
@@ -309,18 +312,24 @@ class Evaluate:
         path = _resolve_checkpoint(self.checkpoint)
         deterministic, sampled = _policies(path)
         ws = runtime.workspace((self.track,))
-        first = race(deterministic, ws, self.track, engine=self.engine, ksv=self.ksv)
+        if self.kart < 0:
+            raise ValueError("kart must be a non-negative catalog ID")
+        if self.kart:
+            ws.kart_profiles((0, self.kart))
+        config = EnvConfig(kart=self.kart)
+        first = race(deterministic, ws, self.track, config, engine=self.engine, ksv=self.ksv)
         races = [first] + [
-            race(sampled, ws, self.track, engine=self.engine) for _ in range(self.sampled)
+            race(sampled, ws, self.track, config, engine=self.engine) for _ in range(self.sampled)
         ]
         summary = Report(self.track, races).summary() | {
             "checkpoint": str(path),
             "engine": first.engine,
+            "kart": self.kart,
         }
         if self.ksv:
             summary["ksv"] = str(self.ksv)
         if self.actions:
-            save_actions(first, self.actions, track=self.track, config=EnvConfig())
+            save_actions(first, self.actions, track=self.track, config=config)
             summary["actions"] = str(self.actions)
         target = self.manifest or (
             Path(self.out).with_name(Path(self.out).stem + ".manifest.json") if self.out else None
@@ -644,7 +653,11 @@ def _eval_manifest(command, ws, checkpoint: Path, races, summary, started: float
         seeds={"eval": run_manifest.EVAL_SEED, "sampled": "unseeded (torch / numpy global RNG)"},
         envs=[
             run_manifest.eval_env_record(
-                ws, command.track, engine_requested=command.engine, engine=races[0].engine
+                ws,
+                command.track,
+                EnvConfig(kart=command.kart),
+                engine_requested=command.engine,
+                engine=races[0].engine,
             )
         ],
         extra={

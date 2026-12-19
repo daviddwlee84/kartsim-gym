@@ -28,3 +28,9 @@ A separate pilot kept practice fixed and added −3 **raw reward** only on `stuc
 The [camera student](imitation.md) learns to match the teacher's action probabilities, not to maximise simulator reward. Changing a penalty while keeping the same recorded examples and labels gives that student no new feedback.
 
 [Ng, Harada and Russell (1999)](https://people.eecs.berkeley.edu/~russell/papers/icml99-shaping.pdf) show when shaping preserves optimal policies. Arbitrary wall costs have no such guarantee. Next, [evaluate](evaluation.md) finishes under unchanged race rules and [test recovery](recovery.md) separately.
+
+**Measured example:** [Does forward progress require a positive body-forward velocity?](../research/reverse-driving.md)
+
+**Try a factorial design:** separate [fault exposure from wall penalties](../research/robust-training.md).
+
+**Credit assignment:** compare a [shared reward with and without a team signal](../research/team-learning.md). What would count as cooperation?
