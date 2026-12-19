@@ -2,6 +2,8 @@
 
 A recorded run can beat a trained driver on the clock. What happens when you nudge both of them off their line? In our [steering test](#c61c63-can-the-driver-correct-a-mistake), the driver finished nine times out of ten. The recording finished once.
 
+**[Explore the research tree](roadmap.md)** · See what worked, which tests failed, and what counts as the next milestone. [Decode the C6 experiments](roadmap.md#recover).
+
 ## Start here
 
 **[Learn reinforcement learning by racing](learn/index.md)** · Choose a question,

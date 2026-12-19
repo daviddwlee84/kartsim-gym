@@ -1,7 +1,10 @@
 """Block-mixing and pre-action alignment checks without simulator or checkpoints."""
 
+import json
+from contextlib import nullcontext
 from importlib import import_module
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -111,3 +114,68 @@ def test_only_steering_gets_three_votes(followup):
     torch.testing.assert_close(weighted, ordinary * (5 / 7))
     weighted.backward()
     assert torch.isfinite(pred.grad).all()
+
+
+@pytest.mark.parametrize("seed", [-1, 72, 74, 997, 999, 2**64 - 2])
+def test_invalid_round_seed_rejected_before_loading(followup, tmp_path, seed):
+    with pytest.raises(ValueError, match="round seed"):
+        followup.pilot(tmp_path, tmp_path, tmp_path, tmp_path, seed=seed)
+
+
+@pytest.mark.parametrize(("args", "start"), [([], 601), (["--seed", "701"], 701)])
+def test_pilot_seed_schedule(followup, monkeypatch, tmp_path, args, start):
+    pin = followup.KARTSIM_COMMIT
+    meta = {
+        "schema": "aligned-teacher-v1",
+        "track": followup.TRACK,
+        "pin": pin,
+        "checkout": pin,
+        "teacher_sha256": "teacher",
+        "races": [
+            {
+                "seed": s,
+                "split": "train" if s < 74 else "validation",
+                "decisions": 112,
+                "sha256": str(s),
+            }
+            for s in range(71, 75)
+        ],
+    }
+    parent = {
+        "seed": 101,
+        "track": followup.TRACK,
+        "base": meta,
+        "rounds": [{}, {}, {"dagger": {"fit": {"sha256": "dagger-3.pt"}}}],
+    }
+    (tmp_path / "summary.json").write_text(json.dumps(parent))
+    (tmp_path / "dataset.json").write_text(json.dumps(meta))
+    saved = {"mode": "camera_rgb", "history": 4, "shape": (27, 48, 3), "stats": None}
+    monkeypatch.setattr(followup, "file_sha256", lambda path: path.name)
+    monkeypatch.setattr(followup.torch, "load", lambda *a, **kw: saved)
+    monkeypatch.setattr(followup.torch, "set_num_threads", lambda n: None)
+    monkeypatch.setattr(followup.ppo, "load", lambda path: [SimpleNamespace(eval=lambda: None)])
+    demo = followup.torch.arange(3 * 112)
+    monkeypatch.setattr(followup, "load_split", lambda *a: (demo, demo, demo))
+    env = SimpleNamespace(workspace=SimpleNamespace(upstream=SimpleNamespace(commit=pin)))
+    monkeypatch.setattr(followup, "TeacherCameraEnv", lambda *a, **kw: nullcontext(env))
+    collected, fitted = [], []
+
+    def collect(env, expert, checkpoint, block, seed):
+        collected.append((seed, block))
+        return (demo, demo, demo), []
+
+    def fit(checkpoint, base, accumulated, seed, dest):
+        fitted.append(seed)
+
+    monkeypatch.setattr(followup, "collect", collect)
+    monkeypatch.setattr(followup, "fit", fit)
+    monkeypatch.setattr(followup, "evaluate", lambda track, path: path.name)
+    out = tmp_path / "out"
+    root = str(tmp_path)
+    inputs = ["--data", root, "--teacher", "teacher", "--study", root, "--out", str(out)]
+    followup.tyro.cli(followup.pilot, args=inputs + args)
+    report = json.loads((out / "summary.json").read_text())
+    assert (report["seed"], report["parent_seed"], report["eval_seed"]) == (start, 101, 999)
+    assert collected == [(start, 64), (start + 1, 96), (start + 2, 128)]
+    assert fitted == [r["seed"] for r in report["rounds"]] == [start, start + 1, start + 2]
+    assert report["results"] == {"parent": "dagger-3.pt", "final": "block-128.pt"}

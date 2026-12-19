@@ -33,7 +33,7 @@ runtime.
 For a local documentation preview, use `just docs-serve` (or `just docs-serve 8769`).
 `just docs-build` checks the static site, search and Markdown exports without deploying.
 
-**[Learn RL by racing](https://daviddwlee84.github.io/kartsim-gym/learn/)**
+[Research tree and milestones](docs/roadmap.md) · **[Learn RL by racing](https://daviddwlee84.github.io/kartsim-gym/learn/)**
 connects twelve short lessons, worked examples, primary references and the
 [measured experiments](docs/index.md). For a new run, follow the
 [linked-note pattern](docs/research/note-pattern.md).

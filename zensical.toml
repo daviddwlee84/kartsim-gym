@@ -6,6 +6,7 @@ docs_dir = "docs"
 site_dir = "site"
 nav = [
   { "Research log" = "index.md" },
+  { "Roadmap and milestones" = "roadmap.md" },
   { "For new players" = [
       { "Your first race" = "guide/first-race.md" },
       { "Technique glossary" = "techniques.md" },

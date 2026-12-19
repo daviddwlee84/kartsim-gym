@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- A [research tree](docs/roadmap.md) linking milestones, parked experiments,
+  open questions and acceptance criteria to their evidence.
+
 - Linked RL curriculum with a learning map, worked exercises, links to original
   papers and automatic reverse citations from experiments (`just lesson-links`).
 - Camera-only block-mixed DAgger, image retrieval controls and a cross-study

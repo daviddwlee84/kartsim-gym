@@ -4,6 +4,8 @@ Imagine you nudge the steering wheel for a quarter of a second. The car is now o
 
 Start with [one right-hand bend](../guide/first-race.md) if you are new to KartRider. No driving experience is required. The examples use the same simulator and terminology as the [research log](../index.md).
 
+[Follow the research tree](../roadmap.md) to see what has been tried, what was ruled out and what is still open.
+
 ## Pick a question
 
 | I want to understand… | Read these methods | Check the evidence |

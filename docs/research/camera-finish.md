@@ -27,6 +27,13 @@ The first driver is a nearest-neighbour lookup, **not a neural network**. At eve
 
 Seconds denote a finish; metres denote progress at failure. In both successful runs, **3,272 of 3,272** histories matched exactly. The whole action sequence matched the sampled training run `race-1.npz`. Removing the greedy demonstration did not remove that race. All eight disturbed runs failed. An image-only interface did not prevent memorisation.
 
+**Remove the actual match.** We then excluded `race-1` by both RGB and
+action digest. With 6,477 training rows left, neither tie rule finished clean
+(401 and 437 m). All four disturbed conditions also failed. After the eight
+forced actions, none of the 2,855 subsequent image windows in those four runs
+matched exactly. This result is about the retrieval policy, not a failure of
+DAgger. Six conditions at a fixed start are not six random replications.
+
 ## What changed when the student drove longer blocks?
 
 The [first DAgger study](distillation.md#matched-data-expansion-dagger-vs-more-teacher-driving) switched drivers by coin flip at each decision. In this pilot the student drives uninterrupted for 64, 96, then 128 decisions in successive rounds. A greedy state teacher gets 32 decisions between blocks. The teacher labels pre-action states; sampled launch prefixes are excluded from new targets. At test time the student drives alone.
@@ -37,8 +44,25 @@ Our starting point was the strongest clean parent of the three earlier DAgger ru
 |---|---:|---:|---:|
 | Original seed-101 DAgger | 3,078 m | 230 m | No change |
 | Block-mixed pilot, first seed 601 | 7,282 m | 7,188 m | 1,505 m |
+| Repeat, first seed 701 | 4,359 m | 1,132 m | No change |
+| Repeat, first seed 801 | 658 m | 4,392 m | 3,612 m |
+| Repeat, first seed 901 | 3,801 m | 2,864 m | 656 m |
 
-The pilot ended `stuck` on clean and left, and `noProgress` on right. **None finished.** The two mixed-control finishes while collecting examples are not student finishes. Multiple changes were introduced together; this comparison cannot isolate steering loss, block duration or extra training alone.
+The first pilot ended `stuck` on clean and left, and `noProgress` on right.
+We fixed three more start seeds before repeating the same schedule. Each
+row uses its last checkpoint and three successive round seeds. **No clean
+run finished (0/4); none of the eight override runs finished either.** The
+701 right override was a no-op. Median clean terminal progress was 4,080 m,
+and three of four exceeded the shared parent. This is promising, not stable:
+the best and worst clean runs differ by more than 6.6 km. Seed 999 selects
+the Gym reset, not an independently randomised simulator start.
+
+**Decision:** keep the closed-loop training method, but do not buy a larger
+run of this exact recipe yet. Separate the effect of steering weight from
+block duration, log why the last kilometre fails, and reserve new perturbations
+for confirmation. See the [acceptance criteria](../roadmap.md#next).
+
+The two mixed-control finishes while collecting examples are not student finishes. Multiple changes were introduced together; this comparison cannot isolate steering loss, block duration or extra training alone.
 
 ## One neural finish after an intervention
 
@@ -58,11 +82,14 @@ Use the inputs from the [distillation pilot](distillation.md), the final student
 
 ```bash
 just visual-retrieval --data runs/demos-v1 --out runs/retrieval
+just visual-retrieval --data runs/demos-v1 --out runs/leave-out --leave-out-matched
 just dagger-followup --data runs/demos-v1 --teacher runs/pack-dagger/init.pt \
   --study runs/study101 --out runs/block-601 --seed 601
 just replica-panel --pair runs/study101 runs/panel101 --pair runs/study201 runs/panel201 \
   --pair runs/study301 runs/panel301 --out runs/panel-summary.json
 ```
+
+Repeat `just dagger-followup` with `--seed 701`, `801` and `901` and separate output directories.
 
 **Exercise:** why is the first row of the visual memory table faster than the block-mixed pilot? It is not meaningful to compare their times: one finished and the other did not. First ask [which outcomes count](../learn/evaluation.md), then decide whether to invest in [better training data](../learn/dagger.md) or [verified recovery](../learn/recovery.md).
 
