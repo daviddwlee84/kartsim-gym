@@ -135,4 +135,23 @@ def test_gate_requires_matched_deadlines_and_all_strata(rt):
 def test_cpu_stop(rt, monkeypatch):
     monkeypatch.setattr(rt.lag.ld, "cpu_seconds", lambda: 161)
     with pytest.raises(TimeoutError):
-        rt.guard(time.monotonic())
+        rt.guard(time.monotonic(), 0)
+
+
+@pytest.mark.parametrize(("at", "n"), [(240, 5), (400, 5), (800, 1)])
+def test_registered_delays_at_release(rt, at, n):
+    assert rt.pending_at_release(at) == n
+    tape = [(0, 1, 0, 0, 0)] * 1000
+    out, changed = rt.override(tape, "right", at)
+    assert changed == 8 and out[:at] == tape[:at] and out[at + 8 :] == tape[at + 8 :]
+    with pytest.raises(ValueError, match="unregistered"):
+        rt.pending_at_release(350)
+
+
+def test_previous_process_cpu_not_charged_to_new_drive(rt, trial, monkeypatch):
+    monkeypatch.setattr(rt.lag.ld, "cpu_seconds", lambda: 500.0)
+    _, row = trial(left, ())
+    assert row["steps"] == 400
+    rt.guard(time.monotonic(), 500.0)
+    with pytest.raises(TimeoutError, match="CPU reserve"):
+        rt.guard(time.monotonic(), 339.0)

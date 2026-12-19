@@ -275,6 +275,17 @@ def test_only_new_flat_actor_and_separate_home(
     assert len(result["comparisons"]["sixteen"]["gained"]) == 58
     assert result["home"][score.MODEL]["verified_actions_sha256"]
     assert result["rows_sha256"] == score.file_sha256(out / "rows.json")
+    from exposure_report import verify
+
+    assert verify(root, folder, out, groups, hashes) == result
+    for key, replacement in [("training_seed", 151), ("metrics", {}), ("pair_pass", False)]:
+        write(out / "summary.json", {**result, key: replacement})
+        with pytest.raises(ValueError, match=r"protocol|summary"):
+            verify(root, folder, out, groups, hashes)
+    write(out / "summary.json", result)
+    (out / f"{score.BASE[0]}-{score.MODEL}.json").unlink()
+    with pytest.raises(ValueError, match="replay"):
+        verify(root, folder, out, groups, hashes)
 
 
 @pytest.mark.parametrize(("lost", "arm"), [("road0", "eight"), ("road1", "sixteen")])

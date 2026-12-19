@@ -306,6 +306,10 @@ ground-loss *ARGS:
 recovery-transfer *ARGS:
     uv run --extra torch python scripts/recovery_transfer.py {{ARGS}}
 
+# Recompute all recovery timing gates against identical donor histories.
+recovery-report *ARGS:
+    uv run --extra torch python scripts/recovery_report.py {{ARGS}}
+
 # Double the sixteen-source exposure under the fixed scratch protocol.
 exposure *ARGS:
     uv run --extra torch python scripts/exposure.py {{ARGS}}
@@ -314,9 +318,17 @@ exposure *ARGS:
 exposure-score *ARGS:
     uv run --extra torch python scripts/exposure_score.py {{ARGS}}
 
+# Verify all three equal-exposure studies and recompute paired scores.
+exposure-report *ARGS:
+    uv run --extra torch python scripts/exposure_report.py {{ARGS}}
+
 # Train short two-kart pursuit episodes with a frozen rival.
 challenge-train *ARGS:
     uv run --extra torch python scripts/challenge_train.py {{ARGS}}
+
+# Compare closing-start adapters with the exact prior matchups.
+challenge-report *ARGS:
+    uv run --extra torch python scripts/challenge_report.py {{ARGS}}
 
 # Verify pre-action drop signals on the frozen difficult-road draws.
 fall-warning *ARGS:

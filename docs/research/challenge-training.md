@@ -51,4 +51,10 @@ an advantage over masking and presence-only on identical opportunities.
 just challenge-train --init "$EIGHT_142" --trainer "$SINGLE_141" --out runs/close-train
 just pace-score --challenge --study runs/close-train --out runs/close-score
 just pace-score --challenge --forks --study runs/close-train --out runs/close-forks
+just challenge-report --score runs/close-score --forks runs/close-forks --out runs/close-report
 ```
+
+The report verifies the original ordinary-training full races and matched
+windows at `runs/r15-pace-score` and `runs/r15-pace-forks`. The same opponents,
+seats, input histories and final adapter digests must be used for the two new
+evaluations. A new output path is required on every run.
