@@ -19,7 +19,7 @@ ARMS = {"control": [1e-4, 0.01], "slow": [3e-5, 0.01], "quiet": [1e-4, 0.002]}
 def audit(study, seed, expected):
     plan = json.loads((study / "plan.json").read_text())
     report = json.loads((study / "summary.json").read_text())
-    if plan != {**expected, "seed": seed} or set(report) != set(ARMS):
+    if plan != {**expected, "seed": seed} or set(report) != set(expected.get("arms", ARMS)):
         raise ValueError("plan mismatch or missing arm")
     paths = {}
     for name, row in report.items():
@@ -35,11 +35,15 @@ def audit(study, seed, expected):
             or training["decisions_by_track"] != dict.fromkeys(plan["training"], 32768)
         ):
             raise ValueError("invalid checkpoint or training budget")
+        if expected.get("schema") == "road-anchor-v1" and row["kl_updates"] != (
+            512 if name == "anchor" else 0
+        ):
+            raise ValueError("invalid KL updates")
         paths[f"{name}-{seed}"] = path
     return paths
 
 
-def score(init: Path, studies: tuple[Path, Path], visits: Path, out: Path):
+def score(init: Path, studies: tuple[Path, ...], visits: Path, out: Path, anchor: bool = False):
     import torch
     from novel_roads import drive, freeze
     from road_diversity import ADDED, BASE, DEV, PARENT
@@ -68,8 +72,27 @@ def score(init: Path, studies: tuple[Path, Path], visits: Path, out: Path):
         "development": list(DEV + EXTRA),
         "arms": ARMS,
     }
+    seeds = (91, 92)
+    if anchor:
+        from anchor_study import BATCH, DEMOS, WEIGHT
+
+        seeds = (101, 102, 103)
+        expected.update(
+            schema="road-anchor-v1",
+            hashes={t: hashes[t] for t in BASE + ADDED},
+            arms={"control": 0.0, "anchor": WEIGHT},
+            batch=BATCH,
+            demos=list(DEMOS),
+        )
+        donors = [json.loads((folder / "donors.json").read_text()) for folder in studies]
+        if (
+            not donors
+            or any(d != donors[0] for d in donors)
+            or set(donors[0]["races"]) != set(DEMOS)
+        ):
+            raise ValueError("inconsistent demonstrations")
     paths = {}
-    for folder, seed in zip(studies, (91, 92), strict=True):
+    for folder, seed in zip(studies, seeds, strict=True):
         paths.update(audit(folder, seed, expected))
     out.mkdir(parents=True, exist_ok=False)
     freeze(

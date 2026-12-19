@@ -4,6 +4,7 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Follow-up controls:** [59 development directions](research/fold-audit.md) passed metadata screening only. [Village R05](research/donor-recovery.md) recovered locally in 9/9 effective interventions but finished only 3/9. [Braking](research/approach-probe.md) lost every previous local crossing on Village R13. [Identical passing opportunities](research/pass-forks.md) produced one clean pass in twenty under each peer condition.
 - **Paired PPO updates:** [lower LR](research/road-updates.md) finished 6/16 and 3/16 versus 6/16 and 1/16 for controls. It finished Village R05 once, not consistently. Neither change passed both seeds.
 - **Generalist:** [voting](research/road-vote.md) lost both parent finishes. Even [perfect whole-race selection](research/road-portfolio.md) covers only six of eleven layouts. [Home pace](research/selection-audit.md) did not identify the strongest driver. [Shared stopping points](research/road-clusters.md) did not imply [shared first stalls](research/stall-trace.md).
 - **Duels:** [matched 1v1 training](research/matched-duels.md) yielded 18/24 wins with peer information vs 17/24 in each control, with higher contact counts. Do not promote this recipe.

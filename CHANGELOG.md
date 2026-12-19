@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Optional PPO actor penalty and successful-trajectory rehearsal study, grouped
+  road admission audit, steering and speed probes, and matched passing forks.
+
 - Evidence-ranked research queue, dependency gates, offline portfolio probes,
   stopping-point and selection audits, and frozen action voting.
 
