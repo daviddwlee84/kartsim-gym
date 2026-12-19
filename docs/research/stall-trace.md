@@ -42,6 +42,24 @@ check the actual local pin, not a newer remote revision.
    a physical obstacle from missing evidence. Related policies and post-selected
    endpoints are not independent validation.
 
+## Measured: do not trigger targeted training
+
+All 14 prior outcomes reproduced, 13,822 synchronized observations were
+checked and there were no rescues. Of the six China R06 drivers in the original
+terminal window, only the parent showed a qualifying first stall. It peaked
+and first stalled at **500.43 m**, rolled back 37.52 m, then ended at 462.91 m.
+The other five did not supply a qualifying window. They do not count as
+positive evidence for a common obstacle.
+
+On Village R13 all four members first stalled within 514.60–515.84 m. Their
+location and heading passed the spatial test, but no group met the mapped
+feature gate. Neither road qualifies. A new approach-speed test could be
+informative; it would not retroactively change these thresholds. A missing
+mapped match does not establish the absence of a real collision.
+
+One sequential worker used 40.57 CPU seconds. Local summary SHA256
+`a0b47f92adf63fb9c289bffa6bdc16c17177cb58f6e26ebf6181495ffb097c32`.
+
 ## Run locally
 
 Use a prepared private R7 workspace with its cached maps and trusted original

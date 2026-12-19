@@ -25,6 +25,39 @@ starts, deterministic feedback and seed 999. Report every parent finish
 lost alongside new gains. To advance, improve primary coverage relative to
 control on both seeds, lose no additional parent finishes and retain home.
 
+## Results: neither change clears both seeds
+
+The parent completed 4/16 development and 2/8 added training roads, and
+finished home in 109.536 s. Gains and losses below are relative to the parent
+on the 16 development roads only. The comparison for promotion is against
+the same-seed control, not against the other seed.
+
+| Seed | Arm | Development / 16 | Gained | Lost | Added / 8 | Home (s) |
+|---|---|---:|---:|---:|---:|---:|
+| 91 | Control | 6 | 3 | 1 | 1 | 118.448 |
+| 91 | Slow | 6 | 3 | 1 | 1 | 111.824 |
+| 91 | Quiet | 3 | 1 | 2 | 2 | 118.688 |
+| 92 | Control | 1 | 0 | 3 | 0 | 111.616 |
+| 92 | Slow | 3 | 0 | 1 | 1 | 111.168 |
+| 92 | Quiet | 4 | 1 | 1 | 2 | DNF |
+
+Slow improved over control on one seed and tied the other. Its seed-91
+finish on `village_R05` (164.704 s, 5,147 decisions) is notable because all
+seven earlier drivers failed there. But it lost `wkc_R02`, while Control
+lost `mine_R04`. Seed 92 Slow gained no roads; its advantage was retention.
+Quiet retained both previously solved added roads on both seeds, but seed 92
+failed home at 2,327.646 m (`noProgress`). Do not promote either recipe.
+Test preservation during training, not just selection by total finishes.
+
+**Audit.** 3,145,728 training decisions across six arms. Both jobs returned
+success markers. Input and final checkpoint digests, per-road budgets and
+all 11 prior parent controls matched. The local panel included 175 starts:
+42 finishes verified by complete JS action replay, 96 `noProgress`, 26 `stuck`,
+11 `fell`. Summary SHA256
+`b47799c5ae23751bcceb5279d6fdad0910be5e45433003a0b665ac5a8ea36406`.
+The two successful wrappers took 630.9 and 761.1 seconds in parallel, including
+setup and transfers. They are not two independent evaluations of fresh roads.
+
 ## Reproduce
 
 On pin `6c631c8`, use a prepared native workspace with the 21 R6 layouts,

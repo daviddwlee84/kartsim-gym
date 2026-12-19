@@ -235,6 +235,16 @@ learning=4
 cost=2
 gate='Reduce approach speed at matched prefixes and improve progress without external resets.'
 
+[ideas.village-donor]
+title='Check the new Village R05 finish under steering disturbances'
+lane='local'
+after=['updates']
+impact=4
+feasibility=4
+learning=4
+cost=2
+gate='Recover on both sides before accepting this trajectory as a robust teacher.'
+
 [[evidence]]
 id='first'
 result='pass'
@@ -297,3 +307,10 @@ result='negative'
 page='stall-trace'
 finding='Only one of six China R06 clustered endpoints had a qualifying first stall. Village R13 had four similar entries, but a common wall was not established.'
 adjust={approach=2}
+
+[[evidence]]
+id='updates'
+result='mixed'
+page='road-updates'
+finding='Slow tied control on seed 91 and gained two finishes on 92. Quiet lost home. Neither cleared both seeds; prioritize preservation during training.'
+adjust={rehearsal=3,village-donor=1}
