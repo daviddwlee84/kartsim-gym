@@ -58,3 +58,48 @@ The report verifies the original ordinary-training full races and matched
 windows at `runs/r15-pace-score` and `runs/r15-pace-forks`. The same opponents,
 seats, input histories and final adapter digests must be used for the two new
 evaluations. A new output path is required on every run.
+
+## Results: more wins, no clean conversion advantage
+
+The six learners each received 16,384 learning decisions and 512 optimizer
+steps. Their 98,304 combined learning decisions excluded 653,568 replay
+steps. The CPU wrapper took 1,332.1 s including setup and transfers. All
+54 challenge-evaluation races finished with both cars and no ties.
+
+| Challenge arm | Wins / 18 | Contact ticks | Following / behind | Draft bursts | Clean passes | Clean retentions |
+|---|---:|---:|---:|---:|---:|---:|
+| Blind | 4 | 337 | 2,831 / 9,302 | 66 | 0/35 | 3/5 |
+| Visible | 5 | 216 | 3,680 / 9,370 | 69 | 0/29 | 6/11 |
+| Masked at test | 4 | 416 | 2,939 / 8,867 | 60 | 2/28 | 3/4 |
+
+In the ordinary visible baseline the focal driver won 1/18 with 224 contact
+ticks and one DNF. With challenge training it won 5/18 with 216 contact ticks
+and no DNF. Behavior totals from free races use 14 common setups in the old
+panel and 18 in the new one. Different opportunity counts prevent interpreting
+these as matched pass conversions. Following on the new panel occupied 39.3%
+of eligible visible decisions vs 30.4% blind and 33.1% masked. This describes
+position, not intent.
+
+### Same closing windows
+
+The two evaluations used the same 11 blind-driver prefixes across three
+training seeds, 33 matched opportunities per observation condition. These
+are 11 different histories, not 33 independent opponents. Of 19 available
+setups, the fixed three-per-grid cap omitted eight. The visible, presence-only
+and masked branches each converted **0/33** cleanly. They recorded 29, 42
+and 30 contact ticks respectively, with 18 interrupted windows per condition
+retained as failures and no short windows. The previous ordinary visible
+result was also 0/33, with 71 contact ticks. Fewer contacts alone cannot pass
+the conversion gate.
+
+| Rival | Ordinary → challenge visible wins | Full-race contacts | Clean passes on matched windows |
+|---|---:|---:|---:|
+| Eight 141 | 0 → 2 | 36 → 25 | 0/6 → 0/6 |
+| Single 143 | 0 → 2 | 105 → 75 | 0/9 → 0/9 |
+| Eight 143 | 1 → 1 | 83 → 116 | 0/18 → 0/18 |
+
+Both the training and perception gates failed. Contacts increased against
+Eight 143, and the observed increase in wins does not show that the actor
+used peer geometry to pass. Training replayed only two closing histories.
+Before another run, test whether the frozen windows admit clean conversions
+under an independent positive control. Do not tune on the evaluation branches.
