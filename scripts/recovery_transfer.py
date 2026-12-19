@@ -34,9 +34,9 @@ CUTOFF = "tape_exhausted"
 PROTOCOL = Path("docs/research/recovery-transfer.md")
 
 
-def guard(start):
+def guard(start, cpu_origin):
     # RUSAGE_CHILDREN excludes the open single-threaded server until close.
-    if lag.ld.cpu_seconds() + time.monotonic() - start >= BUDGET - 5:
+    if lag.ld.cpu_seconds() - cpu_origin + (time.monotonic() - start) >= BUDGET - 5:
         raise TimeoutError("CPU reserve reached")
 
 
@@ -50,8 +50,10 @@ def override(tape, side, offset=OFFSET):
 
 
 @torch.inference_mode()
-def drive(env, start, policy=None, tape=(), offset=OFFSET):
+def drive(env, start, policy=None, tape=(), offset=OFFSET, *, cpu_origin=None):
     """A live arm takes only a prefix; a fixed arm never calls a policy."""
+    if cpu_origin is None:
+        cpu_origin = lag.ld.cpu_seconds()
     release = offset + WIDTH
     line, check = lag.ad.Actuator(), lag.ld.QueueCheck()
     changes = dict(PROFILE)
@@ -64,7 +66,7 @@ def drive(env, start, policy=None, tape=(), offset=OFFSET):
     i = 0
     while i < len(tape) or policy is not None:
         if i % 128 == 0:
-            guard(start)
+            guard(start, cpu_origin)
         command = tape[i] if i < len(tape) else tuple(map(int, policy(obs[None])[0]))
         target = changes.get(i, target)
         applied = line.apply(command, target)
@@ -189,6 +191,7 @@ def run(
     offset: int = OFFSET,
 ):
     """Audit the scratch studies and freeze the full design before any start."""
+    cpu_origin = lag.ld.cpu_seconds()
     pending = pending_at_release(offset)
     torch.set_num_threads(1)
     torch.set_num_interop_threads(1)
@@ -231,7 +234,7 @@ def run(
 
                 def trial(driver, prefix, track=track, kart=kart):
                     start = time.monotonic()
-                    guard(start)
+                    guard(start, cpu_origin)
                     with KartSimEnv(
                         track,
                         config=EnvConfig(kart=kart),
@@ -241,7 +244,7 @@ def run(
                         engine_fallback=False,
                         auto_setup=False,
                     ) as env:
-                        return drive(env, start, driver, prefix, offset)
+                        return drive(env, start, driver, prefix, offset, cpu_origin=cpu_origin)
 
                 tape, donor = trial(policy, ())
                 cell = {"seed": seed, "track": track, "kart": kart, "donor": donor}
@@ -250,11 +253,13 @@ def run(
                     row = {**cell, "side": side, **fork(trial, policy, tape, donor, side, offset)}
                     freeze(out / f"slot-{len(rows):02}.json", row)
                     rows.append(row)
-            print(len(rows), "slots", round(lag.ld.cpu_seconds(), 2), "CPU s", flush=True)
+            print(
+                len(rows), "slots", round(lag.ld.cpu_seconds() - cpu_origin, 2), "CPU s", flush=True
+            )
         report = score(rows)
     except TimeoutError:
         report = {"gate": "incomplete", "completed_slots": len(rows), "planned_slots": 36}
-    report.update(cpu_s=lag.ld.cpu_seconds(), plan_sha256=plan)
+    report.update(cpu_s=lag.ld.cpu_seconds() - cpu_origin, plan_sha256=plan)
     freeze(out / "summary.json", report)
     print(report)
 
