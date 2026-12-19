@@ -545,6 +545,36 @@ learning=5
 cost=3
 gate='Verify ground state independently, then show actionable advance warning before actual departure across seeds.'
 
+[ideas.release-recovery]
+title='Compare raw feedback and fixed playback after steering interference under changing lag'
+lane='local'
+after=['scratch-recovery']
+impact=5
+feasibility=4
+learning=5
+cost=2
+gate='More common-deadline live than fixed finishes for each actor and each steering direction among effective cases with finishing donors.'
+
+[ideas.release-replication]
+title='Replicate the feedback comparison at different perturbation times'
+lane='local'
+requires=['release-recovery']
+impact=5
+feasibility=4
+learning=5
+cost=2
+gate='Retain a feedback advantage at each new timing and report all originally failed donors.'
+
+[ideas.reset-cause]
+title='Classify forced reset causes separately from ordinary jump landings'
+lane='local'
+after=['ground-loss']
+impact=5
+feasibility=3
+learning=4
+cost=3
+gate='Independently identify the reset condition on all eight pilot runs before any braking test.'
+
 [[evidence]]
 id='first'
 result='pass'
@@ -837,3 +867,17 @@ result='negative'
 page='fall-warning'
 finding='All 192 runs reproduced. Only 15/108 falls showed a warning 64–96 decisions before termination, and all seven finishes triggered at some point. The first irreversible departure is not isolated.'
 adjust={ground-loss=3}
+
+[[evidence]]
+id='ground-loss'
+result='mixed'
+page='ground-loss'
+finding='Wheel contact was aligned on 68,811 decisions. No low-height rescue qualified, so the actual departure time remains unresolved.'
+adjust={reset-cause=2}
+
+[[evidence]]
+id='release-recovery'
+result='pass'
+page='recovery-transfer'
+finding='With finishing donors, live feedback won 13/22 by the shared deadline and finished all 22 eventually vs 0 fixed. Only 1/7 with failed donors finished.'
+adjust={release-replication=2}

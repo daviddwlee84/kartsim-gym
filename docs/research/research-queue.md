@@ -6,7 +6,8 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 | ID | State | Score (adjustment) | Lane | Hypothesis or task | Advance only if |
 |---|---|---:|---|---|---|
-| `ground-loss` | ready | 9.67 (+3) | local | Align drop alerts to first loss of ground and matched non-events | Verify ground state independently, then show actionable advance warning before actual departure across seeds. |
+| `release-replication` | ready | 14.5 (+2) | local | Replicate the feedback comparison at different perturbation times | Retain a feedback advantage at each new timing and report all originally failed donors. |
+| `reset-cause` | ready | 8.33 (+2) | local | Classify forced reset causes separately from ordinary jump landings | Independently identify the reset condition on all eight pilot runs before any braking test. |
 | `equal-exposure` | ready | 8.25 (+2) | colab | Separate total budget from per-road exposure in the sixteen-road comparison | Improve weakest-fold and direction coverage without giving up hard-road finishes; report extra decisions explicitly. |
 | `vote-trace` | ready | 8.0 (+0) | local | Locate sustained steering disagreement on the three vote flips | A matched, short controller swap changes a full-race outcome on at least two roads. |
 | `challenge-training` | ready | 7.0 (+2) | colab | Train on closing opportunities and verify conversion at matched gaps | Increase clean passes against each held-out rival without excess DNFs or contacts. |
@@ -20,6 +21,8 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [release-recovery](recovery-transfer.md) (pass): With finishing donors, live feedback won 13/22 by the shared deadline and finished all 22 eventually vs 0 fixed. Only 1/7 with failed donors finished. Priority: release-replication +2.
+- [ground-loss](ground-loss.md) (mixed): Wheel contact was aligned on 68,811 decisions. No low-height rescue qualified, so the actual departure time remains unresolved. Priority: reset-cause +2.
 - [fall-analysis](fall-warning.md) (negative): All 192 runs reproduced. Only 15/108 falls showed a warning 64–96 decisions before termination, and all seven finishes triggered at some point. The first irreversible departure is not isolated. Priority: ground-loss +3.
 - [scratch-diversity](source-scale.md) (pass): Sixteen won the three fixed-budget pairs at 74/177 vs 68/177, but lost 22 finishes, regressed on code 2 and completed no code 6. A separate 192-draw probe had 108 falls. Priority: equal-exposure +2, fall-analysis +3.
 - [pace-learning](pace-grid.md) (negative): Visible peer features changed 5,136 proposals but yielded 1/18 wins and 0/33 clean passes from common prefixes. Prioritize challenge training. Priority: challenge-training +2.

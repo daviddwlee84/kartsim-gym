@@ -4,6 +4,7 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **R17 controls:** [live feedback](research/recovery-transfer.md) finished 22/22 effective overrides from finishing donors vs 0/22 fixed, but only 1/7 after failed donors. [Wheel contact](research/ground-loss.md) did not identify a physical fall cause. See the [equal-exposure](research/equal-exposure.md) and [closing-gap](research/challenge-training.md) protocols.
 - **Drop warning:** [replaying all 192 hard-road samples](research/fall-warning.md) found an early center-ray warning in 15/108 falls. Every successful run also alerted at some point. The rule is not a validated avoidance trigger.
 - **Ensemble:** [three independent Eight actors](research/scratch-screen.md#independent-model-averaging) finished 25/59 when averaged, below the 28/59 individual reference.
 - **Follow-ups:** [changing delay](research/scratch-recovery.md) yielded 43/54 finishes with or without continuous compensation. Holding observations briefly at either of two times rescued the same two starts. With [solo-pace matched rivals](research/pace-grid.md), peer masking changed 5,136 proposals but all three modes made 0/33 clean passes on matched prefixes. [Eight vs sixteen from scratch](research/source-scale.md#fixed-budget-results) improved from 68/177 to 74/177 at fixed worker layout. Sixteen finished one code 5 direction but still none at code 6.

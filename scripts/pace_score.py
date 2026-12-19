@@ -58,11 +58,11 @@ def summarize(rows, seeds=SEEDS, rivals=RIVALS):
     return result
 
 
-def models(study, base, shape):
+def models(study, base, shape, *, challenge=False):
     plan = json.loads((study / "plan.json").read_text())
     hashes = json.loads((study / "summary.json").read_text())
     if (
-        plan["schema"] != "pace-train-v1"
+        plan["schema"] != ("challenge-train-v1" if challenge else "pace-train-v1")
         or plan["base"] != BASE
         or plan["trainer"] != TRAINER_SHA
         or plan["pin"] != KARTSIM_COMMIT
@@ -70,6 +70,10 @@ def models(study, base, shape):
         or set(hashes) != {f"{s}-{k}" for s, k in product(SEEDS, ("visible", "blind"))}
     ):
         raise ValueError("unexpected pace training plan")
+    if challenge:
+        from challenge_train import validate_starts, validate_updates
+
+        validate_starts(plan)
     adapters = {}
     for seed, arm in product(SEEDS, ("visible", "blind")):
         name = f"{seed}-{arm}"
@@ -88,6 +92,10 @@ def models(study, base, shape):
             or meta["reward_scale"] != 1
         ):
             raise ValueError("unexpected adapter controls")
+        if challenge:
+            validate_updates(meta, plan)
+        elif meta.get("challenge"):
+            raise ValueError("unexpected challenge adapter")
         checked(path, hashes[name])
         model = load_adapter(path, base, meta["parent_sha256"], shape)
         if model.blind != (arm == "blind"):
@@ -140,7 +148,7 @@ def evaluate_forks(env, base, opponents, adapters, out):
     print(report["all"], setups)
 
 
-def run(study: Path, out: Path, forks: bool = False):
+def run(study: Path, out: Path, forks: bool = False, challenge: bool = False):
     torch.set_num_threads(1)
     ws = runtime.workspace((HOME,), auto_setup=False, allow_node_download=False)
     actors, paths = inputs(Path("runs"), file_sha256(ws.track_file(HOME)))
@@ -158,7 +166,7 @@ def run(study: Path, out: Path, forks: bool = False):
     out.mkdir(parents=True, exist_ok=False)
     with PackEnv(track=HOME, racers=2, collisions=True, slipstream=True, workspace=ws) as env:
         state, _ = env.reset(seed=999)
-        adapters, hashes = models(study, base, state["peers"].shape[1:])
+        adapters, hashes = models(study, base, state["peers"].shape[1:], challenge=challenge)
         freeze(
             out / "plan.json",
             {
@@ -167,6 +175,7 @@ def run(study: Path, out: Path, forks: bool = False):
                 "rivals": RIVALS,
                 "adapters": hashes,
                 "forks": forks,
+                "challenge": challenge,
                 "max_windows_per_grid": 3,
                 "seed": 999,
                 "gate": "visible beats blind and masked on wins and clean pass rate without extra contact or DNF",
