@@ -345,6 +345,16 @@ learning=4
 cost=2
 gate='Gain completions under changed lag without losing clean or fixed-lag rescues.'
 
+[ideas.contact-cost]
+title='Test a contact cost with the original own-progress objective'
+lane='colab'
+after=['relative']
+impact=4
+feasibility=4
+learning=4
+cost=3
+gate='Fewer contact ticks without reducing wins or clean pass conversion on matched opponents.'
+
 [[evidence]]
 id='first'
 result='pass'
@@ -507,3 +517,10 @@ result='negative'
 page='mirror-probe'
 finding='Under two changing delays the parent finished 16/30, reflection 15/30. All three losses were on home. Fixed-lag gains alone are insufficient.'
 adjust={delay=2}
+
+[[evidence]]
+id='relative'
+result='negative'
+page='relative-duels'
+finding='Relative visible won 18/24 versus 19/24 with own progress, with 202 extra contact ticks and no extra clean passes. Keep own progress as control.'
+adjust={contact-cost=1}

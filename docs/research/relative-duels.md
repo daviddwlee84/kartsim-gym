@@ -37,3 +37,41 @@ for seed in 111 112 113; do
     just relative-duels --init "$EXPERT" --trainer single-1.pt --rivals runs/rivals --seed "$seed" --out "runs/relative-$seed"
 done
 ```
+
+## Result: do not promote relative progress
+
+Both cars finished all 144 races, with no ties. Each row below covers three
+training seeds × four rivals × two starting positions. Challenges and threats
+are measured on the same 24 setups; opportunity counts still vary by behavior.
+
+| Training reward | Observation | Wins / 24 | Contact ticks | Clean passes | Clean retentions |
+|---|---|---:|---:|---:|---:|
+| Own | Blind | 17 | 1,625 | 1/37 | 37/50 |
+| Own | Visible | 19 | 1,624 | 3/30 | 40/49 |
+| Own | Masked at test | 14 | 1,480 | 4/55 | 43/57 |
+| Relative | Blind | 15 | 1,527 | 0/51 | 48/67 |
+| Relative | Visible | 18 | 1,826 | 3/47 | 43/52 |
+| Relative | Masked at test | 17 | 1,584 | 3/37 | 46/56 |
+
+| Visible seed | Own / relative wins | Own / relative clean passes | Own / relative contacts |
+|---|---:|---|---:|
+| 111 | 6 / 6 | 1/7 vs 2/16 | 677 / 535 |
+| 112 | 7 / 7 | 1/18 vs 1/20 | 530 / 588 |
+| 113 | 6 / 5 | 1/5 vs 0/11 | 417 / 703 |
+
+The relative visible actor won no more races for any seed. It made the same
+number of clean passes in more opportunities (6.38% vs 10.00%) and accumulated
+202 more contact ticks. Own visible beat its test-time mask on aggregate wins
+but had more contact ticks too. Neither comparison identifies deliberate
+passing, drafting or defense. Keep the original reward as the control.
+These opponents and the single road are familiar development conditions.
+
+The 12 runs used 196,608 learner decisions. The two CPU wrappers took 1,738.5 s
+and 768.2 s in parallel, including setup, evaluation and transfer. Successful
+return markers, parent, trainer and rival identifiers, final hashes and per-run
+budgets were checked against the original matched-duel inputs. Recompute the
+six-arm intersection and counts from the local reports:
+
+```bash
+just relative-report --studies runs/relative-111 runs/relative-112 runs/relative-113 --reference runs/r8-duels-a/out/duels/plan.json --out runs/relative-report
+```
