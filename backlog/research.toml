@@ -435,6 +435,26 @@ learning=5
 cost=2
 gate='Gain more autonomous and post-contact finishes than matched clean training for each seed.'
 
+[ideas.paired-scratch]
+title='Repeat parent-free single vs eight with paired initialization seeds'
+lane='colab'
+requires=['scratch-screen']
+impact=5
+feasibility=4
+learning=5
+cost=3
+gate='Improve direction completion and weakest-fold coverage across at least three paired seeds.'
+
+[ideas.pace-rivals]
+title='Build a separate rival pool matched to focal solo pace before evaluating tactics'
+lane='colab'
+after=['cost-replicas']
+impact=4
+feasibility=3
+learning=5
+cost=4
+gate='Use an advance solo pace band and require clean exposure against each independent rival.'
+
 [[evidence]]
 id='first'
 result='pass'
@@ -649,3 +669,29 @@ result='negative'
 page='learned-delay'
 finding='A lead actor trained on a clean trajectory finished 7/10 switching races versus 8/10 for continuous forecast. Train on the perturbed distribution next.'
 adjust={on-policy-delay=2}
+
+[[evidence]]
+id='on-policy-delay'
+result='negative'
+page='lag-rollout'
+finding='Two paired seeds each used 524,288 decisions per arm. Dynamic-lag PPO tied ordinary PPO at 27/40 switching starts, with opposite seed effects. This tests online PPO reward, not privileged correction labels.'
+
+[[evidence]]
+id='lag-forks'
+result='mixed'
+page='lag-rollout'
+finding='Both ordinary continuations finished 9/9 autonomous delayed starts. Freezing fresh observations cost three of 28 triggered finishes. Adding delay to training did not clear the paired recovery gate.'
+
+[[evidence]]
+id='scratch-screen'
+result='pass'
+page='scratch-screen'
+finding='The eight-road scratch driver finished 21/59 vs 6/59, weakest fold 25% vs 0%. Training seed differed, so a paired replication is required.'
+adjust={paired-scratch=3}
+
+[[evidence]]
+id='cost-replicas'
+result='negative'
+page='independent-duels'
+finding='All four arms won every race against slower unrelated drivers. Visible contacts rose from 250 to 253 and clean passes stayed at 0/4.'
+adjust={pace-rivals=2}

@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Optional scratch-policy reflection, seed-matched scratch analysis, controlled
+  head starts and a short stale-feedback control for lagged recovery.
+
 - Optional lagged PPO rollouts, model-held-out scratch evaluation and paired
   transfer tests with independent opponents and post-contact continuations.
 

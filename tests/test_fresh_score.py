@@ -195,3 +195,34 @@ def test_no_score_on_incomplete_or_unverified_races(score, inputs, monkeypatch, 
     with pytest.raises((ValueError, RuntimeError), match=r"incomplete|did not replay"):
         score.run(**inputs)
     assert not (inputs["out"] / "summary.json").exists()
+
+
+def test_reassemble_seeds_without_cross_pairing(score):
+    from fresh_driver import SCHEDULES
+    from paired_scratch import matched
+
+    assert sorted(
+        (seed, k) for schedule in SCHEDULES.values() for k, seed in schedule.items()
+    ) == sorted((seed, arm) for seed in (141, 142, 143) for arm in ("single", "eight"))
+    groups = {
+        str(i): {"fold": i, "proxy": str(i), "code": "2", "reverse": False} for i in range(1, 6)
+    }
+    grid = {
+        (s, k): [
+            {
+                "track": t,
+                "model": k,
+                "outcome": "finished" if k == "candidate" else "stuck",
+                "status": "evaluated",
+            }
+            for t in groups
+        ]
+        for s in (141, 142, 143)
+        for k in ("parent", "candidate")
+    }
+    assert matched(grid, groups)["pass"]
+    grid[143, "candidate"][0]["outcome"] = "stuck"
+    assert not matched(grid, groups)["pass"]
+    del grid[142, "parent"]
+    with pytest.raises(ValueError, match="six actors"):
+        matched(grid, groups)

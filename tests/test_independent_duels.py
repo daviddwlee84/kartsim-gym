@@ -269,3 +269,23 @@ def test_mocked_grid(duels, monkeypatch, tmp_path, panel):
     assert report["rivals"]["eight"]["contact-masked"]["starts"] == 6
     with pytest.raises(FileExistsError):
         duels.run(tmp_path, out, init)
+
+
+@pytest.mark.parametrize("slot", [0, 1])
+def test_prefix_only_holds_focal_steering_until_release(duels, slot):
+    import numpy as np
+    from head_start import prefix_action
+
+    obs = {"state": np.zeros((2, 82))}
+    rival = np.ones((2, 5), int)
+
+    def opponent(x):
+        return rival
+
+    def expert(x):
+        return np.array([[2, 1, 0, 1, 1]])
+
+    for i in (31, 32):
+        commands = prefix_action(obs, expert, opponent, slot, 32, i)
+        assert commands[slot].tolist() == ([0] * 5 if i == 31 else [2, 1, 0, 1, 1])
+        assert (commands[1 - slot] == 1).all() and (rival == 1).all()

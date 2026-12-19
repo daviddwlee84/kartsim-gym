@@ -2,7 +2,7 @@
 
 [Original contact study](contact-duels.md) · [Racecraft counters](racecraft-probe.md#reading-the-counters) · [Research queue](research-queue.md)
 
-**Status: proposed, before scoring.** Does the R12 cost-trained driver make
+**Result: win ceiling, no pass advantage established.** Does the R12 cost-trained driver make
 fewer contacts and convert more clean passes without giving away wins against
 rivals that did not descend from the home expert? Only the rivals are new.
 `village_R01` is a training road for both sides, not a held-out layout.
@@ -65,6 +65,52 @@ that comparison unresolved. A saturated win panel cannot establish better
 winning ability. Inspect retention, drafting, seed concentration and the two
 masked controls before attributing a difference to peer information. These
 are repeated deterministic matchups, not 48 independent samples.
+
+## Independent evaluation results
+
+Every focal driver won and both cars finished all 48 races. All 12 paired
+setups remain in every cell. The [scratch opponents](scratch-screen.md)
+recorded solo Home times of 136.496 and 144.960 seconds. The speed gap
+limits this test: no arm could improve on 12/12, and there were no draft bursts.
+
+| Arm | Wins | Contacts | Following / behind | Clean passes | Clean retentions |
+|---|---:|---:|---:|---:|---:|
+| Own visible | 12/12 | 250 | 0/598 | 0/4 | 0/0 |
+| Own masked | 12/12 | 267 | 0/635 | 1/5 | 0/0 |
+| Cost visible | 12/12 | 253 | 21/512 | 0/4 | 1/1 |
+| Cost masked | 12/12 | 284 | 21/484 | 0/3 | 1/1 |
+
+`0/0` means no opportunity, not a zero conversion rate. Visible contact ticks
+were tied at 115 against Single and increased from 135 to 138 against Eight.
+Cost-visible had no clean challenge against Eight; Own-visible had one. The
+contact benefit did not transfer, and the passing comparison is underexposed.
+Do not infer defensive skill from one retention. Match opponents by independent
+solo pace before another evaluation, without selecting by duel results.
+
+## Post-hoc: create a closing opportunity
+
+To reduce the win ceiling, hold only the focal kart neutral for 16, 32 or
+48 decisions (0.512, 1.024 or 1.536 s). Then let the home expert drive until
+the first [closing setup](racecraft-probe.md#reading-the-counters), checking
+only frames already observed, before decision 600. Each scratch rival drives
+normally throughout. Cross both rival identities and grids. Do not substitute
+a new duration if no encounter occurs. This is a controlled handicap, not
+normal-start performance.
+
+Six of 12 setups triggered (two against Single and four against Eight).
+Replay the same two-car history for all six R12 adapters with visible,
+presence-only or fully masked peer observations. Verify the full observable
+prefix and score the next 96 decisions. There were 108 branches but only six
+unique starting histories. For **each** reward × peer condition there were
+3/6 clean passes against Single and 6/12 against Eight. The latter included
+six interrupted windows counted as failures. All 36 adapter × setup triples
+had identical pass, contact and interruption outcomes across peer inputs.
+This tests sensitivity at the selected forks, not whether every command was
+identical or whether a different policy could learn racecraft.
+
+```bash
+just head-start --study runs/scratch-pair --out runs/head-start
+```
 
 ## Reproduce after training
 

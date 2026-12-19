@@ -11,6 +11,11 @@ from kartsim_gym import KARTSIM_COMMIT, runtime
 from kartsim_gym.manifest import file_sha256
 
 SEEDS = {"single": 141, "eight": 142}
+SCHEDULES = {
+    "original": SEEDS,
+    "counterpart": {"single": 142, "eight": 141},
+    "paired": {"single": 143, "eight": 143},
+}
 
 
 def export(folder, totals, tracks, expected):
@@ -43,17 +48,20 @@ def training_inputs(tracks):
     return hashes
 
 
-def run(out: Path):
+def run(out: Path, schedule: str = "original"):
     from road_diversity import BASE
 
     from kartsim_gym.baselines import ppo
 
+    if schedule not in SCHEDULES:
+        raise ValueError("unexpected schedule")
+    seeds = SCHEDULES[schedule]
     sources = {"single": BASE[:1], "eight": BASE}
     plan = {
         "schema": "scratch-pair-v1",
         "pin": KARTSIM_COMMIT,
         "rounds": 128,
-        "seeds": SEEDS,
+        "seeds": seeds,
         "sources": sources,
         "hashes": training_inputs(BASE),
         "parent": None,
@@ -74,7 +82,7 @@ def run(out: Path):
             rollout=256,
             lr=3e-4,
             threads=2,
-            seed=SEEDS[name],
+            seed=seeds[name],
             rounds=128,
             max_kl=0.0,
             eval_every=16,

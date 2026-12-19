@@ -72,14 +72,18 @@ def panel(screened: Path, baseline: Path):
     return ws, groups, roads, hashes
 
 
-def audit(study: Path, hashes):
+def audit(study: Path, hashes, schedule="original"):
+    from fresh_driver import SCHEDULES
+
+    if schedule not in SCHEDULES:
+        raise ValueError("unexpected schedule")
     plan = json.loads((study / "plan.json").read_text())
     report = json.loads((study / "summary.json").read_text())
     expected = {
         "schema": "scratch-pair-v1",
         "pin": KARTSIM_COMMIT,
         "rounds": 128,
-        "seeds": {"single": 141, "eight": 142},
+        "seeds": SCHEDULES[schedule],
         "sources": SOURCES,
         "hashes": hashes,
         "parent": None,
@@ -105,7 +109,7 @@ def audit(study: Path, hashes):
     return report
 
 
-def policy(path: Path):
+def policy(path: Path, *, mirror: bool = False):
     state = torch.load(path, map_location="cpu", weights_only=True)
     model = ppo.Policy()
     expected = model.state_dict()
@@ -123,20 +127,33 @@ def policy(path: Path):
     ):
         raise ValueError(f"invalid flat PPO state: {path}")
     model.load_state_dict(state, strict=True)
+    if mirror:
+        from mirror_probe import symmetric
+
+        return symmetric(model.eval())
     return model.eval().as_policy(True)
 
 
-def run(study: Path, screened: Path, baseline: Path, out: Path):
+def run(
+    study: Path,
+    screened: Path,
+    baseline: Path,
+    out: Path,
+    mirror: bool = False,
+    schedule: str = "original",
+):
     """Use the old split only; score both final actors anew, including a separate Home check."""
     torch.set_num_threads(1)
     ws, groups, roads, hashes = panel(screened, baseline)
-    report = audit(study, hashes)
-    policies = {key: policy(study / arm / "actor.pt") for key, arm in ARMS.items()}
+    report = audit(study, hashes, schedule)
+    policies = {key: policy(study / arm / "actor.pt", mirror=mirror) for key, arm in ARMS.items()}
     out.mkdir(parents=True, exist_ok=False)
     digest = freeze(
         out / "plan.json",
         {
             "schema": "fresh-score-v1",
+            "mirror": mirror,
+            "schedule": schedule,
             "pin": KARTSIM_COMMIT,
             "engine": "js",
             "seed": evaluate.EVAL_SEED,

@@ -6,14 +6,12 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 | ID | State | Score (adjustment) | Lane | Hypothesis or task | Advance only if |
 |---|---|---:|---|---|---|
-| `on-policy-delay` | ready | 10.33 (+2) | colab | Collect correction labels on trajectories actually driven with lag | Beat both raw and continuous compensation on repeat and additional changing-delay schedules. |
-| `scratch-screen` | ready | 8.33 (+0) | colab | Train independent scratch policies on one and eight source roads | Gain model-held-out direction coverage without a weaker minimum fold, with no prior weights. |
+| `paired-scratch` | ready | 11.33 (+3) | colab | Repeat parent-free single vs eight with paired initialization seeds | Improve direction completion and weakest-fold coverage across at least three paired seeds. |
 | `vote-trace` | ready | 8.0 (+0) | local | Locate sustained steering disagreement on the three vote flips | A matched, short controller swap changes a full-race outcome on at least two roads. |
-| `cost-replicas` | ready | 6.67 (+1) | colab | Test the contact-cost intervention against independent rival lineages | Reduce contacts and improve paired clean conversions without sacrificing win rate across independent rivals. |
+| `pace-rivals` | ready | 6.25 (+2) | colab | Build a separate rival pool matched to focal solo pace before evaluating tactics | Use an advance solo pace band and require clean exposure against each independent rival. |
 | `distill` | ready | 4.75 (+0) | colab | Distill complementary teachers into one driver | One deployable student beats the best teacher on new development folds. |
 | `camera` | ready | 4.0 (+0) | colab | Use verified recoveries as camera imitation targets | Keep clean camera finishes and recover under effective perturbations across seeds. |
 | `reserve` | review | 3.0 (+0) | review | Independent review of the final road reserve | Independent layout review and support audit; no silent denominator reductions. |
-| `lag-forks` | needs on-policy-delay | 15.0 (+0) | local | Compare lag-trained drivers on identical collision histories | Gain more autonomous and post-contact finishes than matched clean training for each seed. |
 | `fork` | needs stall:pass | 12.5 (+0) | local | Trace the earliest loss of control before clustered DNFs | A short intervention rescues a matched prefix in multiple policies. |
 | `scale` | needs updates:pass | 7.67 (+0) | colab | Replicate the winning update recipe on independent seeds | The coverage gain survives three fresh paired training seeds. |
 | `curriculum` | needs fork:pass | 5.0 (+0) | colab | Weight failure sections without dropping rehearsal roads | New whole-race finishes, not just recovered sections, without regressions. |
@@ -21,6 +19,10 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [cost-replicas](independent-duels.md) (negative): All four arms won every race against slower unrelated drivers. Visible contacts rose from 250 to 253 and clean passes stayed at 0/4. Priority: pace-rivals +2.
+- [scratch-screen](scratch-screen.md) (pass): The eight-road scratch driver finished 21/59 vs 6/59, weakest fold 25% vs 0%. Training seed differed, so a paired replication is required. Priority: paired-scratch +3.
+- [lag-forks](lag-rollout.md) (mixed): Both ordinary continuations finished 9/9 autonomous delayed starts. Freezing fresh observations cost three of 28 triggered finishes. Adding delay to training did not clear the paired recovery gate.
+- [on-policy-delay](lag-rollout.md) (negative): Two paired seeds each used 524,288 decisions per arm. Dynamic-lag PPO tied ordinary PPO at 27/40 switching starts, with opposite seed effects. This tests online PPO reward, not privileged correction labels.
 - [delay-policy](learned-delay.md) (negative): A lead actor trained on a clean trajectory finished 7/10 switching races versus 8/10 for continuous forecast. Train on the perturbed distribution next. Priority: on-policy-delay +2.
 - [contact-cost](contact-duels.md) (pass): The visible arm reduced contact ticks by 168 and won one additional race. Clean passing on identical setups stayed 1/15 across conditions. Replication needed. Priority: cost-replicas +1.
 - [delay-repeat](learned-delay.md) (negative): The same GRU finished 7/10 vs 8/10 on four-switch conditions. Across both panels all three methods finished 15/20. Priority: delay-policy +2.
