@@ -2,7 +2,7 @@
 
 [Research log](../index.md) · [Fixed-budget comparison](source-scale.md) · [Research queue](research-queue.md)
 
-**Preregistered, not scored.** Should we spend twice the training budget on a
+**Measured: all three pairs failed the preregistered gate.** Should we spend twice the training budget on a
 sixteen-road driver? In [R15](source-scale.md#fixed-budget-results), adding
 roads at a fixed budget halved practice per road. This time, match the exposure
 of the eight-road control and require a strict improvement in the weakest fold.
@@ -65,6 +65,43 @@ gate fails, inspect losses before spending more. Even a pass would not isolate
 a diversity effect: Eight uses two workers per road and fewer total updates;
 Sixteen-long also stretches the training schedule. Three seeds on a reused
 panel do not establish performance on unseen layouts.
+
+## Results: more updates did not improve coverage
+
+All 177 new development starts were scored. The two 128-round columns reuse
+the [fixed-budget controls](source-scale.md), not new training runs. The long
+run starts from scratch for 256 rounds; it does not resume the shorter run.
+
+| Seed | Eight / 59 | Sixteen / 59 | Sixteen long / 59 | Weakest fold: Eight / Sixteen / long | Long gained / lost vs Sixteen | Long Home (s) |
+|---|---:|---:|---:|---|---:|---:|
+| 151 | 24 | 25 | 19 | 27.27% / 27.27% / 20.00% | 4 / 10 | 137.744 |
+| 152 | 20 | 21 | 21 | 27.27% / 31.82% / 20.00% | 9 / 9 | 138.176 |
+| 153 | 24 | 28 | 25 | 27.27% / 33.33% / 35.00% | 6 / 9 | 136.576 |
+
+Sixteen long finished **65/177** (36.72%), versus **68/177** for Eight
+and **74/177** for Sixteen. Against the shorter Sixteen, 19 gains were
+offset by 28 losses. It improved the weakest fold vs Eight only at seed 153,
+but that run lost the earlier code 5 finish on `china_R09`. No seed met all
+requirements. A lower observed score does not establish that every longer
+training schedule is harmful. The same 59 directions recur across seeds.
+
+| Stratum | Eight | Sixteen | Sixteen long |
+|---|---:|---:|---:|
+| Forward | 64/156 | 69/156 | 62/156 |
+| Reverse | 4/21 | 5/21 | 3/21 |
+| Code 2 | 22/36 | 19/36 | 18/36 |
+| Code 3 | 33/81 | 40/81 | 37/81 |
+| Code 4 | 13/48 | 14/48 | 10/48 |
+| Code 5 | 0/9 | 1/9 | 0/9 |
+| Code 6 | 0/3 | 0/3 | 0/3 |
+
+The remaining long-arm outcomes were 66 `noProgress`, 25 `fell` and 21
+`stuck`. All three Home diagnostics finished. All 68 new finishes including
+Home passed complete JS replay. The three new runs used 31,457,280 training
+decisions, twice the budget of one three-seed reference arm, plus separate
+warm-up. Parallel CPU wrappers took 3,589.0 s (151 and 153) and 1,404.1 s
+(152), including setup and transfers. Verified aggregate SHA256
+`4418d36a5b8f182ca067f5bbe7a94a6cc06a6447b6fdc3947dc1371346517441`.
 
 ## Reproduce one seed
 

@@ -6,10 +6,10 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 | ID | State | Score (adjustment) | Lane | Hypothesis or task | Advance only if |
 |---|---|---:|---|---|---|
+| `pass-positive-control` | ready | 15.5 (+3) | local | Check whether the frozen closing windows allow clean passes at all | Verify a clean pass against each rival with a separately frozen diagnostic driver and matched history; no training on these windows. |
+| `exposure-drift` | ready | 12.0 (+2) | local | Locate lost hard-road actions across short and long runs | Reproduce both endpoints and identify the first consequential divergence, without treating assistance as a driver score. |
 | `reset-cause` | ready | 8.33 (+2) | local | Classify forced reset causes separately from ordinary jump landings | Independently identify the reset condition on all eight pilot runs before any braking test. |
-| `equal-exposure` | ready | 8.25 (+2) | colab | Separate total budget from per-road exposure in the sixteen-road comparison | Improve weakest-fold and direction coverage without giving up hard-road finishes; report extra decisions explicitly. |
 | `vote-trace` | ready | 8.0 (+0) | local | Locate sustained steering disagreement on the three vote flips | A matched, short controller swap changes a full-race outcome on at least two roads. |
-| `challenge-training` | ready | 7.0 (+2) | colab | Train on closing opportunities and verify conversion at matched gaps | Increase clean passes against each held-out rival without excess DNFs or contacts. |
 | `distill` | ready | 4.75 (+0) | colab | Distill complementary teachers into one driver | One deployable student beats the best teacher on new development folds. |
 | `camera` | ready | 4.0 (+0) | colab | Use verified recoveries as camera imitation targets | Keep clean camera finishes and recover under effective perturbations across seeds. |
 | `reserve` | review | 3.0 (+0) | review | Independent review of the final road reserve | Independent layout review and support audit; no silent denominator reductions. |
@@ -20,6 +20,8 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [challenge-training](challenge-training.md) (negative): Visible wins improved to 5/18 but neither training nor observation changed 0/33 clean passes on common prefixes. Contacts rose against Eight 143. Priority: pass-positive-control +3.
+- [equal-exposure](equal-exposure.md) (negative): Sixteen long completed 65/177 vs 74/177 for standard Sixteen. It lost China R09 at seed 153 and did not clear the per-seed gate. Priority: exposure-drift +2.
 - [release-replication](recovery-transfer.md) (pass): At offsets 400 and 800 feedback beat fixed replay on each seed and side. Across all three timings it finished 72/72 from finishable donors but only 5/18 from failed donors.
 - [release-recovery](recovery-transfer.md) (pass): With finishing donors, live feedback won 13/22 by the shared deadline and finished all 22 eventually vs 0 fixed. Only 1/7 with failed donors finished. Priority: release-replication +2.
 - [ground-loss](ground-loss.md) (mixed): Wheel contact was aligned on 68,811 decisions. No low-height rescue qualified, so the actual departure time remains unresolved. Priority: reset-cause +2.

@@ -575,6 +575,26 @@ learning=4
 cost=3
 gate='Independently identify the reset condition on all eight pilot runs before any braking test.'
 
+[ideas.pass-positive-control]
+title='Check whether the frozen closing windows allow clean passes at all'
+lane='local'
+after=['challenge-training']
+impact=5
+feasibility=4
+learning=5
+cost=2
+gate='Verify a clean pass against each rival with a separately frozen diagnostic driver and matched history; no training on these windows.'
+
+[ideas.exposure-drift]
+title='Locate lost hard-road actions across short and long runs'
+lane='local'
+after=['equal-exposure']
+impact=4
+feasibility=4
+learning=4
+cost=2
+gate='Reproduce both endpoints and identify the first consequential divergence, without treating assistance as a driver score.'
+
 [[evidence]]
 id='first'
 result='pass'
@@ -887,3 +907,17 @@ id='release-replication'
 result='pass'
 page='recovery-transfer'
 finding='At offsets 400 and 800 feedback beat fixed replay on each seed and side. Across all three timings it finished 72/72 from finishable donors but only 5/18 from failed donors.'
+
+[[evidence]]
+id='equal-exposure'
+result='negative'
+page='equal-exposure'
+finding='Sixteen long completed 65/177 vs 74/177 for standard Sixteen. It lost China R09 at seed 153 and did not clear the per-seed gate.'
+adjust={exposure-drift=2}
+
+[[evidence]]
+id='challenge-training'
+result='negative'
+page='challenge-training'
+finding='Visible wins improved to 5/18 but neither training nor observation changed 0/33 clean passes on common prefixes. Contacts rose against Eight 143.'
+adjust={pass-positive-control=3}
