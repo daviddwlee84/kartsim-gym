@@ -42,6 +42,14 @@ The rendered top-down replay is for inspection, not what the CNN saw. The
 race took 198.432 s; the local MP4 is 201.450 s with padding. Inference
 preceded rendering and was driven only by the four most recent camera frames.
 
+## Separate record class: stock kart 1398
+
+On `village_R01` with the same stock kart, the original PPO achieved 101.328 s,
+open-loop local search 101.312 s, and both a random draw and reward-guided UCT
+101.296 s. A separate [subset check](tape-tree.md#remove-edits-before-trusting-the-explanation)
+found a 101.280 s tape that passed the local AI input checks. It is not an
+online result. The earlier browser candidate and recording remain unchanged.
+
 ## Full local finish on stock kart 1398
 
 The [AI board candidate](ai-board.md) also has a full local top-down replay.

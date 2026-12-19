@@ -41,3 +41,5 @@ That hour bought 0.672 s on one recording. If your goal is a camera driver that 
 **Submitting a record:** the [AI board](../research/ai-board.md) ranks a sequence of commands, not a policy.
 
 Before submitting, [check the local input receipt](../research/board-browser.md) without opening a browser.
+
+**Next:** [Use a tree to combine edits](mcts.md). See the [paired stock-kart study](../research/tape-tree.md) before crediting reward shaping.

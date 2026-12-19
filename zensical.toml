@@ -28,10 +28,12 @@ nav = [
       { "11 · Transfer" = "learn/transfer.md" },
       { "12 · TAS and search" = "learn/search.md" },
       { "13 · Delayed actions" = "learn/delay.md" },
+      { "14 · Monte Carlo tree search" = "learn/mcts.md" },
   ] },
   { "Experiments" = [
       { "Difficulty and grouped evaluation" = "research/difficulty.md" },
       { "Training time and simulation" = "research/training-clock.md" },
+      { "Stock-kart input search" = "research/tape-tree.md" },
       { "Road admission audit" = "research/support-audit.md" },
       { "Eight vs sixteen roads" = "research/road-diversity.md" },
       { "Changing action delay" = "research/adaptive-delay.md" },
