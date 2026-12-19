@@ -96,7 +96,51 @@ def models(study, base, shape):
     return adapters, hashes
 
 
-def run(study: Path, out: Path):
+def closing_sources(race):
+    from racecraft_probe import encounters
+
+    starts = [e["start"] for e in encounters(race.frames, -1)]
+    return starts[:3], len(starts) - len(starts[:3])
+
+
+def evaluate_forks(env, base, opponents, adapters, out):
+    from head_start import fork
+    from pass_forks import HOLD, RecordedRace, totals
+
+    rows = []
+    setups = []
+    focal = base.as_policy(True)
+    for name, slot in product(RIVALS, (0, 1)):
+        opponent = opponents[name]
+        source = RecordedRace(env, slot)
+        obs, _ = source.reset(seed=999)
+        while obs["active"].all():
+            commands = opponent(obs["state"]).copy()
+            commands[slot] = focal(obs["state"][slot : slot + 1])[0]
+            obs, *_ = source.step(commands)
+        starts, omitted = closing_sources(source)
+        setups.append({"rival": name, "slot": slot, "included": starts, "omitted": omitted})
+        for start in reversed(starts):
+            source.commands = source.commands[: start + HOLD - 1]
+            for seed in SEEDS:
+                model = adapters[seed, "visible"]
+                arms = {
+                    m: fork(source, model, opponent, m) for m in ("visible", "presence", "masked")
+                }
+                rows.append(
+                    {"seed": seed, "rival": name, "slot": slot, "start": start, "arms": arms}
+                )
+    report = {
+        "setups": setups,
+        "rows": rows,
+        "all": totals(rows),
+        "by_rival": {n: totals([r for r in rows if r["rival"] == n]) for n in RIVALS},
+    }
+    freeze(out / "forks.json", report)
+    print(report["all"], setups)
+
+
+def run(study: Path, out: Path, forks: bool = False):
     torch.set_num_threads(1)
     ws = runtime.workspace((HOME,), auto_setup=False, allow_node_download=False)
     actors, paths = inputs(Path("runs"), file_sha256(ws.track_file(HOME)))
@@ -122,10 +166,14 @@ def run(study: Path, out: Path):
                 "actors": actors,
                 "rivals": RIVALS,
                 "adapters": hashes,
+                "forks": forks,
+                "max_windows_per_grid": 3,
                 "seed": 999,
                 "gate": "visible beats blind and masked on wins and clean pass rate without extra contact or DNF",
             },
         )
+        if forks:
+            return evaluate_forks(env, base, opponents, adapters, out)
         for seed, rival, slot, arm in product(SEEDS, RIVALS, (0, 1), MODES):
             model = adapters[seed, "blind" if arm == "blind" else "visible"]
             race = ObservedRace(env, slot, False)

@@ -154,6 +154,24 @@ weakest-fold coverage as reported earlier. Even Eight 143 with reflection
 finished only 3/7 reverse and 0/4 code 5–6 cases. Prioritize a separate
 training-diversity study over choosing an inference rule per track.
 
+## Independent model averaging
+
+Apply the same arithmetic mean to raw logits from the three Eight policies
+on every decision. Each network first uses its own normalization. No route ID,
+weight fitting, mirror or per-track choice. Use the same 59 exposed directions,
+JS controls and replay requirements. Compare against the strongest individual
+unreflected actor (143) chosen after seeing its score. This costs three actor
+passes per step. It is not the previous [majority vote](road-vote.md).
+
+The blend completed 25/59 vs 28/59 for 143 (two gained, five lost). Its
+weakest fold declined from 36.36% to 27.27%. Equal-proxy coverage was 43.14%,
+reverse 2/7 and code 5–6 coverage 0/4. The gate failed. The union of successes
+across policies does not guarantee one effective ensemble.
+
+```bash
+just scratch-blend --screened runs/fold-screen-a --baseline runs/fold-drive-a --out runs/scratch-blend
+```
+
 ## Reproduce after training
 
 Use a completed local scratch study and a new output directory. Keep plans,

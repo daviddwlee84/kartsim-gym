@@ -6,6 +6,8 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Matched exposure windows and pre-contact feedback controls under changing lag.
+
 - Eight vs sixteen scratch training with fixed worker topology, matched-pace
   opponents, and switching-delay evaluation across independent seeds.
 

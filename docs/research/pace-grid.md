@@ -109,3 +109,48 @@ qualify. This is exploratory because the pre-training exposure gate failed.
 just pace-train --init "$EIGHT_142" --trainer "$SINGLE_141" --out runs/pace-train
 just pace-score --study runs/pace-train --out runs/pace-score
 ```
+
+## Diagnostic matched prefixes
+
+Use `just pace-score --forks` with the same study and a different output path.
+Begin from the original blind solo pair, not the adapted driver. For each of
+six grids select the first three non-overlapping closing setups at most,
+regardless of later success or interruption. Record any omitted setups.
+Replay both actors through the setup and check packet equality. At the final
+setup frame start each of the three trained visible adapters in turn, with
+true geometry, presence alone or no peers. Follow each branch for 96 decisions.
+Require more clean passes without more contacts than both controls and preserve
+the per-rival opportunity counts. These are matched local tests, not race wins.
+
+## Adapter results: perception changed behavior, not wins
+
+The six matched learners used 98,304 total learner decisions. The CPU wrapper
+took 486.6 s including transfers. Checkpoint hashes, unchanged base tensors,
+trainer identity, optimizer steps and budget were checked before evaluation.
+There were 54 full races with no ties or rival DNFs. Four of 18 setups had a
+focal DNF in at least one arm. Keep all 18 in the win and contact denominators;
+compute following, bursts, passes and retention on the 14 common setups only.
+
+| Arm | Wins / 18 | Focal DNF | Contacts | Following / behind | Bursts | Clean passes | Clean retentions |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Blind training | 3 | 3 | 215 | 1,459 / 3,691 | 27 | 1/7 | 2/2 |
+| Visible | 1 | 1 | 224 | 1,404 / 3,703 | 29 | 0/8 | 0/1 |
+| Masked at test | 1 | 0 | 183 | 1,347 / 4,079 | 33 | 0/9 | 0/2 |
+
+Masking the visible policy on the same states changed 5,136 of 77,959 exposed
+proposals; the blind control changed 0/78,439. Focal wins by seed 161/162/163
+were 0/2/1 blind, 0/0/1 visible, and 0/1/0 masked. The sole visible win came
+against Eight 143. The actor reacted to peers, but the promotion gate failed.
+These scratch-based duels have different parents, opponents and value scales
+from the earlier expert-based studies; do not compare their win rates directly.
+
+### Same-opportunity results
+
+The six grids produced 19 closing setups; the cap retained 11 and omitted eight.
+Two grids had none. With three adapter seeds there were 33 paired comparisons,
+not 33 independent initial states, and 99 branch simulations. All three modes
+made **0/33 clean passes**. Visible, presence and masked incurred 71, 70 and
+69 contact ticks respectively and 19, 19 and 21 interrupted windows. None was
+short. Retain interrupted opportunities as failures. These tests cannot show a
+clean advantage when no actor converts the setup. Consider challenge training
+before trying to rank the three input conditions by more raw race wins.

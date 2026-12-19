@@ -78,3 +78,31 @@ Each mode recorded seven `noProgress` and one `stuck` on the switching cases.
 Village R12 kart 83 failed all 18 starts, including clean. Keep raw inference
 as the control; this panel shows neither a net gain from continuous echo
 correction nor evidence that the raw actor knows its actuator delay.
+
+## A matched feedback interruption
+
+Post-hoc, take all 19 raw changing-lag starts that reached a slow wall contact.
+Reproduce the original full trace and verify the pre-intervention history of
+observations and proposed commands, including the first held proposal. Freeze
+all 82 actor inputs for 32 decisions (1.024 s), then resume live sensing. Use
+two cuts: the recorded contact decision or 128 decisions earlier. Keep the
+physical trajectory, actuator history and lag schedule live. The earlier cut
+uses future knowledge of the baseline contact only to design a comparison;
+it cannot be deployed as a controller.
+
+| Intervention | Finishes / 19 | Gained | Lost |
+|---|---:|---:|---:|
+| None | 11 | — | — |
+| Freeze at contact | 13 | 2 | 0 |
+| Freeze 128 decisions earlier | 13 | 2 | 0 |
+
+Both interruptions changed a proposal in every case and rescued exactly the
+same two starts: seed 142 Home kart 0 Dip and seed 143 WKC R04 kart 1398 Surge.
+CPU cost was 30.53 s. The earlier freeze did not lose fewer races than the
+contact freeze. Unlike the [earlier fixed-delay study](lag-rollout.md),
+removing a short window of fresh feedback did not cost finishes here. This is
+sensitivity to a trajectory change, not evidence of a beneficial contact rule.
+
+```bash
+just scratch-contact --original "$ORIGINAL" --counterpart "$COUNTERPART" --paired "$PAIRED" --reference runs/scratch-recovery/summary.json --out runs/scratch-contact
+```

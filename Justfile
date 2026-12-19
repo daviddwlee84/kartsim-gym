@@ -294,9 +294,25 @@ scratch-lag *ARGS:
 source-scale *ARGS:
     uv run --extra torch python scripts/source_scale.py {{ARGS}}
 
+# Probe fixed stochastic draws on the four difficult development directions.
+hard-draws *ARGS:
+    uv run --extra torch python scripts/hard_draws.py {{ARGS}}
+
+# Recompute all registered source-count comparisons from the individual rows.
+scale-report *ARGS:
+    uv run --extra torch python scripts/scale_report.py {{ARGS}}
+
 # Score the source-count comparison against the frozen grouped JS panel.
 scale-score *ARGS:
     uv run --extra torch python scripts/scale_score.py {{ARGS}}
+
+# Average the logits of the three independently initialized scratch actors.
+scratch-blend *ARGS:
+    uv run --extra torch python scripts/scratch_blend.py {{ARGS}}
+
+# Compare live feedback to a temporary observation freeze under changing delays.
+scratch-contact *ARGS:
+    uv run --extra torch python scripts/scratch_contact.py {{ARGS}}
 
 # Test new disturbance schedules on independent scratch drivers.
 scratch-recovery *ARGS:

@@ -146,6 +146,14 @@ def test_raw_js_grid_and_home(score, inputs, monkeypatch):
     assert all(r["verified_actions_sha256"] for r in result["home"])
     assert result["plan_sha256"] == score.file_sha256(out / "plan.json")
     assert result["rows_sha256"] == score.file_sha256(out / "rows.json")
+    from scale_report import verify
+
+    _, groups, _, hashes = score.panel(inputs["screened"], inputs["baseline"])
+    assert verify(inputs["study"], out, groups, hashes) == result
+    result["metrics"]["candidate"]["finishes"] -= 1
+    (out / "summary.json").write_text(json.dumps(result))
+    with pytest.raises(ValueError, match="summary disagrees"):
+        verify(inputs["study"], out, groups, hashes)
 
 
 @pytest.mark.parametrize("change", ["bytes", "id", "hash", "history", "screen"])
@@ -262,3 +270,13 @@ def test_all_three_pairs_require_more_finishes_but_allow_equal_minimum(score):
     assert not score.study_pass(iter(summaries))
     with pytest.raises(ValueError, match="registered seed"):
         score.study_pass(summaries[:2] + summaries[:1])
+
+
+def test_hard_selection(score):
+    from hard_draws import select
+
+    groups = {str(i): {"code": c} for i, c in enumerate(("3", "5", "5", "5", "6"))}
+    rows = [{"track": k} for k in groups]
+    assert select(groups, rows) == rows[1:]
+    with pytest.raises(ValueError, match="four hard"):
+        select(groups, rows[:-1])

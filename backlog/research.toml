@@ -485,6 +485,36 @@ learning=5
 cost=3
 gate='Beat blind and masked on wins and clean pass conversion without extra contacts or DNFs; empty exposures do not qualify.'
 
+[ideas.scratch-contact]
+title='Compare short stale sensing at contact to an earlier interruption under switching lag'
+lane='local'
+after=['scratch-recovery']
+impact=4
+feasibility=5
+learning=4
+cost=2
+gate='Find more losses from holding observations at contact than at the earlier cut.'
+
+[ideas.scratch-blend]
+title='Combine the three independent eight-road actors by averaging logits'
+lane='local'
+requires=['paired-scratch']
+impact=4
+feasibility=5
+learning=4
+cost=2
+gate='Beat Eight 143 on the exposed panel without reducing weakest-fold coverage.'
+
+[ideas.challenge-training]
+title='Train on closing opportunities and verify conversion at matched gaps'
+lane='colab'
+after=['pace-learning']
+impact=5
+feasibility=3
+learning=5
+cost=4
+gate='Increase clean passes against each held-out rival without excess DNFs or contacts.'
+
 [[evidence]]
 id='first'
 result='pass'
@@ -744,3 +774,22 @@ id='scratch-recovery'
 result='negative'
 page='scratch-recovery'
 finding='Raw and continuous echo finished 43/54 each. Switching completion improved for only one seed, and R12 kart 83 failed all 18 starts.'
+
+[[evidence]]
+id='scratch-contact'
+result='negative'
+page='scratch-recovery'
+finding='Holding the observation at contact or 128 decisions earlier rescued exactly the same two starts. No contact-specific feedback advantage in these 19 forks.'
+
+[[evidence]]
+id='scratch-blend'
+result='negative'
+page='scratch-screen'
+finding='The equal-logit driver fell to 25/59 vs 28/59 and lost weakest-fold coverage. Do not adopt the ensemble.'
+
+[[evidence]]
+id='pace-learning'
+result='negative'
+page='pace-grid'
+finding='Visible peer features changed 5,136 proposals but yielded 1/18 wins and 0/33 clean passes from common prefixes. Prioritize challenge training.'
+adjust={challenge-training=2}
