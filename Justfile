@@ -258,6 +258,39 @@ tape-tree *ARGS:
 tape-search source *ARGS:
     uv run kartsim-gym search --actions "$1" --tail open "${@:2}"
 
+# Audit paired update budgets and evaluate every arm in one local JS workspace.
+score-updates *ARGS:
+    uv run --extra torch python scripts/score_updates.py {{ARGS}}
+
+# Screen conservative PPO updates on the exposed road panels.
+road-updates *ARGS:
+    uv run --extra torch python scripts/road_updates.py {{ARGS}}
+
+# Compare a fixed multi-policy vote with its parent on development layouts.
+road-vote *ARGS:
+    uv run --extra torch python scripts/road_vote.py {{ARGS}}
+
+# Compare first sustained stalls with terminal progress clusters.
+stall-trace *ARGS:
+    uv run --extra torch python scripts/stall_trace.py {{ARGS}}
+
+# Locate shared terminal progress clusters, without rerunning policies.
+road-clusters *ARGS:
+    uv run python scripts/road_clusters.py {{ARGS}}
+
+# Audit model selection proxies against subsequent development coverage.
+selection-audit *ARGS:
+    uv run python scripts/selection_audit.py {{ARGS}}
+
+# Rank research ideas and apply dependency and capacity gates.
+[positional-arguments]
+research-queue *ARGS:
+    uv run python scripts/research_queue.py "$@"
+
+# Compare paired 1v1 training against the same fixed rival, then swap opponents.
+matched-duels *ARGS:
+    uv run --extra torch python scripts/matched_duels.py {{ARGS}}
+
 # Test frozen drivers on first visits within development themes, not the reserve.
 first-visits *ARGS:
     uv run --extra torch python scripts/first_visits.py {{ARGS}}

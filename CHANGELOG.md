@@ -6,6 +6,11 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Evidence-ranked research queue, dependency gates, offline portfolio probes,
+  stopping-point and selection audits, and frozen action voting.
+
+- Matched 1v1 PPO with frozen training opponents, evaluation seat swaps, and peer-mask controls.
+
 - Difficulty-stratified first visits, post-contact controls and matched
   racecraft and teammate-identity probes on frozen policies.
 
