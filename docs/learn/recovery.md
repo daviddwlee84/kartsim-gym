@@ -62,3 +62,5 @@ Next, compare [alternative teachers](teachers.md) and design an
 **Counterfactual:** compare [identical histories after a wall impact](../research/recovery-forks.md) with the input fault enabled and disabled.
 
 **Keep the fault active:** does [predicting the queued input echo](../research/delay-recovery.md) change the result without removing latency?
+
+Which part of the correction needs live state? Compare [feedback, a short pulse and a full tape](../research/contact-response.md).
