@@ -4,6 +4,7 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Drop warning:** [replaying all 192 hard-road samples](research/fall-warning.md) found an early center-ray warning in 15/108 falls. Every successful run also alerted at some point. The rule is not a validated avoidance trigger.
 - **Ensemble:** [three independent Eight actors](research/scratch-screen.md#independent-model-averaging) finished 25/59 when averaged, below the 28/59 individual reference.
 - **Follow-ups:** [changing delay](research/scratch-recovery.md) yielded 43/54 finishes with or without continuous compensation. Holding observations briefly at either of two times rescued the same two starts. With [solo-pace matched rivals](research/pace-grid.md), peer masking changed 5,136 proposals but all three modes made 0/33 clean passes on matched prefixes. [Eight vs sixteen from scratch](research/source-scale.md#fixed-budget-results) improved from 68/177 to 74/177 at fixed worker layout. Sixteen finished one code 5 direction but still none at code 6.
 - **Matched scratch replication:** [eight-road training beat single-road training on all three seed pairs](research/scratch-screen.md#matched-results), 75/177 vs 23/177 on the same 59 directions. These are model-held-out roads, not a fresh blind panel. [Scratch under lag](research/lag-rollout.md#post-hoc-independent-scratch-driver) still failed R12 every time.

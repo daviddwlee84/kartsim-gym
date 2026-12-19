@@ -294,6 +294,14 @@ scratch-lag *ARGS:
 source-scale *ARGS:
     uv run --extra torch python scripts/source_scale.py {{ARGS}}
 
+# Check all three drop-signal panels and compute per-seed gates.
+fall-report *ARGS:
+    uv run --extra torch python scripts/fall_report.py {{ARGS}}
+
+# Verify pre-action drop signals on the frozen difficult-road draws.
+fall-warning *ARGS:
+    uv run --extra torch python scripts/fall_warning.py {{ARGS}}
+
 # Probe fixed stochastic draws on the four difficult development directions.
 hard-draws *ARGS:
     uv run --extra torch python scripts/hard_draws.py {{ARGS}}

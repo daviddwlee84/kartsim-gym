@@ -6,6 +6,8 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Pre-action road-edge diagnostics and a frozen three-seed report with separate first-alert and terminal-window measurements.
+
 - Matched exposure windows and pre-contact feedback controls under changing lag.
 
 - Eight vs sixteen scratch training with fixed worker topology, matched-pace

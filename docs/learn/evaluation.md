@@ -52,3 +52,5 @@ Compare [following per opportunity](../research/racecraft-probe.md) with a [coun
 Why [train and test with the same grid size](../research/matched-duels.md)? Distinguish learning without a signal from losing it only at evaluation.
 
 Compare [reflected inference](../research/mirror-probe.md) on an exposed panel with the original first-visit result. Which differences are paired, and which were selected after looking at the data?
+
+Why is a [warning near a fall terminal](../research/fall-warning.md) not necessarily useful to a live driver? Compare the windowed result with the first alert.

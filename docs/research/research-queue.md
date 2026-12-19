@@ -6,7 +6,7 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 | ID | State | Score (adjustment) | Lane | Hypothesis or task | Advance only if |
 |---|---|---:|---|---|---|
-| `fall-analysis` | ready | 15.5 (+3) | local | Find first irreversible trajectory differences on hard-road falls | Reproduce fall trajectories and isolate pre-fall states before proposing a training intervention. |
+| `ground-loss` | ready | 9.67 (+3) | local | Align drop alerts to first loss of ground and matched non-events | Verify ground state independently, then show actionable advance warning before actual departure across seeds. |
 | `equal-exposure` | ready | 8.25 (+2) | colab | Separate total budget from per-road exposure in the sixteen-road comparison | Improve weakest-fold and direction coverage without giving up hard-road finishes; report extra decisions explicitly. |
 | `vote-trace` | ready | 8.0 (+0) | local | Locate sustained steering disagreement on the three vote flips | A matched, short controller swap changes a full-race outcome on at least two roads. |
 | `challenge-training` | ready | 7.0 (+2) | colab | Train on closing opportunities and verify conversion at matched gaps | Increase clean passes against each held-out rival without excess DNFs or contacts. |
@@ -20,6 +20,7 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [fall-analysis](fall-warning.md) (negative): All 192 runs reproduced. Only 15/108 falls showed a warning 64–96 decisions before termination, and all seven finishes triggered at some point. The first irreversible departure is not isolated. Priority: ground-loss +3.
 - [scratch-diversity](source-scale.md) (pass): Sixteen won the three fixed-budget pairs at 74/177 vs 68/177, but lost 22 finishes, regressed on code 2 and completed no code 6. A separate 192-draw probe had 108 falls. Priority: equal-exposure +2, fall-analysis +3.
 - [pace-learning](pace-grid.md) (negative): Visible peer features changed 5,136 proposals but yielded 1/18 wins and 0/33 clean passes from common prefixes. Prioritize challenge training. Priority: challenge-training +2.
 - [scratch-blend](scratch-screen.md) (negative): The equal-logit driver fell to 25/59 vs 28/59 and lost weakest-fold coverage. Do not adopt the ensemble.
