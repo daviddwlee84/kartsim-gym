@@ -1,0 +1,299 @@
+# Planning priors on 1..5 scales; append verified evidence below. No executable strings.
+[ideas.first]
+title='Freeze and replay the first-visit matrix'
+lane='local'
+impact=5
+feasibility=5
+learning=5
+cost=2
+gate='Reproduce the 77 scheduled outcomes and exclude geometric repeats.'
+
+[ideas.portfolio]
+title='Bound coverage from combining existing drivers'
+lane='offline'
+after=['first']
+impact=4
+feasibility=5
+learning=5
+cost=1
+gate='At least two more layouts than the strongest single checkpoint.'
+
+[ideas.leaveout]
+title='Stress-test portfolio choice by leaving out each layout'
+lane='offline'
+after=['portfolio']
+impact=4
+feasibility=5
+learning=5
+cost=1
+gate='All tied triples retain coverage of every solvable omitted road.'
+
+[ideas.vote]
+title='Vote per action head without route IDs'
+lane='local'
+after=['first']
+impact=4
+feasibility=4
+learning=4
+cost=2
+gate='Gain a development finish without losing parent finishes.'
+
+[ideas.clusters]
+title='Find common stopping points across seven drivers'
+lane='offline'
+after=['first']
+impact=5
+feasibility=5
+learning=5
+cost=1
+gate='At least five drivers stop within 20 m on a never-finished road.'
+
+[ideas.selection]
+title='Check whether old selection metrics predict new coverage'
+lane='offline'
+after=['first']
+impact=4
+feasibility=5
+learning=5
+cost=1
+gate='Distinguish the strongest continuation without inspecting the new panel.'
+
+[ideas.updates]
+title='Reduce LR or entropy separately during 16-road continuation'
+lane='colab'
+after=['first']
+impact=5
+feasibility=4
+learning=4
+cost=3
+gate='Beat the matched control on both seeds with no additional parent losses and keep home.'
+
+[ideas.stall]
+title='Locate first sustained stalls before terminal rollback'
+lane='local'
+requires=['clusters']
+impact=5
+feasibility=5
+learning=5
+cost=2
+gate='At least four China R06 primary-cluster drivers across three arms first stall at the same feature within 20 m.'
+
+[ideas.fork]
+title='Trace the earliest loss of control before clustered DNFs'
+lane='local'
+requires=['stall']
+impact=5
+feasibility=4
+learning=5
+cost=2
+gate='A short intervention rescues a matched prefix in multiple policies.'
+
+[ideas.rehearsal]
+title='Replay successful parent states during PPO with an actor KL anchor'
+lane='colab'
+after=['updates']
+impact=5
+feasibility=3
+learning=5
+cost=3
+gate='Retain parent completions and add a road vs equal updates on three paired seeds.'
+
+[ideas.scale]
+title='Replicate the winning update recipe on independent seeds'
+lane='colab'
+requires=['updates']
+impact=5
+feasibility=4
+learning=3
+cost=3
+gate='The coverage gain survives three fresh paired training seeds.'
+
+[ideas.curriculum]
+title='Weight failure sections without dropping rehearsal roads'
+lane='colab'
+requires=['fork']
+impact=5
+feasibility=3
+learning=5
+cost=4
+gate='New whole-race finishes, not just recovered sections, without regressions.'
+
+[ideas.distill]
+title='Distill complementary teachers into one driver'
+lane='colab'
+after=['vote','leaveout']
+requires=['portfolio']
+impact=5
+feasibility=3
+learning=4
+cost=4
+gate='One deployable student beats the best teacher on new development folds.'
+
+[ideas.folds]
+title='Freeze family-grouped validation folds and a worst-group metric'
+lane='local'
+after=['selection']
+impact=5
+feasibility=4
+learning=5
+cost=2
+gate='Audit train overlap, difficulty distribution and all excluded layouts before driving.'
+
+[ideas.theme-proxy]
+title='Compare retention-first and finish-count selection on omitted themes'
+lane='offline'
+after=['selection']
+impact=4
+feasibility=5
+learning=4
+cost=1
+gate='Beat both total finish count and uniform selection on macro recall without lower worst-theme recall.'
+
+[ideas.reserve]
+title='Independent review of the final road reserve'
+lane='review'
+impact=5
+feasibility=2
+learning=5
+cost=5
+gate='Independent layout review and support audit; no silent denominator reductions.'
+
+[ideas.sealed]
+title='Evaluate one frozen policy on eligible sealed roads'
+lane='review'
+requires=['reserve','folds']
+impact=5
+feasibility=2
+learning=5
+cost=4
+gate='Finish every eligible layout; report unsupported and unresolved cases separately.'
+
+[ideas.delay]
+title='Train a recurrent delay compensator against fixed-lag and changing queues'
+lane='colab'
+impact=4
+feasibility=3
+learning=5
+cost=4
+gate='Beat adaptive echo on fresh switches without reducing clean completion.'
+
+[ideas.traffic]
+title='Test whether 1v1 progress-only PPO benefits from rival awareness'
+lane='colab'
+impact=4
+feasibility=4
+learning=4
+cost=3
+gate='Beat blind and masked on all seeds without extra contacts or DNFs.'
+
+[ideas.relative]
+title='Ablate relative progress reward in paired duels'
+lane='colab'
+after=['traffic','pass-fork']
+impact=4
+feasibility=4
+learning=4
+cost=3
+gate='More clean passes and wins, no additional DNFs or contact ticks.'
+
+[ideas.camera]
+title='Use verified recoveries as camera imitation targets'
+lane='colab'
+impact=4
+feasibility=3
+learning=4
+cost=4
+gate='Keep clean camera finishes and recover under effective perturbations across seeds.'
+
+[ideas.vote-trace]
+title='Locate sustained steering disagreement on the three vote flips'
+lane='local'
+after=['vote']
+impact=3
+feasibility=4
+learning=4
+cost=2
+gate='A matched, short controller swap changes a full-race outcome on at least two roads.'
+
+[ideas.pass-fork]
+title='Branch before identical passing opportunities with and without peer geometry'
+lane='local'
+after=['traffic']
+impact=4
+feasibility=4
+learning=4
+cost=3
+gate='Raise clean conversions without more contact at matched exposures on several rivals.'
+
+[ideas.approach]
+title='Test whether Village R13 drivers enter the stall with excessive speed'
+lane='local'
+after=['stall']
+impact=5
+feasibility=4
+learning=4
+cost=2
+gate='Reduce approach speed at matched prefixes and improve progress without external resets.'
+
+[[evidence]]
+id='first'
+result='pass'
+page='first-visits'
+finding='Seven policies finished six distinct roads together but no single driver exceeded four. Treat this as development evidence only.'
+adjust={portfolio=2,clusters=2,rehearsal=1}
+
+[[evidence]]
+id='portfolio'
+result='pass'
+page='road-portfolio'
+finding='An oracle can cover six instead of four roads with a pool of three. This is only an upper bound for whole-race selection.'
+adjust={distill=2}
+
+[[evidence]]
+id='leaveout'
+result='negative'
+page='road-portfolio'
+finding='Only three of six solvable omissions retain coverage across every tied triple. Test grouped validation before trusting selection.'
+adjust={folds=2,distill=-1}
+
+[[evidence]]
+id='clusters'
+result='pass'
+page='road-clusters'
+finding='Six of seven China R06 endpoints span less than 20 m across three arms. Verify where the failure begins before spending on a curriculum.'
+adjust={stall=3}
+
+[[evidence]]
+id='vote'
+result='negative'
+page='road-vote'
+finding='Seven-way voting gained one layout but lost both parent finishes: 1/11. Prefer preserving proven behavior to more voting sweeps.'
+adjust={rehearsal=2,distill=-1}
+
+[[evidence]]
+id='selection'
+result='negative'
+page='selection-audit'
+finding='All continuations tied at 2/5; the fastest home driver finished only 1/11. Count gains and losses separately and test selection on broader grouped folds.'
+adjust={folds=2,rehearsal=1}
+
+[[evidence]]
+id='traffic'
+result='mixed'
+page='matched-duels'
+finding='Visible won 18/24 vs 17/24 for each control, but had more contacts. Match opportunities before changing the reward.'
+adjust={relative=-2,pass-fork=1}
+
+[[evidence]]
+id='theme-proxy'
+result='negative'
+page='road-portfolio'
+finding='Retention-first selection tied total completion at 18.06% equal-theme coverage. Worst theme stayed at zero.'
+adjust={folds=1}
+
+[[evidence]]
+id='stall'
+result='negative'
+page='stall-trace'
+finding='Only one of six China R06 clustered endpoints had a qualifying first stall. Village R13 had four similar entries, but a common wall was not established.'
+adjust={approach=2}

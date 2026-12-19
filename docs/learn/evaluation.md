@@ -48,3 +48,5 @@ Compare [peer visibility and slipstream](../research/traffic-transfer.md) with t
 [Reading regional names](../names.md): why can two different kart IDs have the same model string?
 
 Compare [following per opportunity](../research/racecraft-probe.md) with a [count-preserving teammate placebo](../research/partner-placebo.md). What remains uncontrolled?
+
+Why [train and test with the same grid size](../research/matched-duels.md)? Distinguish learning without a signal from losing it only at evaluation.

@@ -129,6 +129,14 @@ concrete experiment evidence. Follow `docs/research/note-pattern.md`; run
 `just lesson-links` to regenerate backlinks, then `just docs-build`. The site is built only from `docs/`; do not include game
 assets, runs, hidden project files or user data. PRs are build-only. Only validated main-branch pushes deploy to Pages.
 
+## Research priorities
+
+Start with `just research-queue --json` and [the operating procedure](docs/research/research-loop.md).
+Claim nonconflicting work before running it. Keep new hypotheses and reviewed
+findings in `backlog/research.toml`. Run `just research-queue --write` after
+changes; do not hand-edit the generated TODO or priority page. A queue entry
+is not authorization to launch paid jobs or inspect reserved layouts.
+
 ## After changing the CLI
 
 Command names, flags, defaults, and docstrings are documented below from
