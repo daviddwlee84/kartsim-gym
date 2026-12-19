@@ -7,6 +7,11 @@ end in every fall, but also in every successful race. Near the terminal step,
 alerts were more frequent in falls. These are different questions. Neither
 result identifies a safe moment to brake or an irreversible departure.
 
+**Label clarification:** `fell` below is a simulator outcome, not a physical
+classification. [Direct inspection of eight China R09 runs](reset-cause.md)
+identified the rescue limit in all five of their `fell` endings. Do not
+extrapolate that mechanism to the other 103 `fell` endings without tracing them.
+
 ## Fixed diagnostic
 
 Reconstruct all 192 stochastic JS runs from the four code 5–6 development

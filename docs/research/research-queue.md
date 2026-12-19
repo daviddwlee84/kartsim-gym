@@ -6,9 +6,8 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 | ID | State | Score (adjustment) | Lane | Hypothesis or task | Advance only if |
 |---|---|---:|---|---|---|
-| `pass-positive-control` | ready | 15.5 (+3) | local | Check whether the frozen closing windows allow clean passes at all | Verify a clean pass against each rival with a separately frozen diagnostic driver and matched history; no training on these windows. |
-| `exposure-drift` | ready | 12.0 (+2) | local | Locate lost hard-road actions across short and long runs | Reproduce both endpoints and identify the first consequential divergence, without treating assistance as a driver score. |
-| `reset-cause` | ready | 8.33 (+2) | local | Classify forced reset causes separately from ordinary jump landings | Independently identify the reset condition on all eight pilot runs before any braking test. |
+| `calibrate-passes` | ready | 14.5 (+2) | local | Calibrate passing setups with successful and unsuccessful controls on training-only opponents | Demonstrate clean conversion across training rivals and reject trivial cases before locking an independent evaluation protocol. |
+| `rescue-free` | ready | 14.5 (+2) | local | Separate simulator-assisted finishes from rescue-free driving on difficult directions | Reproduce every original hard-road finish, count forced resets per trajectory and retain the original finish denominator. |
 | `vote-trace` | ready | 8.0 (+0) | local | Locate sustained steering disagreement on the three vote flips | A matched, short controller swap changes a full-race outcome on at least two roads. |
 | `distill` | ready | 4.75 (+0) | colab | Distill complementary teachers into one driver | One deployable student beats the best teacher on new development folds. |
 | `camera` | ready | 4.0 (+0) | colab | Use verified recoveries as camera imitation targets | Keep clean camera finishes and recover under effective perturbations across seeds. |
@@ -20,6 +19,9 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [reset-cause](reset-cause.md) (pass): All 20 resets on eight China R09 draws were traced: eight rail returns and twelve reset surfaces. Five fell outcomes came from the rescue limit; all three finishes also had rescues. Priority: rescue-free +2.
+- [exposure-drift](exposure-drift.md) (pass): The first China R09 command differed on the same observation. Swapping it cost the short-trained policy its finish, but the reciprocal intervention did not rescue the long-trained policy. No general opening rule follows.
+- [pass-positive-control](pass-positive-control.md) (negative): The frozen Home Expert converted only one of 11 closing histories versus zero for the original driver. No clean conversion against two rivals; this does not prove impossibility. Priority: calibrate-passes +2.
 - [challenge-training](challenge-training.md) (negative): Visible wins improved to 5/18 but neither training nor observation changed 0/33 clean passes on common prefixes. Contacts rose against Eight 143. Priority: pass-positive-control +3.
 - [equal-exposure](equal-exposure.md) (negative): Sixteen long completed 65/177 vs 74/177 for standard Sixteen. It lost China R09 at seed 153 and did not clear the per-seed gate. Priority: exposure-drift +2.
 - [release-replication](recovery-transfer.md) (pass): At offsets 400 and 800 feedback beat fixed replay on each seed and side. Across all three timings it finished 72/72 from finishable donors but only 5/18 from failed donors.

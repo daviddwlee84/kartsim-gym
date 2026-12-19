@@ -4,6 +4,9 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Reset causes:** [all five `fell` outcomes in the eight-run China R09 pilot](research/reset-cause.md) came from the third rescue. The three finishers also used rescues. The outcome alone does not identify a physical fall.
+- **Opening sensitivity:** [swapping one command on China R09](research/exposure-drift.md) cost the shorter run its finish. The reverse swap did not rescue the longer-trained driver.
+- **Passing positive control:** a [frozen solo Expert](research/pass-positive-control.md) converted 1/11 closing windows vs 0/11 for the original driver. Only one of three rivals yielded a clean pass.
 - **R17 controls:** [live feedback](research/recovery-transfer.md) finished 72/72 effective overrides from finishing donors across three timings (42 by the donor deadline) vs 0/72 fixed, but only 5/18 after failed donors. [Wheel contact](research/ground-loss.md) did not identify a physical fall cause. [Doubling training](research/equal-exposure.md) reduced Sixteen coverage from 74/177 to 65/177. [Closing-gap training](research/challenge-training.md) improved visible wins from 1/18 to 5/18, but identical opportunities still yielded 0/33 clean passes.
 - **Drop warning:** [replaying all 192 hard-road samples](research/fall-warning.md) found an early center-ray warning in 15/108 falls. Every successful run also alerted at some point. The rule is not a validated avoidance trigger.
 - **Ensemble:** [three independent Eight actors](research/scratch-screen.md#independent-model-averaging) finished 25/59 when averaged, below the 28/59 individual reference.

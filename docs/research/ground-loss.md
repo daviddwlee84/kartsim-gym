@@ -89,5 +89,4 @@ In a separate retrospective proxy check, two of five last reset-associated
 losses had preceding alerts (736 ms in each). At the corresponding median
 approach progress the three finishers also all had alerts (736 ms). The
 finishers themselves had rescues. Do not promote this rule: neither specificity
-nor generalization across training seeds was established. Instrument the cause
-of the forced reset before testing avoidance actions.
+nor generalization across training seeds was established. The [executed reset branches](reset-cause.md) later identified eight rail returns and twelve reset-surface events. All five `fell` outcomes in this pilot came from the rescue limit, not a directly measured fall onset.

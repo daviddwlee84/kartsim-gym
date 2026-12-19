@@ -6,6 +6,12 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- A local, digest-locked observer distinguishes simulator reset requests from
+  the terminal rescue limit on the original wheel-contact pilot.
+
+- Fixed-driver checks on pace-matched closing windows and reciprocal opening
+  interventions on a previously completed hard road.
+
 - Matched per-road training exposure, steering recovery under changing lag,
   wheel contact diagnostics and training from fixed two-kart closing gaps.
 
