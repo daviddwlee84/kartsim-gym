@@ -85,7 +85,10 @@ as a direct control: training seeds and worker topology changed.
 | Code 6 | 0/3 | 0/3 |
 
 The one deterministic code 5 finish was Sixteen 153 on `china_R09` in
-292.112 s. Code 2 regressed. Eight ended 50 times in `noProgress`, 38 in
+292.112 s. The [rescue audit](rescue-free.md) found **one automatic section
+rescue** in that finish. It counts under the original simulator rules, but
+there were no rescue-free greedy finishes across the 24 code 5–6 starts.
+Code 2 regressed. Eight ended 50 times in `noProgress`, 38 in
 `fell`, 21 in `stuck`; Sixteen ended 65, 24 and 14 times respectively.
 No missing outcomes. Eight 152 failed Home (`noProgress`), which is outside
 the primary denominator. All 142 test and five Home finishes replayed.
@@ -143,6 +146,9 @@ discovery sample. Sixteen 151 finished China R09 once at draw 7110 and
 Sixteen 153 three times at 7110, 7114 and 7116. Across 192 attempts there
 were 7 finishes, 108 falls, 58 `noProgress`, 18 `stuck` and one truncation.
 Every finish was on China R09 with Sixteen (7/24 vs Eight 0/24 on this road).
+Of those seven, four had no automatic section rescue. Across all four difficult
+directions the [strict result](rescue-free.md) is 4/192 vs 7/192 under the
+original rules. Counts of rescues on nonfinishers were not audited here.
 Every finish replayed. Do not count multiple stochastic attempts as different
 roads or as additional independent learners.
 

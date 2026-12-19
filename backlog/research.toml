@@ -615,6 +615,26 @@ learning=5
 cost=2
 gate='Reproduce every original hard-road finish, count forced resets per trajectory and retain the original finish denominator.'
 
+[ideas.rescue-coverage]
+title='Measure zero-rescue coverage across all paired model-held-out directions'
+lane='local'
+requires=['rescue-free']
+impact=5
+feasibility=4
+learning=5
+cost=3
+gate='Verify each recorded finish with the same actor and physics and report paired strict coverage without removing nonfinishers.'
+
+[ideas.pass-feasibility]
+title='Check whether the approach window permits a clean lane change before scoring tactics'
+lane='local'
+after=['calibrate-passes']
+impact=5
+feasibility=3
+learning=5
+cost=3
+gate='Use training-only rivals and fixed scoring; require clean conversions from both slots with a negative control that fails.'
+
 [[evidence]]
 id='first'
 result='pass'
@@ -961,3 +981,23 @@ result='pass'
 page='reset-cause'
 finding='All 20 resets on eight China R09 draws were traced: eight rail returns and twelve reset surfaces. Five fell outcomes came from the rescue limit; all three finishes also had rescues.'
 adjust={rescue-free=2}
+
+[[evidence]]
+id='rescue-free'
+result='pass'
+page='rescue-free'
+finding='Eight successful recordings reproduced. One greedy and three stochastic finishes used automatic rescues. Only four stochastic finishes were rescue-free; the audit passed, not a driving milestone.'
+adjust={rescue-coverage=2}
+
+[[evidence]]
+id='calibrate-passes'
+result='negative'
+page='calibrate-passes'
+finding='On eight windows from one training opponent the original, Expert and yielding controls each made zero clean passes. Do not use this panel to rank strategies.'
+adjust={pass-feasibility=2}
+
+[[evidence]]
+id='vote-trace'
+result='negative'
+page='vote-trace'
+finding='Six matched controls reproduced. An eight-decision handoff changed completion only on Mine R04 and cost the parent its finish. No failed run was rescued.'
