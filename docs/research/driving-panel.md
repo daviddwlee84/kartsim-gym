@@ -157,10 +157,67 @@ the delayed run ended at 6,030.898 m. Inspect the lead-in to this segment
 before changing rewards: similar terminal progress need not imply a common cause.
 The specialist's four standing failures ended with at most 0.254 m of net
 progress, suggesting a separate launch problem. Delay is a deterministic
-counterexample, not a failure probability. Prioritise
-sticky-action training against a matched PPO control and reserve fresh seeds
-for evaluation; keep delay as a separate regression. There are no results yet
-for the other 14 track–kart cells in this stress extension.
+counterexample, not a failure probability. See the [matched training study](robust-training.md)
+and the [persistent-delay control](delay-recovery.md).
+
+## Full stress matrix
+
+**The eight-track driver finished 267/495 disturbed official starts (53.9%)
+versus 157/495 (31.7%) for the specialist.** The gain was concentrated on
+China and WKC. At home the specialist finished all 99 trials and the
+generalist missed five. Both failed every official-start trial on the other
+two Village layouts. This is a coverage result, not a uniform recovery gain.
+
+Run the registered command above without `--home-only`, using the same
+expert and a compact copy of the historical eight-track policy (SHA256
+`36b5a5e11e9814f1c701bd58d2167f92fe802080635f3359d42aafb6ea00baa7`).
+Five development layouts × three stock karts × 97 cases × two deterministic
+policies = 2,910 episodes. All 1,455 case keys matched by track, kart, task
+and seed; no duplicate or missing cases. No external rescue. Every official
+fault trial actually changed at least one command. Repeated random streams
+and the same two checkpoints are not independent training replicas.
+
+| Task | Expert | Eight tracks | Both finish | Expert only | Eight only | Neither |
+|---|---:|---:|---:|---:|---:|---:|
+| Sticky 0.25 | 76/240 | 128/240 | 70 | 6 | 58 | 106 |
+| Random action 0.10 | 77/240 | 133/240 | 74 | 3 | 59 | 104 |
+| 64 ms delay | 4/15 | 6/15 | 3 | 1 | 3 | 8 |
+| **Official starts** | **157/495** | **267/495** | **147** | **10** | **120** | **218** |
+| Standing, remaining lap | 288/480 | 372/480 | 281 | 7 | 91 | 101 |
+| Flying, remaining lap | 318/480 | 378/480 | 309 | 9 | 69 | 93 |
+
+The official total weights cases, not fault types: each track–kart cell has
+16 sticky, 16 random and just one delay trial. Do not infer a probability
+of failure at a given delay from a single deterministic race. Practice starts
+measure completion of the remaining final lap and are excluded from that total.
+
+| Layout | Expert official | Eight official | Expert standing / flying | Eight standing / flying |
+|---|---:|---:|---:|---:|
+| `village_R01` | 99/99 | 94/99 | 80/96 · 96/96 | 91/96 · 96/96 |
+| `village_R01_rvs` | 0/99 | 0/99 | 72/96 · 69/96 | 77/96 · 76/96 |
+| `village_R12` | 0/99 | 0/99 | 15/96 · 23/96 | 14/96 · 19/96 |
+| `china_R07` | 2/99 | 81/99 | 39/96 · 39/96 | 94/96 · 91/96 |
+| `wkc_R04` | 56/99 | 92/99 | 82/96 · 91/96 | 96/96 · 96/96 |
+
+On karts 0, 1398 and 83, the expert finished 52, 53 and 52 of 165 official
+trials; the generalist finished 90, 86 and 91. On the 94 common home finishes
+the generalist averaged 3.477 s slower. On the 53 common WKC finishes it
+averaged 10.002 s faster. No other layout had a common official finish.
+
+**Post-hoc diagnosis.** The generalist finished 153/192 mid-track starts on
+R01 reverse despite 0/99 from the grid. On R12 it finished just 33/192
+mid-track starts. These suggest different training experiments: test early
+sections on the reverse route, but sample the full R12 layout. A mid-track
+start can skip trouble; it does not show that a driver recovered from a crash.
+Use [matched forks](recovery-forks.md) for that question.
+
+**Audit.** Strict native, KartSim `6c631c8`, 4,308,566 decisions (38.298
+nominal simulated hours), 4,542.4 s in the panel and 4,824.3 s end to end on
+Colab CPU. The five track digests match the local steering study. The full
+profile file digest differs across machines; all 194 home-pilot episode rows
+matched exactly and are counted only once. Do not assume the entire catalogs
+are byte-identical. Raw report SHA256:
+`7b2bc19b5018627f4701695ac2aa52c300cc6a50ebba3d5af0f01c0ce8b6fa88`.
 
 <!-- related-lessons:begin -->
 ## Related lessons

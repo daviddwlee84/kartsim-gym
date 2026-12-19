@@ -1,6 +1,6 @@
 # Racing AI research log
 
-**Research snapshot · 2026-12-19.** Results below are verified pilots. The full disturbance matrix and final sealed-road benchmark are not included.
+**Research snapshot · 2026-12-19.** The [2,910-episode stress matrix](research/driving-panel.md#full-stress-matrix) is complete. Under official-start disturbances the eight-track driver finished 267/495 vs 157/495 for the expert, but both failed every run on two layouts. These are development results, not a sealed-road benchmark.
 
 **[Start with the model guide](models.md)** · There is no universal checkpoint yet.
 Choose a task, check which inputs a driver sees, then follow the evidence.
