@@ -5,7 +5,7 @@ from dataclasses import replace
 
 import pytest
 
-from kartsim_gym.techniques import LABELS, Sample, active, detect
+from kartsim_gym.techniques import LABELS, Road, Sample, active, detect
 
 
 def kinds(samples):
@@ -75,7 +75,7 @@ def test_link_vs_double_same_tick_and_missing_evidence():
     ambiguous = [replace(s, ordered=False) for s in sprays()]
     assert "link" not in kinds(ambiguous)
     missing = [*sprays()[:-1], Sample(656, phase=2, mini_remaining=0.42)]
-    assert "mini" in kinds(missing) and "link" not in kinds(missing)
+    assert "single" in kinds(missing) and "link" not in kinds(missing)
     assert kinds([Sample(0), Sample(32, ((2, True),), phase=10)]) == ["dual"]
 
 
@@ -104,3 +104,63 @@ def test_spin_requires_braking_correction_and_no_crash():
     assert kinds(samples) == ["spin"]
     samples[9] = replace(samples[9], interrupted=True)
     assert "spin" not in kinds(samples)
+
+
+def test_same_keys_different_road_and_charge():
+    trace = [
+        Sample(0),
+        Sample(100, ((2, True), (0, True), (4, True)), drifting=True),
+        Sample(200, ((4, False),), drifting=True, gauge=0.05),
+        Sample(300, ((0, False), (1, True), (4, True)), drifting=True, gauge=0.15),
+        Sample(400, gauge=0.17),
+    ]
+    straight = [Road(i * 6, 0, offset) for i, offset in enumerate([0, 1, 24, 17, 4])]
+    assert [e.kind for e in detect(trace, straight)] == ["cut"]
+    bend = [replace(r, heading=h) for r, h in zip(straight, [0, 0, 30, 15, 0], strict=True)]
+    assert not detect(trace, bend)  # S bend: no net turn, but not a straight
+    assert not detect([replace(s, gauge=0) for s in trace], straight)
+    assert not detect(trace)
+    assert not detect(
+        [*trace[:3], replace(trace[3], edges=((0, False), (1, True))), trace[4]], straight
+    )
+    assert not detect([*trace[:3], replace(trace[3], interrupted=True), trace[4]], straight)
+    split = [
+        *trace[:4],
+        Sample(400, gauge=0.16),
+        Sample(416, ((4, False), (4, True)), drifting=True, gauge=0.17),
+        Sample(616, gauge=0.18),
+    ]
+    assert [
+        e.kind
+        for e in detect(split, [*straight[:4], Road(24, 0, 16), Road(25, 0, 15), Road(37, 0, 3)])
+    ] == ["cut"]
+
+
+def test_drag_needs_sustained_bend_and_steering_input():
+    trace = [
+        Sample(0),
+        Sample(100, ((2, True), (0, True), (4, True)), drifting=True),
+        Sample(400, ((0, False),), drifting=True, gauge=0.12),
+        Sample(700, ((0, True),), drifting=True, gauge=0.22),
+        Sample(1000, gauge=0.31),
+    ]
+    bend = [Road(i * 13, i * 16, 22) for i in range(len(trace))]
+    events = detect([*trace, Sample(1048, ((2, False), (2, True)), phase=2)], [*bend, bend[-1]])
+    assert [e.kind for e in events] == ["drag", "single"]
+    assert active(events, 1100) == events[0]
+    assert active(events, 1350) == events[1]
+    assert not detect(trace, [replace(r, heading=0) for r in bend])
+    assert not detect([replace(s, edges=()) if s.ms == 700 else s for s in trace], bend)
+
+
+def test_single_after_reentry_and_bare_mini():
+    trace = [
+        Sample(0),
+        Sample(32, ((0, True), (4, True)), drifting=True),
+        Sample(624, ((4, False),)),
+        Sample(640, ((4, True),), drifting=True),
+        Sample(672, ((2, True),), phase=2, drifting=True),
+    ]
+    assert kinds(trace) == ["single"]
+    assert kinds(trace[-1:]) == ["mini"]
+    assert kinds([*trace[:-1], replace(trace[-1], edges=())]) == ["mini"]

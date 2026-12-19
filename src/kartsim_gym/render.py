@@ -279,6 +279,29 @@ class TrackMap:
             out[i] = previous = current
         return out
 
+    def road_samples(self, race: Trajectory, samples: Sequence[skills.Sample]) -> list[skills.Road]:
+        """Estimate the local tangent over 16 metres, wrapping across the start line."""
+        if len(self.centerline) < 3 or self.lap_length <= 16:
+            return []
+        line = np.vstack((self.centerline, self.centerline[:1]))
+        distance = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]
+        clock = [s.ms for s in samples]
+        progress = np.interp(clock, race.t_ms, self.progress(race.xy))
+
+        def point(offset: float) -> NDArray[np.float64]:
+            return np.column_stack(
+                [np.interp((progress + offset) % distance[-1], distance, col) for col in line.T]
+            )
+
+        chord = point(8.0) - point(-8.0)
+        tangent = np.degrees(np.unwrap(np.arctan2(chord[:, 1], chord[:, 0])))
+        nose = np.degrees(np.interp(clock, race.t_ms, race.heading))
+        offset = (nose - tangent + 180) % 360 - 180
+        return [
+            skills.Road(float(m), float(h), float(o))
+            for m, h, o in zip(progress, tangent, offset, strict=True)
+        ]
+
 
 # ---- HUD text (pure) ----------------------------------------------------------------------------
 def format_clock(ms: float) -> str:
@@ -477,7 +500,9 @@ def _player_trajectory(
         race.held_keys.append(frozenset(held))
         if techniques:
             trace.append(skills.Sample(round(i * race.decision_ms), edges, **frame))
-    race.events = skills.detect(trace)
+    race.events = (
+        skills.detect(trace, track_map(ws, track).road_samples(race, trace)) if trace else []
+    )
     return race
 
 
@@ -545,7 +570,9 @@ def race_trajectory(
                 skills.Sample.decision(round(i * trajectory.decision_ms), obs.tolist(), edges)
             )
             before = keys
-        trajectory.events = skills.detect(trace)
+        trajectory.events = skills.detect(
+            trace, track_map(ws, track).road_samples(trajectory, trace)
+        )
     return trajectory
 
 

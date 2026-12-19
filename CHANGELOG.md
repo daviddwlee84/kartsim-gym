@@ -6,6 +6,8 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Identify straight-line cuts and extended corner drifts using the route and gauge. Distinguish a single drift exit boost from an unclassified mini boost.
+
 - `render --fingering` replays standard 8/16 ms player input. `--techniques`
   adds optional technique names in Taiwanese Chinese, Simplified Chinese,
   Korean or English to the main kart's HUD (`--technique-locale`).

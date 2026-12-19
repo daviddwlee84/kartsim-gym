@@ -282,3 +282,16 @@ def test_mismatched_player_track(tmp_path):
     path.write_text('{"format":"kart-ai-live-trajectory-v1","race":{"trackId":"other"}}')
     with pytest.raises(render.RenderError, match="other"):
         render.load_race(None, path, "village_R01")
+
+
+def test_route_tangent_wraps_across_finish():
+    from kartsim_gym.techniques import Sample
+
+    road = square_map().road_samples(
+        square_race(), [Sample(t) for t in (1000, 2000, 5000, 6000, 19400, 20600)]
+    )
+    assert road[0].heading == pytest.approx(road[1].heading)
+    assert road[2].heading - road[1].heading == pytest.approx(45)
+    assert road[3].heading - road[1].heading == pytest.approx(90)
+    assert road[-1].heading - road[-2].heading == pytest.approx(90)
+    assert road[-1].metres > road[-2].metres
