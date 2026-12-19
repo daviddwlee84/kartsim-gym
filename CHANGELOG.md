@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Optional lagged PPO rollouts, model-held-out scratch evaluation and paired
+  transfer tests with independent opponents and post-contact continuations.
+
 - Action-lead behavior fitting and same-opportunity analysis for contact-penalized duel policies.
 
 - Recurrent delay estimation, single-action and section replay studies, offline

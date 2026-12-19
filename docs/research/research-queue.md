@@ -7,11 +7,13 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 | ID | State | Score (adjustment) | Lane | Hypothesis or task | Advance only if |
 |---|---|---:|---|---|---|
 | `on-policy-delay` | ready | 10.33 (+2) | colab | Collect correction labels on trajectories actually driven with lag | Beat both raw and continuous compensation on repeat and additional changing-delay schedules. |
+| `scratch-screen` | ready | 8.33 (+0) | colab | Train independent scratch policies on one and eight source roads | Gain model-held-out direction coverage without a weaker minimum fold, with no prior weights. |
 | `vote-trace` | ready | 8.0 (+0) | local | Locate sustained steering disagreement on the three vote flips | A matched, short controller swap changes a full-race outcome on at least two roads. |
 | `cost-replicas` | ready | 6.67 (+1) | colab | Test the contact-cost intervention against independent rival lineages | Reduce contacts and improve paired clean conversions without sacrificing win rate across independent rivals. |
 | `distill` | ready | 4.75 (+0) | colab | Distill complementary teachers into one driver | One deployable student beats the best teacher on new development folds. |
 | `camera` | ready | 4.0 (+0) | colab | Use verified recoveries as camera imitation targets | Keep clean camera finishes and recover under effective perturbations across seeds. |
 | `reserve` | review | 3.0 (+0) | review | Independent review of the final road reserve | Independent layout review and support audit; no silent denominator reductions. |
+| `lag-forks` | needs on-policy-delay | 15.0 (+0) | local | Compare lag-trained drivers on identical collision histories | Gain more autonomous and post-contact finishes than matched clean training for each seed. |
 | `fork` | needs stall:pass | 12.5 (+0) | local | Trace the earliest loss of control before clustered DNFs | A short intervention rescues a matched prefix in multiple policies. |
 | `scale` | needs updates:pass | 7.67 (+0) | colab | Replicate the winning update recipe on independent seeds | The coverage gain survives three fresh paired training seeds. |
 | `curriculum` | needs fork:pass | 5.0 (+0) | colab | Weight failure sections without dropping rehearsal roads | New whole-race finishes, not just recovered sections, without regressions. |

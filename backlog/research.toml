@@ -415,6 +415,26 @@ learning=5
 cost=3
 gate='Beat both raw and continuous compensation on repeat and additional changing-delay schedules.'
 
+[ideas.scratch-screen]
+title='Train independent scratch policies on one and eight source roads'
+lane='colab'
+after=['new-panel']
+impact=5
+feasibility=4
+learning=5
+cost=3
+gate='Gain model-held-out direction coverage without a weaker minimum fold, with no prior weights.'
+
+[ideas.lag-forks]
+title='Compare lag-trained drivers on identical collision histories'
+lane='local'
+after=['on-policy-delay']
+impact=5
+feasibility=5
+learning=5
+cost=2
+gate='Gain more autonomous and post-contact finishes than matched clean training for each seed.'
+
 [[evidence]]
 id='first'
 result='pass'
