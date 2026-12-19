@@ -1,9 +1,10 @@
 # Racing AI research log
 
-**Research snapshot · 2026-12-19.** The [2,910-episode stress matrix](research/driving-panel.md#full-stress-matrix) is complete. Under official-start disturbances the eight-track driver finished 267/495 vs 157/495 for the expert, but both failed every run on two layouts. These are development results, not a sealed-road benchmark.
+**Research snapshot · 2026-12-20.** The [2,910-episode stress matrix](research/driving-panel.md#full-stress-matrix) is complete. Under official-start disturbances the eight-track driver finished 267/495 vs 157/495 for the expert, but both failed every run on two layouts. These are development results, not a sealed-road benchmark.
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Paired PPO updates:** [lower LR](research/road-updates.md) finished 6/16 and 3/16 versus 6/16 and 1/16 for controls. It finished Village R05 once, not consistently. Neither change passed both seeds.
 - **Generalist:** [voting](research/road-vote.md) lost both parent finishes. Even [perfect whole-race selection](research/road-portfolio.md) covers only six of eleven layouts. [Home pace](research/selection-audit.md) did not identify the strongest driver. [Shared stopping points](research/road-clusters.md) did not imply [shared first stalls](research/stall-trace.md).
 - **Duels:** [matched 1v1 training](research/matched-duels.md) yielded 18/24 wins with peer information vs 17/24 in each control, with higher contact counts. Do not promote this recipe.
 
