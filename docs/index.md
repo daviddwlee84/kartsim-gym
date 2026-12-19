@@ -5,6 +5,8 @@
 **[Start with the model guide](models.md)** · There is no universal checkpoint yet.
 Choose a task, check which inputs a driver sees, then follow the evidence.
 
+**[Look up a track or kart ID](names.md)** · Taiwan import names, Chinese, Korean and English display labels, reverse layouts and regional IDs.
+
 | If you are here to… | Start with |
 |---|---|
 | Run a driver or inspect a record | [Models and downloads](research/records.md) · [First race](guide/first-race.md) |
@@ -14,7 +16,7 @@ Choose a task, check which inputs a driver sees, then follow the evidence.
 
 ## What changed in the latest controls?
 
-- [Catalogue admission](research/support-audit.md): 33 of 114 reserved directions explicitly admitted, 59 with blockers, 22 unresolved. No reserved driving trials. [Doubling the training roads](research/road-diversity.md#seed-51-longer-progress-no-extra-finish) and [increasing official starts to 75%](research/road-diversity.md#seed-61-results) both left development completion at 2/5.
+- [Catalogue admission](research/support-audit.md): 33 of 114 reserved directions explicitly admitted, 59 with blockers, 22 unresolved. No reserved driving trials. [Doubling the training roads](research/road-diversity.md#seed-51-longer-progress-no-extra-finish) did not improve coverage. [Three paired seeds](research/road-diversity.md#paired-replications-seeds-6163) confirmed 2/5 development finishes per model with either default or 75% official starts.
 - [Variable latency](research/adaptive-delay.md): all 21 observed changes were identified, but re-identification alone did not improve completion.
 - [Opponent visibility](research/traffic-transfer.md): extra slipstream bursts did not translate to more wins. [Teammate flags](research/team-transfer.md) changed decisions but hurt paired scores.
 

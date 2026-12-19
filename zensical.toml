@@ -7,6 +7,7 @@ site_dir = "site"
 nav = [
   { "Research log" = "index.md" },
   { "Model guide" = "models.md" },
+  { "Track and kart names" = "names.md" },
   { "Roadmap and milestones" = "roadmap.md" },
   { "For new players" = [
       { "Your first race" = "guide/first-race.md" },

@@ -44,3 +44,5 @@ Compare a [fixed inventory](../research/coverage-registry.md) with a [peer-permu
 Why do all four legacy test roads share one code? Inspect [difficulty and grouped validation](../research/difficulty.md) before extrapolating.
 
 Compare [peer visibility and slipstream](../research/traffic-transfer.md) with the [teammate-only intervention](../research/team-transfer.md). Why not count every burst or teammate-sensitive action as a success?
+
+[Reading regional names](../names.md): why can two different kart IDs have the same model string?

@@ -15,6 +15,8 @@ only the specialist failed after left steering there with kart 1398. Thus seven
 of the eight extra finishes in the full panel came from conditions without a
 shared clean finish. This selected subset is diagnostic, not the primary score.
 
+**Reading the IDs:** [Track and kart names by region](../names.md) · IDs, not translated labels, identify each experiment.
+
 ## Reproduce the state panel
 
 Use two trusted local 82-state PPO checkpoints and a workspace already prepared

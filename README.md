@@ -184,6 +184,10 @@ the first finished race, 152.3 s, came after 5.2 minutes of training from
 scratch). On Colab, loading the pretrained policy or fine-tuning it is the fast
 path; a Colab Pro high-RAM runtime (8 vCPU) trains several times faster.
 
+## Track and kart names
+
+Run `just names village_R01 1398` or `just names --search "Village Highway"` with a full pinned checkout (`--upstream PATH`). [Regional labels and lookup examples](docs/names.md) explain aliases and missing values. Race IDs never change.
+
 ## Multi-track PPO
 
 `train-ppo` can share one actor, critic and observation normaliser across tracks.

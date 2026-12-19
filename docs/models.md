@@ -7,6 +7,8 @@ pixels, or cooperating with a teammate.
 
 [Research log](index.md) · [Roadmap](roadmap.md) · [Checkpoints and recordings](research/records.md) · [Learning map](learn/index.md)
 
+**Reading the IDs:** [Track and kart names by region](names.md) · IDs, not translated labels, identify each experiment.
+
 ## Start with a task
 
 | I want to… | Start here | What the evidence actually covers |
