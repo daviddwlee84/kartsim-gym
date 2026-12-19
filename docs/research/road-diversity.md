@@ -83,6 +83,60 @@ times were 115.193 and 118.205 seconds; the complete Colab CPU job took
 736.2 seconds including setup and evaluation. A previous VM disconnected
 before upload and contributed no training data.
 
+## Follow-up: change how often practice starts at the grid
+
+```bash
+just road-diversity --init "$GENERALIST" --out runs/start-study --start-study --seed 61 --rounds 128
+```
+
+Start **both** arms from the original eight-track parent, not the previous
+winners. Both train on the exact same sixteen source roads for 1,048,576
+learning decisions each (65,536 per road) plus the same 9,600 warm-up
+steps. Compare the `race` defaults of 15%/30% official resets in pace/polish
+against 75% throughout. These are reset probabilities, **not** percentages of
+training decisions: episode lengths can differ. The evaluation conditions,
+reward, worker layout, learning rate and architecture stay fixed. Count full
+finishes on the five development roads first; check retention at home and on
+the other eight added roads separately. Changing the seed and doubling the
+budget precludes treating the preceding experiment as the control.
+
+### Seed 61 results
+
+**More grid starts did not add a development finish.** Both final checkpoints
+finished China and WKC, just like the unmodified parent. The 75% arm went
+farther on all three failed development roads than the default continuation,
+but repeated starts were not enough to clear them. The reverse layout returned
+to roughly the parent's failure point, not a new section.
+
+| Road | Parent | Default | 75% official |
+|---|---:|---:|---:|
+| Home (retention) | 109.536 s | 122.272 s | 115.904 s |
+| `village_R01_rvs` | 332.153 m | 16.034 m | 335.169 m |
+| `village_R12` | 227.076 m | 226.408 m | 283.560 m |
+| `china_R07` | 138.928 s | 142.976 s | 139.232 s |
+| `wkc_R04` | 138.192 s | 138.880 s | 137.888 s |
+| `northeu_R01` | 326.701 m | 329.598 m | 1,317.251 m |
+
+As above, metres indicate a non-finish. On the eight added training roads
+the parent finished two, but each continuation retained only one. Default
+kept `gold_R01` (147.952 s) and lost `mechanic_R01`; 75% kept `mechanic_R01`
+(165.328 s) and lost `gold_R01`. Neither gained a new road. The 75% arm
+saved 6.368 s at home relative to default, but remained 6.368 s slower than
+the parent. Do not promote either checkpoint on the basis of pace alone.
+
+The reset distributions produced different experience at the same decision
+budget: 833 training episode endings (141 finishes) for default and 476
+(78 finishes) for 75%. These mix official starts and shorter practice episodes;
+they are not official completion rates. The trainer logs do not break out the
+realised number of official starts. Each arm used 64 parallel slots and 16
+native workers. All 21 road digests and all 14 initial evaluation outcomes
+matched the previous study. Every worker used the planned reset probability;
+timed evaluations always used 1. Final file hashes started `dcecea327148` and
+`92b2edcba4e5`. Trainer times were 201.009 and 163.792 s; the Colab CPU job
+took 808.9 s including setup and evaluation. This single seed says nothing
+about the 114 reserved entries. Next, test how to practise after the bottleneck
+without sacrificing previously successful layouts.
+
 <!-- related-lessons:begin -->
 ## Related lessons
 
