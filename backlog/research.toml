@@ -595,6 +595,26 @@ learning=4
 cost=2
 gate='Reproduce both endpoints and identify the first consequential divergence, without treating assistance as a driver score.'
 
+[ideas.calibrate-passes]
+title='Calibrate passing setups with successful and unsuccessful controls on training-only opponents'
+lane='local'
+after=['pass-positive-control']
+impact=5
+feasibility=4
+learning=5
+cost=2
+gate='Demonstrate clean conversion across training rivals and reject trivial cases before locking an independent evaluation protocol.'
+
+[ideas.rescue-free]
+title='Separate simulator-assisted finishes from rescue-free driving on difficult directions'
+lane='local'
+requires=['reset-cause']
+impact=5
+feasibility=4
+learning=5
+cost=2
+gate='Reproduce every original hard-road finish, count forced resets per trajectory and retain the original finish denominator.'
+
 [[evidence]]
 id='first'
 result='pass'
@@ -921,3 +941,23 @@ result='negative'
 page='challenge-training'
 finding='Visible wins improved to 5/18 but neither training nor observation changed 0/33 clean passes on common prefixes. Contacts rose against Eight 143.'
 adjust={pass-positive-control=3}
+
+[[evidence]]
+id='pass-positive-control'
+result='negative'
+page='pass-positive-control'
+finding='The frozen Home Expert converted only one of 11 closing histories versus zero for the original driver. No clean conversion against two rivals; this does not prove impossibility.'
+adjust={calibrate-passes=2}
+
+[[evidence]]
+id='exposure-drift'
+result='pass'
+page='exposure-drift'
+finding='The first China R09 command differed on the same observation. Swapping it cost the short-trained policy its finish, but the reciprocal intervention did not rescue the long-trained policy. No general opening rule follows.'
+
+[[evidence]]
+id='reset-cause'
+result='pass'
+page='reset-cause'
+finding='All 20 resets on eight China R09 draws were traced: eight rail returns and twelve reset surfaces. Five fell outcomes came from the rescue limit; all three finishes also had rescues.'
+adjust={rescue-free=2}

@@ -54,3 +54,9 @@ Why [train and test with the same grid size](../research/matched-duels.md)? Dist
 Compare [reflected inference](../research/mirror-probe.md) on an exposed panel with the original first-visit result. Which differences are paired, and which were selected after looking at the data?
 
 Why is a [warning near a fall terminal](../research/fall-warning.md) not necessarily useful to a live driver? Compare the windowed result with the first alert.
+
+How informative is zero success if a [separately frozen positive control](../research/pass-positive-control.md) also fails most of the same opportunities?
+
+[Swap one command in both directions](../research/exposure-drift.md). Is a change that breaks a successful run sufficient to repair a failed one?
+
+A [forced-reset ledger](../research/reset-cause.md) shows why a terminal label can conflate different causes. What should a recovery benchmark count separately?

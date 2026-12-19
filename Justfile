@@ -298,6 +298,18 @@ source-scale *ARGS:
 fall-report *ARGS:
     uv run --extra torch python scripts/fall_report.py {{ARGS}}
 
+# Check whether a frozen reference driver can convert the matched gaps.
+pass-positive-control *ARGS:
+    uv run --extra torch python scripts/pass_positive_control.py {{ARGS}}
+
+# Diagnose loss of a hard-road finish across two training budgets.
+exposure-drift *ARGS:
+    uv run --extra torch python scripts/exposure_drift.py {{ARGS}}
+
+# Identify the simulator conditions behind the observed forced resets.
+reset-cause *ARGS:
+    uv run --extra torch python scripts/reset_cause.py {{ARGS}}
+
 # Align sensor alerts with an independent simulator support measurement.
 ground-loss *ARGS:
     uv run --extra torch python scripts/ground_loss.py {{ARGS}}
