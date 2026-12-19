@@ -10,7 +10,6 @@ from pathlib import Path
 
 import tyro
 from novel_roads import MAX_SIMILARITY, drive, freeze, screen
-from road_diversity import ADDED, BASE, DEV, PARENT
 from road_scout import isolated
 from support_audit import MAPS, MEMBERSHIP, admission, registry
 
@@ -18,11 +17,10 @@ from kartsim_gym import KARTSIM_COMMIT, evaluate, runtime
 from kartsim_gym.build import Workspace
 from kartsim_gym.manifest import file_sha256
 
-HISTORY = BASE + ADDED + DEV
 LEVELS = (2, 3, 4, 5)
 
 
-def choose(rows, development, history=HISTORY):
+def choose(rows, development, history):
     """Fixed salt and rank. Never replace a road rejected by the later geometry gate."""
     used = {t.casefold().removesuffix("_rvs") for t in history}
     pool = {level: [] for level in LEVELS}
@@ -42,7 +40,7 @@ def choose(rows, development, history=HISTORY):
     return plan
 
 
-def panel(upstream):
+def panel(upstream, history):
     def read(key):
         raw = subprocess.check_output(
             ["git", "--no-lazy-fetch", "-C", str(upstream), "show", f"{KARTSIM_COMMIT}:{key}"]
@@ -55,23 +53,23 @@ def panel(upstream):
     if split["speed"]["reserved"]["membership_sha256"] != MEMBERSHIP:
         raise ValueError("reserved pool changed")
     development = {t for fold in split["development_validation_ids"] for t in fold}
-    return choose(read(MAPS), development)
+    return choose(read(MAPS), development, history)
 
 
-def register(init, studies):
-    if file_sha256(init) != PARENT:
+def register(init, studies, parent, history):
+    if file_sha256(init) != parent:
         raise ValueError("unexpected parent")
     paths = {"parent": init}
-    hashes = {"parent": PARENT}
+    hashes = {"parent": parent}
     for directory in studies:
         plan = json.loads((directory / "plan.json").read_text())
         scores = json.loads((directory / "summary.json").read_text())
         if (
             plan["schema"] != "road-start-study-v1"
             or plan["pin"] != KARTSIM_COMMIT
-            or plan["parent"] != PARENT
+            or plan["parent"] != parent
             or plan["rounds"] != 128
-            or tuple(plan["source"] + plan["added"] + plan["development"]) != HISTORY
+            or tuple(plan["source"] + plan["added"] + plan["development"]) != history
         ):
             raise ValueError("wrong start-study lineage")
         for arm in ("default", "official75"):
@@ -93,21 +91,23 @@ def register(init, studies):
 def run(init: Path, studies: tuple[Path, ...], previous: Path, packs: Path, out: Path):
     """Use only trusted local checkpoints and the prepared second-scout workspace."""
     import torch
+    from road_diversity import ADDED, BASE, DEV, PARENT
 
     from kartsim_gym.baselines import ppo
 
     source = runtime.workspace(auto_setup=False, allow_node_download=False)
     if source.upstream.commit != KARTSIM_COMMIT:
         raise ValueError("simulator pin mismatch")
-    chosen = panel(source.upstream.root)
-    paths, hashes = register(init, studies)
+    history = BASE + ADDED + DEV
+    chosen = panel(source.upstream.root, history)
+    paths, hashes = register(init, studies, PARENT, history)
     out.mkdir(parents=True, exist_ok=False)
     plan = {
         "schema": "first-visits-v1",
         "split": "development",
         "pin": KARTSIM_COMMIT,
         "layouts": chosen,
-        "prior": HISTORY,
+        "prior": history,
         "policy_sha256": hashes,
         "engine": "js",
         "seed": evaluate.EVAL_SEED,
@@ -117,7 +117,7 @@ def run(init: Path, studies: tuple[Path, ...], previous: Path, packs: Path, out:
     registered = freeze(out / "plan.json", plan)
     prior = Workspace(source.upstream, previous.resolve(), source.node_bin)
     ws = isolated(source, packs, out)
-    checked = screen(ws, prior, history=HISTORY, candidates=[t for t, _ in chosen])
+    checked = screen(ws, prior, history=history, candidates=[t for t, _ in chosen])
     screened = freeze(out / "screen.json", {"plan_sha256": registered, **checked})
     if hashes != {name: file_sha256(p) for name, p in paths.items()}:
         raise ValueError("checkpoint changed during preparation")

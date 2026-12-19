@@ -43,9 +43,9 @@ def test_ineligible_does_not_fill_quota(visits):
     rows = candidates()[:12]
     rows[-1]["trainable"] = False
     with pytest.raises(ValueError, match="insufficient"):
-        visits.choose(rows, {r["track"] for r in rows})
+        visits.choose(rows, {r["track"] for r in rows}, ())
 
 
 def test_bad_parent_fails_without_running_policy(visits, tmp_path):
     with pytest.raises(ValueError, match="parent"):
-        visits.register(tmp_path / "missing.pt", ())
+        visits.register(tmp_path / "missing.pt", (), "known", ())
