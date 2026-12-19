@@ -25,7 +25,7 @@ macros. A press requests an action; it does not prove the action succeeded.
 | HUD label · support | Version and example | Effect | What does **not** count |
 | --- | --- | --- | --- |
 | **起步噴** · State | PC start boost (起步推進器 / 出發推進). Press `F` at GO, either direction. [Basic start, 9:35][start] · [PC terminology][survey] | A brief launch boost from the grid. | Driving away under normal throttle after missing the start window. |
-| **小噴** · State | PC drift exit (單噴; also 點噴 in [阿藤, 1:39][tap]). `F+I+S; F+O; F!` near the end of the slide. [跑跑概論][intro] | A short burst on exit without spending a stored booster. Countersteering helps bring the nose back. | The drift ends and a boost becomes available, but the driver never fires it. |
+| **小噴** · State / **單噴** · Conditional | PC drift exit (單噴; also 點噴 in [阿藤, 1:39][tap]). `F+I+S; F+O; F!` near the end of the slide. [跑跑概論][intro] | A short burst on exit without spending a stored booster. Countersteering helps bring the nose back. | The drift ends and a boost becomes available, but the driver never fires it. |
 | **雙重加速** · State | Two-stage booster (二段式推進器) on [equipped X-era karts][x] and compatible profiles. `F+N`, then tap `N` again in the manual window; automatic arming may supply the second input. [KartSim rules][keys] | A stronger phase of the **same** nitro burn. | Ordinary 開氣, an armed but unfired second stage, or two drift-exit bursts (雙噴). |
 | **開三段** · State | V1 [超越系統, 1:25][v1] / [三段加速][third], on equipped karts. With usable Exceed charge, press `EX` while driving. | Exceed consumes its own gauge and increases drive under throttle. It can overlap another boost. | A full gauge, an ineffective press, holding the key after activation, or counting three nitro uses. |
 
@@ -48,9 +48,9 @@ not a guaranteed speed or amount of charge.
 | **順勢** · Reference | Before entry, nudge `F+I` then add `S` to set the angle and reduce the chance of breaking the slide. [跑跑概論][intro] · [小葳, 0:45][setup] | Steering after the slide has begun is not this entry cue. The same author separately labels [post-drift 順勢, 6:52][post]. |
 | **最佳化** (最佳化飄移) · Reference | `F+I; F+I+S` lightly, let the kart slide, then `F+O`. Use only the angle needed for the corner, balancing speed loss against charge. [2009][drifts] · [2019][intro] · [7:40][optimal] | Short, non-overlapping tyre marks are a cue, not proof. A tiny slide that misses the exit is not an optimal line. |
 | **反胎** (反打 / 拉車頭) · Reference | `F+O` during an inward drift helps straighten the nose. [9-era guide][nine] | Steering the other way alone does not establish a second drift, 斷位 or 反飄. |
-| **斷位／段位** · Reference | `F+I+S; F+O; F+O+S` with a fresh drift tap to cut the slide and straighten sooner, optionally `F!` on exit. [PTT, 2007][cut] · [斷位, 1:43][cutvideo] · [段位 spelling][yue] | Simply countersteering without the extra `S`, or accidentally losing the drift (斷胎). The extra tap need not produce a second burst. |
+| **斷位／段位** · Conditional (straight only) | `F+I+S; F+O; F+O+S` with a fresh drift tap to cut the slide and straighten sooner, optionally `F!` on exit. [PTT, 2007][cut] · [斷位, 1:43][cutvideo] · [段位 spelling][yue] | Simply countersteering without the extra `S`, or accidentally losing the drift (斷胎). The extra tap need not produce a second burst. |
 | **雙甩** · Reference | During the first slide, reapply `I+S` with `F` held to turn farther into the bend. [跑跑概論][intro] · [小葳, 12:28][double] | `O+S` cuts the other way. Unlike 急抽, the name alone does not require a tiny first drift; unlike 雙噴 it promises no bursts. |
-| **拖飄** · Reference | After a shallow entry, keep `F`, pulse `I` to sustain the slide, adjust with `O`, then straighten. This can preserve speed and build charge through a long bend. [9-era guide][nine] · [阿藤, 2:55][drag] | A long uncontrolled skid or simply holding `S` does not establish the line or speed benefit. |
+| **拖飄** · Conditional | After a shallow entry, keep `F`, pulse `I` to sustain the slide, adjust with `O`, then straighten. This can preserve speed and build charge through a long bend. [9-era guide][nine] · [阿藤, 2:55][drag] | A long uncontrolled skid or simply holding `S` does not establish the line or speed benefit. |
 | **騙氣** · Reference | In one [9-era example][nine], start `F+I+S` at the lip of a drop to gain extra gauge by landing. | A jump alone is not enough. A late input can give 空甩 (no immediate charge). The guide's gravity explanation is not a verified KartSim rule. |
 
 ## Chaining drift boosts
@@ -146,6 +146,34 @@ into the state, not as a test of the keys held at that moment.
 - A label lasts up to 800 ms of race time. Combinations replace their component
   labels. Exceed takes priority even if another boost begins immediately.
 
+### Route-aware labels
+
+For these labels, project the ghost onto the route, interpolate progress at
+input times and estimate the tangent from centreline points 8 m on each side.
+Sum **absolute** changes in direction, so an S bend is not a straight. The
+100 ms ghost spacing limits accuracy even with high-rate inputs. Both drift
+labels require forward throttle for at least 65% of the slide, positive gauge
+increments totalling at least 4% of a bar, no contact or braking, at least
+10 m of progress and at least 200 ms of drifting. This is evidence of charge,
+not a claim that the driver banked a booster or intended a particular line.
+Both player and policy traces use the state gauge, so charge beyond a full
+bar may not be visible. These are experimental labels, not validated human
+annotations. Native 8 ms player runs and ambiguous corner exits still need
+calibration.
+
+- **段位** uses a narrow local convention: at most 10° of road bend, a fresh
+  opposite drift tap, and the nose deflects then returns within 12° of the road.
+  Allow a second slide within 120 ms for recovery. A similar cut in a corner
+  may fit the broader term 斷位, but does not receive this straight-line label.
+- **拖飄** needs at least 800 ms, 30 m, 25° of bend mostly in one direction,
+  at least 10° of nose offset and renewed steering toward the bend. Merely holding
+  drift through a long corner is insufficient.
+- **單噴** needs a fresh throttle press and an actual mini boost within 500 ms
+  of the latest completed drift, even if the next slide has already started.
+  A combo supersedes it. Without inputs, the HUD keeps **小噴**. A cut or drag
+  remains visible for the first 300 ms before a following single takes over,
+  unless a higher priority technique such as Exceed is active.
+
 ## HUD names by locale
 
 `--technique-locale` selects one column of `techniques.LABELS`; the event IDs,
@@ -155,6 +183,9 @@ short descriptions where no unambiguous local alias was verified. These are
 
 | Event ID | zh-TW | zh-CN | ko | en |
 | --- | --- | --- | --- | --- |
+| `cut` | 段位 | 断位 | 직선 커팅 | Straight cut |
+| `drag` | 拖飄 | 拖漂 | 끌기 | Drift extension |
+| `single` | 單噴 | 单喷 | 단발 순간 부스터 | Single mini |
 | `start` | 起步噴 | 起步喷 | 출발 부스터 | Start boost |
 | `mini` | 小噴 | 小喷 | 순간 부스터 | Mini boost |
 | `dual` | 雙重加速 | 双重加速 | 듀얼 부스터 | Dual boost |

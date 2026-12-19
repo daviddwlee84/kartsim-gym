@@ -162,5 +162,9 @@ def test_player_video_matches_upstream(workspace):
         player.decision_ms,
         reference,
         Counter(e.kind for e in player.events),
-        [(e.kind, e.confirmed_ms) for e in player.events[:15]],
+        [
+            (e.kind, e.confirmed_ms, e.evidence)
+            for e in player.events
+            if e.kind in {"cut", "drag", "single"}
+        ],
     )

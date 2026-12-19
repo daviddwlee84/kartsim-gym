@@ -6,6 +6,8 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Identify straight-line cuts and extended corner drifts using the route and gauge. Distinguish a single drift exit boost from an unclassified mini boost.
+
 - A [research tree](docs/roadmap.md) linking milestones, parked experiments,
   open questions and acceptance criteria to their evidence.
 
