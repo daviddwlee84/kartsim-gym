@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import json
 from pathlib import Path
 
@@ -109,7 +110,7 @@ def audit(study: Path, hashes, schedule="original"):
     return report
 
 
-def policy(path: Path, *, mirror: bool = False):
+def policy(path: Path | io.BytesIO, *, mirror: bool = False):
     state = torch.load(path, map_location="cpu", weights_only=True)
     model = ppo.Policy()
     expected = model.state_dict()

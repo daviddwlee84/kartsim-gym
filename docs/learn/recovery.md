@@ -79,6 +79,12 @@ Contrast [acting before a reset](../research/desert-approach.md) with [acting af
 
 The [same student](../research/student-recovery-coverage.md) can yield a failed early handoff and a successful later one. Why is elapsed time not a measure of recoverability?
 
+In the [reverse maneuver test](../research/ice-stall-escape.md), why did a branch that gained 1,394 m fail the 30 m escape criterion? Compare the first rescue tick with the first qualifying progress sample.
+
+In the [section 3 audit](../research/ice-section-stall.md), why keep the running progress record and rescue history from before entering the section? Why do three overlapping matches not count as three replications?
+
+In the [Ice first-stall replay](../research/ice-stall-trace.md), how can nine drivers reach nearly identical terminal progress but stall first in two different sections? Why distinguish the onset of a stall from its confirmation?
+
 In the [second road panel](../research/wall-response-replication.md), both interventions share one Live control. Why can the Live strict count still differ between the two comparisons? What is held out from the student but not from the researchers?
 
 When [masking only the wall flag](../research/wall-flag-ablation.md), why compare both proposals on the same live state? How can two tapes differ long after the mask is removed?

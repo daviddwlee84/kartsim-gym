@@ -17,6 +17,10 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [ice-stall-escape](ice-stall-escape.md) (negative): None of 27 bounded reverse maneuvers yielded an unassisted escape or finish. One branch later advanced 1,394 m, but its peak gain before the first rescue was only 0.244 m. All 36 runs replayed.
+- [ice-section-stall](ice-section-stall.md) (pass): All nine archived runs stalled in lap 1 section 3. Eight reached confirmation without rescue. Three overlapping balanced groups shared one projected wall triangle, each including Sixteen 153 from the earlier section 1 cluster. This is retrospective, not recovery evidence.
+- [ice-stall-trace](ice-stall-trace.md) (negative): All nine controls replayed. Three first stalls occurred near 44 m in section 1 and six near 192 m in section 3. None of the 27 balanced six-driver subsets was pairwise compatible. The only rescue occurred after first-stall confirmation.
+- [shared-dnf-clusters](shared-dnf-clusters.md) (pass): Four of 18 all-DNF directions met the cross-family 20 m endpoint rule. The same four qualified at 5 and 50 m. All nine Ice I01 reverse runs ended in noProgress within 0.386 m of one another. This nominates a trace audit only.
 - [coverage-complement](coverage-complement.md) (negative): No driver finished strictly on 23/59 directions. On the remaining 39, two PPO-only directions repeated within a family but none was Student-only. Mine R02 was Student-only on the earlier 20 and cannot satisfy the two-way test.
 - [student-development-coverage](student-development-coverage.md) (negative): The three frozen students finished 74/177 starts, 66 without rescue. All three finished strictly on 16/59 development directions and none did on 33/59. No strict finishes occurred on the four code-5 or code-6 directions.
 - [panel-shift](panel-shift.md) (mixed): Eight and Sixteen strict totals fell from 13/30 to 8/30 and 9/30 respectively. Omitting fold 1 reversed both comparisons (7 to 8 and 8 to 9 of 24). Neither passed the robustness check. The Student drop persisted after omitting any single fold.
