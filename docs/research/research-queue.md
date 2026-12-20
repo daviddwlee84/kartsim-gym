@@ -17,6 +17,8 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [ice-approach-timing](ice-approach-timing.md) (mixed): Eight 151 retained on-time clearance at 130 m but crossed too late at 150 m on the fixed 140 m control clock. Neither neighbor passed across families. All 36 runs replayed and none finished.
+- [ice-approach](ice-approach.md) (mixed): Only Eight 151 cleared without rescue on time under Back. Neutral crossed five decisions after the window began on the same start. Both later fell. No fixed acceleration choice met the cross-family gate and none of the 36 runs finished.
 - [ice-stall-escape](ice-stall-escape.md) (negative): None of 27 bounded reverse maneuvers yielded an unassisted escape or finish. One branch later advanced 1,394 m, but its peak gain before the first rescue was only 0.244 m. All 36 runs replayed.
 - [ice-section-stall](ice-section-stall.md) (pass): All nine archived runs stalled in lap 1 section 3. Eight reached confirmation without rescue. Three overlapping balanced groups shared one projected wall triangle, each including Sixteen 153 from the earlier section 1 cluster. This is retrospective, not recovery evidence.
 - [ice-stall-trace](ice-stall-trace.md) (negative): All nine controls replayed. Three first stalls occurred near 44 m in section 1 and six near 192 m in section 3. None of the 27 balanced six-driver subsets was pairwise compatible. The only rescue occurred after first-stall confirmation.

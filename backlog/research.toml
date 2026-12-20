@@ -1428,6 +1428,26 @@ learning=5
 cost=3
 gate='Freeze training-only matched histories and rival speed changes before scoring. Compare peer-visible and masked responses to the same change with unchanged controls; report spacing, progress, contact and interruptions without inferring intent.'
 
+[ideas.ice-approach-timing]
+title='Check the Ice approach Back pulse at both neighboring distances on one clock'
+lane='local'
+after=['ice-approach']
+impact=4
+feasibility=5
+learning=5
+cost=2
+gate='Freeze all nine R74 Live histories. Reproduce Live and Back at 140 m; compare Back at first crossing of 130 and 150 m, changing only accel for 16 decisions. Score all arms against the original Live 140 m clock: at least 224 m at every offset 97–112 and no rescue from reset through that window. Require Eight 151 to retain clearance at both neighbors, plus at least two changed clearance gains per family with no paired losses at each neighbor. Keep short, assisted and no-op starts, replay every run, and report strict full finishes separately.'
+
+[ideas.ice-approach]
+title='Change only the acceleration head on approach to the Ice reverse bottleneck'
+lane='local'
+after=['ice-stall-escape']
+impact=5
+feasibility=5
+learning=5
+cost=2
+gate='Use all nine R71 histories. At first progress >=140 m override only accel for 16 decisions (neutral, forward or back); keep other heads and subsequent control live. Match prefixes and replay every run. Require one arm to gain unassisted clearance over Live for at least two seeds per family without losses: every progress sample at offsets 97–112 must be >=224 m with zero rescues since reset. Retain no-ops, prior rescues and short windows. Report strict finishes separately.'
+
 [ideas.ice-stall-escape]
 title='Test a bounded reverse and forward maneuver after confirmed section 3 stalls'
 lane='local'
@@ -2809,3 +2829,15 @@ id='ice-stall-escape'
 result='negative'
 page='ice-stall-escape'
 finding='None of 27 bounded reverse maneuvers yielded an unassisted escape or finish. One branch later advanced 1,394 m, but its peak gain before the first rescue was only 0.244 m. All 36 runs replayed.'
+
+[[evidence]]
+id='ice-approach'
+result='mixed'
+page='ice-approach'
+finding='Only Eight 151 cleared without rescue on time under Back. Neutral crossed five decisions after the window began on the same start. Both later fell. No fixed acceleration choice met the cross-family gate and none of the 36 runs finished.'
+
+[[evidence]]
+id='ice-approach-timing'
+result='mixed'
+page='ice-approach-timing'
+finding='Eight 151 retained on-time clearance at 130 m but crossed too late at 150 m on the fixed 140 m control clock. Neither neighbor passed across families. All 36 runs replayed and none finished.'

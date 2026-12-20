@@ -79,6 +79,10 @@ Contrast [acting before a reset](../research/desert-approach.md) with [acting af
 
 The [same student](../research/student-recovery-coverage.md) can yield a failed early handoff and a successful later one. Why is elapsed time not a measure of recoverability?
 
+In the [neighboring timing test](../research/ice-approach-timing.md), the late branch crossed 224 m before the window ended. Why did it still fail? What would change if each branch started its own scoring clock?
+
+In the [Ice approach test](../research/ice-approach.md), why did two unassisted crossings on the same start produce only one on-time clearance? Why is neither a strict finish?
+
 In the [reverse maneuver test](../research/ice-stall-escape.md), why did a branch that gained 1,394 m fail the 30 m escape criterion? Compare the first rescue tick with the first qualifying progress sample.
 
 In the [section 3 audit](../research/ice-section-stall.md), why keep the running progress record and rescue history from before entering the section? Why do three overlapping matches not count as three replications?

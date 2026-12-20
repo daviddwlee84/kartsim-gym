@@ -6,6 +6,10 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Test short acceleration overrides on approach to the Ice reverse stall
+  and compare neighboring trigger distances on one scoring clock, separating
+  local clearance from full-race finishes.
+
 - Compare terminal progress clusters across nine drivers, replay their
   first and section-specific stalls on Ice I01 reverse, and test three
   bounded reverse maneuvers after stall confirmation.
