@@ -209,6 +209,22 @@ recovery-ppo *ARGS:
 stall-penalty *ARGS:
     uv run --extra torch python scripts/stall_penalty.py {{ARGS}}
 
+# Evaluate the frozen width pairs on a balanced development subset.
+width-transfer *ARGS:
+    uv run --extra torch python scripts/width_transfer.py {{ARGS}}
+
+# Compare equal-budget single-road and mixed-source imitation.
+target-only-fit *ARGS:
+    uv run --extra torch python scripts/target_only_fit.py {{ARGS}}
+
+# Test observable corrections before the first Desert reset.
+desert-approach *ARGS:
+    uv run --extra torch python scripts/desert_approach.py {{ARGS}}
+
+# Separate lead retention, distance and contact in paired rival-visibility trials.
+pass-spacing *ARGS:
+    uv run --extra torch python scripts/pass_spacing.py {{ARGS}}
+
 # Fit matched six-source students with 256 or 512 hidden units.
 source-width *ARGS:
     uv run --extra torch python scripts/source_width.py {{ARGS}}

@@ -935,6 +935,26 @@ learning=5
 cost=3
 gate='Freeze training-only rival and delay grid before driving. Require a replayed clean pass in both slots on distinct histories before training adapters; report all non-triggers and interruptions.'
 
+[ideas.matched-target-dose]
+title='Separate extra target practice from interference by other source gradients'
+lane='local'
+after=['target-only-fit']
+impact=5
+feasibility=5
+learning=5
+cost=2
+gate='Match all 40 target draws per update, normalization, seeds and optimizer steps. Compare target loss alone against identical target loss plus the five auxiliary road losses with unchanged target weighting. Report strict target outcomes and retention separately.'
+
+[ideas.peer-contact-tail]
+title='Check whether peer visibility reduces contacts beyond one outlier on existing transfer histories'
+lane='local'
+after=['pass-spacing']
+impact=4
+feasibility=5
+learning=4
+cost=2
+gate='Keep the original per-rival and per-slot clean gate. Account for every paired contact tick, any-contact rate, interruptions and held lead; report sensitivity to each distinct prefix without removing any from primary totals.'
+
 [ideas.target-only-fit]
 title='Separate single-road imitation difficulty from multi-road interference'
 lane='local'
@@ -1625,3 +1645,29 @@ result='mixed'
 page='source-width'
 finding='Wider students lowered equal-road KL in 3/3 pairs. Only 281 gained a strict finish; 14/18 became 15/18 and neither width finished Village R03. Do not change the default.'
 adjust={target-only-fit=1,width-transfer=3}
+
+[[evidence]]
+id='target-only-fit'
+result='mixed'
+page='target-only-fit'
+finding='Village R03 specialists finished strictly in two of three pairs versus zero mixed controls. Same total examples, sixfold target exposure. One specialist with the fewest joint misses failed.'
+adjust={matched-target-dose=2}
+
+[[evidence]]
+id='pass-spacing'
+result='pass'
+page='pass-spacing'
+finding='On the original training rival, Visible gained two clean passes but not more crossings. Total contact ticks fell 26 to 15 while contact incidence rose 14 to 15 branches. Not a transfer result.'
+adjust={peer-contact-tail=2}
+
+[[evidence]]
+id='desert-approach'
+result='negative'
+page='desert-approach'
+finding='All 12 steering pulses triggered before rescue and changed the trajectory. No arm cleared 2,850 m before a rescue. Do not train from these interventions.'
+
+[[evidence]]
+id='width-transfer'
+result='mixed'
+page='width-transfer'
+finding='On ten model-held-out development directions, strict finishes were 17/30 at 256 and 16/30 at 512. Standard counts tied at 18/30. Only seed 281 gained without losing any paired strict finish.'

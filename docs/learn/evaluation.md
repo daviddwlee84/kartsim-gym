@@ -92,3 +92,7 @@ A [single-driver passing control](../research/same-base-opponent.md) keeps the s
 Why is a [verified training record](../research/scratch-lineage.md) necessary but insufficient for certifying a genuinely unseen route?
 
 The [slot diagnosis](../research/pass-slot-diagnosis.md) distinguishes finding an opportunity, reaching the other driver and sustaining a lead. Which denominator answers each question?
+
+Compare [the same frozen students outside training](../research/width-transfer.md) with [their source tests](../research/source-width.md). What would an independent sealed benchmark require beyond the proxy checks?
+
+In [paired rival visibility](../research/pass-spacing.md), how do you separate holding a lead from passing within eight metres, without rewarding a risky approach?

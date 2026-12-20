@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Compare frozen widths outside training and test single-road imitation,
+  steering before the first Desert reset and matched opponent visibility.
+
 - Compare 256- and 512-unit students on identical six-source batches.
 - Separate opening and later resource-head substitutions, test post-reset
   steering and diagnose missed passes on the frozen two-slot panel.
