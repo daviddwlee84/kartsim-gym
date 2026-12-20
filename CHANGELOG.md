@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Isolate the first divergent peer-order command and compare it with
+  sustained reversal on the same post-impact starts.
+
 - Drive both peer orders after matched kart impacts and compare route progress
   and further impact ticks under fixed traffic commands.
 

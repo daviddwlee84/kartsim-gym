@@ -2641,3 +2641,9 @@ id='peer-order-driving'
 result='mixed'
 page='peer-order-driving'
 finding='Closed-loop peer reversal changed 375/1,152 commands. Nearest-first gained ground in four windows, lost in two and tied six. Order 5 passed, but order 3 added one focal impact tick and lost 3.754 m in aggregate. All 24 branch tapes replayed.'
+
+[[evidence]]
+id='peer-first-action'
+result='negative'
+page='peer-first-action'
+finding='A single divergent command reproduced sustained reversal on focal impact ticks in 12/12 windows but on progress class in only 10/12, including two no-ops. Order 3 slot 7 and order 5 slot 3 both became ties against nearest-first. Neither order passed.'

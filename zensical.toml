@@ -140,6 +140,7 @@ nav = [
       { "Peer order after impact" = "research/peer-order-audit.md" },
       { "Peer order across 96 decisions" = "research/peer-order-window.md" },
       { "Driving with reversed peer rows" = "research/peer-order-driving.md" },
+      { "The first changed peer command" = "research/peer-first-action.md" },
       { "Training after kart contact" = "research/contact-rehearsal.md" },
       { "Verified post-hold teachers" = "research/held-teachers.md" },
       { "Post-release rehearsal" = "research/recovery-rehearsal.md" },
