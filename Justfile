@@ -425,6 +425,14 @@ gap-fit *ARGS:
 gap-student *ARGS:
     uv run --extra torch python scripts/gap_student.py {{ARGS}}
 
+# Test increased student road diversity at the original six-road draw budget.
+expanded-student *ARGS:
+    uv run --extra torch python scripts/expanded_student.py {{ARGS}}
+
+# Collect verified labels from the eight extra Sixteen training roads.
+expanded-teachers *ARGS:
+    uv run --extra torch python scripts/expanded_teachers.py {{ARGS}}
+
 # Check independent frozen actors on missing training directions only.
 teacher-gaps *ARGS:
     uv run --extra torch python scripts/teacher_gaps.py {{ARGS}}

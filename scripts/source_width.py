@@ -45,11 +45,11 @@ def draws(lengths, seed):
     return torch.cat(blocks, dim=1)
 
 
-def fit(x, y, indices, seed, width, path):
+def fit(x, y, indices, seed, width, path, *, normalization=None):
     start = cpu_seconds()
     torch.manual_seed(seed)
     net = Policy(hidden=width)
-    net.update_norm(x)
+    net.update_norm(x if normalization is None else normalization)
     optimizer = torch.optim.Adam(net.actor.parameters(), lr=LR)
     for idx in indices:
         loss = distillation_loss(net.actor(net.norm(x[idx])), y[idx])

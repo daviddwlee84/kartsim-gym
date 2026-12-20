@@ -6,6 +6,10 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Verify demonstrations from three Sixteen teachers on eight additional
+  training roads and compare six-road and ten-road students at equal draw
+  budgets, keeping retention, acquisition and transfer separate.
+
 - Train a focal residual driver from verified post-contact starts and compare
   it with fixed-cut PPO and the unchanged parent on separate traffic orders.
 
