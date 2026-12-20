@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Compare recovery examples within matched progress bands, test feedback
+  after an input hold outside training, and measure contact-free following.
+
 - Audit actual source-road progress coverage and explain the distinction
   between eight-car simulation and combined time-trial playback.
 - Compare autonomous students after matched rehearsal or recovery imitation

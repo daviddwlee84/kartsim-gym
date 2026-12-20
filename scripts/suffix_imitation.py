@@ -122,11 +122,11 @@ def batches(bank, demos, student, quantiles, arm):
     return tuple(torch.cat(block) for block in zip(*parts, strict=True))
 
 
-def fit(parent, bank, demos, student, quantiles, arm, dest):
+def fit(parent, bank, demos, student, quantiles, arm, dest, *, batch_fn=batches):
     net = copy.deepcopy(parent).train()
     optimizer = torch.optim.Adam(net.actor.parameters(), lr=LR)
     for q in quantiles:
-        x, y = batches(bank, demos, student, q, arm)
+        x, y = batch_fn(bank, demos, student, q, arm)
         loss = weighted_loss(net.actor(net.norm(x)), y, "quarter")
         if not torch.isfinite(loss):
             raise ValueError("invalid imitation loss")

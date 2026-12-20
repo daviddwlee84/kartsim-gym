@@ -71,3 +71,5 @@ In the [teacher takeover audit](../research/student-recovery-coverage.md), why e
 In the [suffix imitation experiment](../research/suffix-imitation.md), why exclude each student’s own recovery trajectory, and what selection bias remains even after that exclusion?
 
 When [equal draw counts leave whole progress bands empty](../research/suffix-coverage.md), how could you compare recovery and ordinary examples without dropping the start of the race?
+
+How does the [progress-matched comparison](../research/progress-matched-suffix.md) handle a missing band? Which differences between states can remain within the same 500 metres?

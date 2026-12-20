@@ -209,6 +209,18 @@ recovery-ppo *ARGS:
 stall-penalty *ARGS:
     uv run --extra torch python scripts/stall_penalty.py {{ARGS}}
 
+# Preserve ordinary progress bands when sampling teacher handoff examples.
+progress-matched-suffix *ARGS:
+    uv run --extra torch python scripts/progress_matched_suffix.py {{ARGS}}
+
+# Compare live and time-indexed controls after an input hold outside training.
+transfer-feedback *ARGS:
+    uv run --extra torch python scripts/transfer_feedback.py {{ARGS}}
+
+# Compare uninterrupted contact-free following on the frozen transfer panel.
+transfer-following *ARGS:
+    uv run --extra torch python scripts/transfer_following.py {{ARGS}}
+
 # Reconstruct the progress distribution of the exact R33 target draws.
 suffix-coverage *ARGS:
     uv run --extra torch python scripts/suffix_coverage.py {{ARGS}}

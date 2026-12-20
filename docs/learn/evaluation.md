@@ -104,3 +104,5 @@ In the [transfer replay](../research/transfer-lead.md), why must the original br
 When [a rival triggers the first interruption](../research/transfer-interruptions.md), which additional observations would distinguish a voluntary slowdown from forced contact?
 
 In the [transfer timing replay](../research/transfer-motion-timing.md), can contact and low progress recorded in the same decision be ordered? What would establish causation rather than timing?
+
+In the [following comparison](../research/transfer-following.md), why can two drivers remain close for a sustained interval without either learning to cooperate?
