@@ -106,3 +106,5 @@ When [a rival triggers the first interruption](../research/transfer-interruption
 In the [transfer timing replay](../research/transfer-motion-timing.md), can contact and low progress recorded in the same decision be ordered? What would establish causation rather than timing?
 
 In the [following comparison](../research/transfer-following.md), why can two drivers remain close for a sustained interval without either learning to cooperate?
+
+In the [rival speed comparison](../research/following-response.md), what do the unmodified controls tell us that simply measuring time behind another kart cannot?

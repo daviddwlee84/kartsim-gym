@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Repeat the input-hold comparison on two more frozen students and test
+  reactions to a change in rival speed against unchanged controls.
+
 - Compare recovery examples within matched progress bands, test feedback
   after an input hold outside training, and measure contact-free following.
 
