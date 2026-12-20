@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Keep real teacher labels while matching mirrored predictions and replicate
+  the live impact experiment on two new eight-driver starting orders.
+
 - Test training-time reflection of six-road demonstrations and isolate the
   explicit teammate route gap in shared-gauge 2v2 races.
 - Verify source teacher responses after short holds, then compare ordinary

@@ -40,7 +40,7 @@ def command(obs, base, slot, mode, adapter):
     return cmd
 
 
-def trace(env, n, act):
+def trace(env, n, act, *, limit=LIMIT):
     """Stop at any retirement: an identical eight-driver tape is no longer possible."""
     obs, info = env.reset(seed=999)
     empty = np.zeros(SEATS, dtype=bool)
@@ -63,7 +63,7 @@ def trace(env, n, act):
 
     save()
     for i in range(n):
-        if cpu_seconds() >= LIMIT - 10:
+        if cpu_seconds() >= limit - 10:
             raise RuntimeError("CPU allowance exhausted")
         cmd = act(obs, i)
         ids = actions.encode(cmd)

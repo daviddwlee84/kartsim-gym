@@ -69,9 +69,9 @@ def inventory(ws, weights):
     return rows
 
 
-def compare(env, adapter, row):
+def compare(env, adapter, row, *, archive=ARCHIVE, limit=LIMIT):
     slot, cut = row["slot"], row["cut"]
-    race = json.loads(checked(ARCHIVE / f"{slot}-visible.json", row["sha256"]).read_bytes())
+    race = json.loads(checked(archive / f"{slot}-visible.json", row["sha256"]).read_bytes())
     n = cut + HORIZON
     base = actions.decode_many(race["commands"][:n])
 
@@ -84,7 +84,7 @@ def compare(env, adapter, row):
             return cmd
         return command(obs, base[i], slot, "visible", adapter)
 
-    live = trace(env, n, lambda obs, i: act(obs, i, 0))
+    live = trace(env, n, lambda obs, i: act(obs, i, 0), limit=limit)
     if live["tape"] != race["commands"][:n]:
         raise ValueError("Visible actions did not reproduce")
     for f, g in zip(live["frames"], race["frames"][: n + 1], strict=True):
@@ -95,9 +95,9 @@ def compare(env, adapter, row):
             g["rescues"],
         ):
             raise ValueError("live approach drift")
-    held = trace(env, n, lambda obs, i: act(obs, i, HOLD))
+    held = trace(env, n, lambda obs, i: act(obs, i, HOLD), limit=limit)
     cmds = actions.decode_many(held["tape"])
-    if trace(env, len(cmds), lambda _, i: cmds[i]) != held:
+    if trace(env, len(cmds), lambda _, i: cmds[i], limit=limit) != held:
         raise ValueError("held replay drift")
     live_score = outcome(live, live, base, slot, cut)
     held_score = outcome(held, live, base, slot, cut)
