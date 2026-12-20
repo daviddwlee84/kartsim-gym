@@ -213,6 +213,10 @@ stall-penalty *ARGS:
 progress-matched-suffix *ARGS:
     uv run --extra torch python scripts/progress_matched_suffix.py {{ARGS}}
 
+# Adjust R58 warning odds using training prevalence, not evaluation outcomes.
+wall-prior-control *ARGS:
+    uv run --extra torch python scripts/wall_prior_control.py {{ARGS}}
+
 # Trigger short teacher assistance from an online wall-risk score.
 live-wall-trigger *ARGS:
     uv run --extra torch python scripts/live_wall_trigger.py {{ARGS}}

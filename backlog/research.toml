@@ -935,6 +935,37 @@ learning=5
 cost=2
 gate='Freeze all three R15 Sixteen actors and eight added sources. Keep every official start. Require stock replay and no rescue for labels, selecting the lowest eligible seed per road. Require at least two additional roads before training. Exclude the entire 16-road lineage from transfer scoring.'
 
+[ideas.adaptive-road-loss]
+title='Reweight six source roads by their running imitation loss at fixed draws'
+lane='local'
+after=['width-transfer','shared-gate-encoder']
+impact=5
+feasibility=5
+learning=5
+cost=3
+gate='Match R28 width 256, initial weights, normalization, batches, Adam and 1024 updates. Use previous-batch road loss EMA for softmax weights, fixed decay 0.95 and temperature 1. Evaluate all six sources and ten R29 development directions for all three seeds. Require a net strict development gain per seed with no lost strict source finishes. No tuning on the panel.'
+
+[ideas.peer-order-audit]
+title='Check whether changing only peer row order changes post-impact commands'
+lane='local'
+after=['contact-peer-control']
+impact=4
+feasibility=5
+learning=5
+cost=3
+gate='Reconstruct the 12 R44 eligible first post-impact states, keep the four misses, and verify the R45 Visible command. Reverse the seven peer rows with their masks while holding the focal observation and peer set fixed. Require unchanged greedy commands at every matched state in both traffic orders. This is an invariance check, not a tactical gain.'
+
+[ideas.wall-prior-control]
+title='Correct balanced sampling odds and check the first-alarm ranking limit'
+lane='local'
+after=['live-wall-trigger']
+requires=['student-state-labels']
+impact=5
+feasibility=5
+learning=5
+cost=2
+gate='Freeze R58 detectors. Multiply balanced odds by each training split’s positive/negative count ratio and retain the 0.5 threshold, 16-step horizon and eight-step handoff. Reproduce both controls, all original alarm times and all 54 new replays. Require more timely first alarms, at least two changed and released strict target gains over both controls and no lost strict student finishes elsewhere. Diagnose per-history threshold feasibility separately; never tune on test histories.'
+
 [ideas.live-wall-trigger]
 title='Predict the first wall approach from live observations instead of a future timestamp'
 lane='local'
@@ -2534,3 +2565,9 @@ id='live-wall-trigger'
 result='negative'
 page='live-wall-trigger'
 finding='All 18 first alarms preceded the wall by more than 16 decisions. One target seed finished after predictive assistance, but two Village R04 strict finishes were lost. Unassisted coverage was 14/18 versus 13/18 with predictive assistance.'
+
+[[evidence]]
+id='wall-prior-control'
+result='mixed'
+page='wall-prior-control'
+finding='Four timely warnings, one early alarm and 13 misses. All three target warnings were timely, but only seed 282 finished. Adjusted assistance retained every strict Student finish (15/18 vs 14/18). In 10/18 histories no fixed first-crossing threshold could have warned on time.'
