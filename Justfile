@@ -217,6 +217,10 @@ progress-matched-suffix *ARGS:
 short-road-history *ARGS:
     uv run --extra torch python scripts/short_road_history.py {{ARGS}}
 
+# Isolate the first divergent peer-order command on live post-impact states.
+peer-first-action *ARGS:
+    uv run --extra torch python scripts/peer_first_action.py {{ARGS}}
+
 # Drive the focal kart with reversed peer rows after matched impacts.
 peer-order-driving *ARGS:
     uv run --extra torch python scripts/peer_order_driving.py {{ARGS}}

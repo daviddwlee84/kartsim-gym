@@ -99,6 +99,8 @@ If a [later contact test](../research/mid-race-contact.md) has no qualifying hit
 
 In [post-contact PPO](../research/contact-rehearsal.md), one learner starts updating after a hit and another at a fixed decision. Which differences besides contact could affect their training? Why compare each with the unchanged parent on the same later hits?
 
+After [one changed command](../research/peer-first-action.md), why can the next nearest-first command differ from the unmodified driver's command? What does matching a progress class tell you that matching the full trajectory would not?
+
 When [driving both peer orders](../research/peer-order-driving.md), why must the first differing command agree with the fixed-history test, but not necessarily the second? Why can other karts move differently despite receiving identical commands?
 
 In the [96-decision peer order test](../research/peer-order-window.md), why replay the original commands even if the reordered query suggests a different action? What would executing it change about later comparisons?

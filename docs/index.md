@@ -4,6 +4,7 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **One changed command:** [returning to nearest-first immediately](research/peer-first-action.md) reproduced the focal impact count in 12/12 windows, but only 10/12 matched the progress class of sustained reversal. Two matches were no-ops. Both exceptions became ties against the original driver.
 - **Driving after kart contact:** [executing both peer orders](research/peer-order-driving.md) produced 375 different commands over 1,152 decisions. Nearest-first gained ground in four windows, lost ground in two and tied six. One extra impact tick in order 3 kept it from passing both orders.
 - **Generalist memory:** [adding a snapshot from 128 ms earlier](research/short-road-history.md) tied duplicated current inputs at 16/30 strict development finishes, below the 82-input baseline at 17/30. No seed beat both controls.
 - **Peer order over time:** [reversing peer rows for 96 decisions](research/peer-order-window.md) changed 40 of 1,152 commands across 10 of 12 matched windows, despite identical first commands. Only the original commands were executed, so race outcomes were not compared.
