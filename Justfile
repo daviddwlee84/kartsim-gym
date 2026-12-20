@@ -369,6 +369,14 @@ feedback-replication *ARGS:
 following-response *ARGS:
     uv run --extra torch python scripts/following_response.py {{ARGS}}
 
+# Compare adjacent Back pulse timings using the original 140 m control clock.
+ice-approach-timing *ARGS:
+    uv run --extra torch python scripts/ice_approach_timing.py {{ARGS}}
+
+# Change only acceleration on approach to the Ice reverse stall.
+ice-approach *ARGS:
+    uv run --extra torch python scripts/ice_approach.py {{ARGS}}
+
 # Compare short reverse-and-forward maneuvers after confirmed section 3 stalls.
 ice-stall-escape *ARGS:
     uv run --extra torch python scripts/ice_stall_escape.py {{ARGS}}

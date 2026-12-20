@@ -4,6 +4,8 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **How sensitive is the approach?** [Moving the same Back pulse](research/ice-approach-timing.md) from 140 m to 130 m preserved Eight 151's on-time clearance. At 150 m it crossed too late on the common clock. No other driver cleared on time without rescue, and none finished.
+- **Changing acceleration before the stall:** [one of 27 interventions](research/ice-approach.md) cleared the Ice reverse bottleneck on time without rescue. The same driver cleared later with a different input. Both eventually fell; no driver finished.
 - **Can the kart back out?** [Three short reverse maneuvers](research/ice-stall-escape.md) produced no unassisted escapes in 27 attempts on Ice I01 reverse. One kart later advanced 1,394 m, but only after an automatic rescue.
 - **A later bottleneck:** [all nine Ice reverse drivers stalled in section 3](research/ice-section-stall.md), including the three that first stalled earlier. Three overlapping six-driver groups met the location and heading criteria without rescue. This retrospective match does not establish a cause.
 - **Where failures begin:** [four of 18 all-DNF roads](research/shared-dnf-clusters.md) had cross-family endpoint clusters. On Ice I01 reverse all nine stopped near 194 m, but [the first sustained stalls](research/ice-stall-trace.md) split between 44 m and 192 m. No balanced six-driver group shared a first stall.
