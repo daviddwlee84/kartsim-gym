@@ -209,6 +209,22 @@ recovery-ppo *ARGS:
 stall-penalty *ARGS:
     uv run --extra torch python scripts/stall_penalty.py {{ARGS}}
 
+# Fit matched six-source students with 256 or 512 hidden units.
+source-width *ARGS:
+    uv run --extra torch python scripts/source_width.py {{ARGS}}
+
+# Check fixed steering pulses after the first matched Desert reset.
+desert-reentry *ARGS:
+    uv run --extra torch python scripts/desert_reentry.py {{ARGS}}
+
+# Locate passing failures on the frozen same-driver approach panel.
+pass-slot-diagnosis *ARGS:
+    uv run --extra torch python scripts/pass_slot_diagnosis.py {{ARGS}}
+
+# Compare early and late substitution of each resource head.
+button-window *ARGS:
+    uv run --extra torch python scripts/button_window.py {{ARGS}}
+
 # Cross-check the Eight 143 scratch training record without opening new layouts.
 scratch-lineage *ARGS:
     uv run --extra torch python scripts/scratch_lineage.py {{ARGS}}

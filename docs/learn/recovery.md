@@ -72,3 +72,5 @@ Does [rehearsing a clean Expert trajectory](../research/camera-retention.md) pre
 In the [camera opening audit](../research/camera-preservation.md), the first command changed long before the disturbance. Why are later differences at the same time index no longer comparisons on identical observations?
 
 In the [Desert rescue audit](../research/desert-resets.md), what can the terminal label tell you without observing each reset request?
+
+In the [Desert re-entry experiment](../research/desert-reentry.md), why must a finish after the first reset still be counted as assisted?

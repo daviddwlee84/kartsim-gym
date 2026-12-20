@@ -4,6 +4,10 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Does more capacity help?** [Widening the state student from 256 to 512](research/source-width.md) lowered imitation loss in every pair. Strict finishes rose from 14/18 to 15/18 on six training roads. Neither width finished `village_R03`; only one pair passed the gate.
+- **After a rescue:** [all 12 steering interventions](research/desert-reentry.md) brought the next rescue forward by 1–69 physics ticks. None got beyond 2,850 m. This is an external control, not learned recovery.
+- **Passing distance:** [all seven approaches held a lead](research/pass-slot-diagnosis.md). Four missed only the 8 m physical crossing requirement. The original result remains three clean passes, all from one slot.
+- **Opening versus later commands:** [substituting only the opening 32 decisions](research/button-window.md) retained the 122.832 s source finish for both buttons. Starting either swap at decision 32 instead gave `noProgress`.
 - **Which roads count as new?** The [Eight 143 archive](research/scratch-lineage.md) accounts for eight training roads and 5,242,880 learner decisions. The separate review of 114 reserved directions is still open; no sealed result is reported.
 - **Unassisted passing:** the [same driver from start to finish](research/same-base-opponent.md) made three clean passes in seven qualifying approaches from 16 starts. All three came from one starting slot. This driver does not observe opponents.
 - **Live button swaps:** [replacing only booster or only exceed](research/button-swap.md) cost the donor its `village_R03` finish in both cases. The other five sources remained rescue-free. These are paired controls, not one six-road driver.

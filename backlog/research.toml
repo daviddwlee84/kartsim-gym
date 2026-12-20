@@ -159,6 +159,26 @@ learning=5
 cost=2
 gate='Bind the original training plan, parent status, seed, eight road hashes, kart, exact budget, and actor to existing records; mark absent evidence explicitly. No reserve inspection or driving.'
 
+[ideas.desert-approach]
+title='Test pre-contact correction instead of another post-reset pulse'
+lane='local'
+after=['desert-reentry']
+impact=5
+feasibility=4
+learning=5
+cost=2
+gate='Use a predeclared observable approach trigger before any rescue. Keep non-triggers and no-ops, match six original controls and require strict progress beyond the region before any recovery-training proposal.'
+
+[ideas.pass-spacing]
+title='Separate maintaining safe lead from close-range passing in peer ablations'
+lane='local'
+after=['pass-slot-diagnosis']
+impact=4
+feasibility=4
+learning=5
+cost=2
+gate='Compare existing visible and masked paired training histories under the unchanged clean gate. Separately report held lead, crossing and contact without rewarding forced proximity.'
+
 [ideas.desert-reentry]
 title='Test whether live steering changes on re-entry prevent repeated Desert rescues'
 lane='local'
@@ -915,6 +935,36 @@ learning=5
 cost=3
 gate='Freeze training-only rival and delay grid before driving. Require a replayed clean pass in both slots on distinct histories before training adapters; report all non-triggers and interruptions.'
 
+[ideas.target-only-fit]
+title='Separate single-road imitation difficulty from multi-road interference'
+lane='local'
+after=['source-width']
+impact=5
+feasibility=5
+learning=5
+cost=2
+gate='Use matched sample and update budgets, fixed width and normalization. Compare target-only versus mixed training on the exact same verified source demonstration and report target exposure. Require autonomous strict target completion across seeds, not just lower KL.'
+
+[ideas.width-transfer]
+title='Check whether wider students retain model-held-out driving on development roads'
+lane='local'
+after=['source-width']
+impact=5
+feasibility=4
+learning=5
+cost=3
+gate='Use all six frozen students without selection. Exclude all donor training proxies from the exposed development folds, freeze equal fold counts and require strict gains without losses across pairs. Do not use the final reserve.'
+
+[ideas.source-width]
+title='Compare fresh 256 and 512 students on the same six demonstrated sources'
+lane='local'
+requires=['gap-fit','teacher-disagreement']
+impact=5
+feasibility=5
+learning=5
+cost=2
+gate='Seeds 281–283, 1024 Adam updates of 240 paired examples. Require lower equal-road mean KL and more strict source finishes with no paired strict losses in each seed. Report Village R03 separately.'
+
 [ideas.gap-fit]
 title='Check whether target imitation improved despite zero autonomous target finishes'
 lane='local'
@@ -1548,3 +1598,30 @@ id='scratch-lineage'
 result='pass'
 page='scratch-lineage'
 finding='The recorded Eight 143 scratch plan, source digests, configured kart, actor and learner budget agree. The retrospective manifest check cannot certify complete exposure history or reserved-road independence.'
+
+[[evidence]]
+id='button-window'
+result='pass'
+page='button-window'
+finding='All three controls reproduced. Both opening-only swaps retained the original 122.832 s finish, and both late swaps still ended in noProgress. This is a timing diagnostic, not a new driver.'
+
+[[evidence]]
+id='desert-reentry'
+result='negative'
+page='desert-reentry'
+finding='All six controls reproduced. All twelve effective steering pulses advanced the second rescue by 1–69 ticks. None passed 2,850 m or finished.'
+adjust={desert-approach=2}
+
+[[evidence]]
+id='pass-slot-diagnosis'
+result='pass'
+page='pass-slot-diagnosis'
+finding='All seven verified approaches held a lead. Four missed only the physical crossing threshold; keep nine starts without setup separate. No new evidence for opponent awareness.'
+adjust={pass-spacing=2}
+
+[[evidence]]
+id='source-width'
+result='mixed'
+page='source-width'
+finding='Wider students lowered equal-road KL in 3/3 pairs. Only 281 gained a strict finish; 14/18 became 15/18 and neither width finished Village R03. Do not change the default.'
+adjust={target-only-fit=1,width-transfer=3}
