@@ -219,6 +219,16 @@ learning=5
 cost=1
 gate='Bind R27 training identity, earlier registered inspections and the 59 first-drive development directions. Preserve source versus project-level exposure distinctions and unresolved history. No inspection of reserve layouts or authorization of sealed scoring.'
 
+[ideas.contact-rehearsal]
+title='Train a focal adapter from actual kart impacts and test separate traffic orders'
+lane='local'
+after=['contact-peer-control']
+impact=5
+feasibility=4
+learning=5
+cost=3
+gate='Use all eight R38 Visible recordings for training only. Match first impact versus decision 256 starts, 96 live PPO steps per slot, four epochs, seeds 491–493. Freeze all six adapters before opening R44 orders. In each order and seed require more route gains than losses against both fixed-cut training and the unmodified parent, without more aggregate focal impacts, rescues or retirement. Account for all 16 starts including misses.'
+
 [ideas.contact-peer-control]
 title='Isolate peer information after matched impacts in two live traffic orders'
 lane='local'
@@ -2336,3 +2346,9 @@ id='balanced-rank-exposure'
 result='negative'
 page='balanced-rank-exposure'
 finding='All six continuous 64-round runs matched the R46 midpoint and reached four rank events across both grids. The points bonus scored 180 versus 190 and increased field contact ticks from 2,055 to 2,348. One seed pair improved without added contacts, but none of the four rival-grid combinations passed.'
+
+[[evidence]]
+id='contact-rehearsal'
+result='negative'
+page='contact-rehearsal'
+finding='Only one of six seed–order combinations beat fixed-cut PPO and the unchanged parent. One of its two gains over the parent was 1.71 mm. No seed passed both orders and focal impact counts never improved over the parent.'
