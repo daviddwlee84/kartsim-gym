@@ -4,7 +4,7 @@ import { KartEnv } from './kartenv';
 import { RlEnv } from './kartrl';
 
 const cost = Number(process.env.KARTSIM_EXTRA_RESCUE_COST);
-const log = process.env.KARTSIM_RESCUE_LOG;
+const log = process.env.KARTSIM_RESCUE_LOG?.replace('{worker}', String(process.pid));
 if (![0, 0.375].includes(cost) || process.argv[6] !== 'train') {
   throw new Error('unexpected training intervention');
 }
