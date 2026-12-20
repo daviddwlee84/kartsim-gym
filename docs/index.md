@@ -4,6 +4,7 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Driving after kart contact:** [executing both peer orders](research/peer-order-driving.md) produced 375 different commands over 1,152 decisions. Nearest-first gained ground in four windows, lost ground in two and tied six. One extra impact tick in order 3 kept it from passing both orders.
 - **Generalist memory:** [adding a snapshot from 128 ms earlier](research/short-road-history.md) tied duplicated current inputs at 16/30 strict development finishes, below the 82-input baseline at 17/30. No seed beat both controls.
 - **Peer order over time:** [reversing peer rows for 96 decisions](research/peer-order-window.md) changed 40 of 1,152 commands across 10 of 12 matched windows, despite identical first commands. Only the original commands were executed, so race outcomes were not compared.
 - **Generalist training:** [weighting roads by past imitation loss](research/adaptive-road-loss.md) raised strict source finishes from 14/18 to 15/18 but reduced strict development finishes from 17/30 to 15/30. Two seeds lost `mine_R02`.
