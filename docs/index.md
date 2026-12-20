@@ -4,6 +4,10 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Kart transfer:** [higher-cost drivers on China R04 reverse](research/strict-stability.md) finished 9/9 without rescues. On each new kart, two of three control drivers also finished. None of the three selected roads retained a repeated paired effect on both new karts.
+- **Passing screen:** [projecting a lead from closing speed](research/pass-gap.md) missed all four training histories with clean adapter passes. Keep the full opportunity grid rather than selecting by this prediction.
+- **Repeatability:** [higher rescue costs](research/strict-retention.md) increased the all-three-seed strict finish set from 17 to 21 directions, but shrank the union from 33 to 29. Only `china_R04_rvs` improved in every pair.
+- **Who lost progress?** In [65 interrupted training-rival branches](research/pass-interruptions.md), the focal driver crossed the low-progress threshold first 40 times and the rival 25 times. Neither recorded a rescue. Even with uninterrupted motion in both modes, 30/34 pairs failed to convert in either mode.
 - **Reset causes:** [all five `fell` outcomes in the eight-run China R09 pilot](research/reset-cause.md) came from the third rescue. The three finishers also used rescues. The outcome alone does not identify a physical fall.
 - **Rescue-cost ablation:** [raising the cost from 2.5 to 10 metres](research/rescue-incentive.md) lowered zero-rescue coverage from 76/177 to 73/177. None of six assisted finishes became rescue-free. Keep the original charge.
 - **After a wall hit and eight forced steering proposals:** [live feedback](research/contact-branches.md) finished 10/31 by the original deadline vs 0/31 fixed, and 23/31 eventually without a rescue. Two fixed runs exhausted their tapes.

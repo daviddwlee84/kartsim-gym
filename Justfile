@@ -298,6 +298,22 @@ source-scale *ARGS:
 fall-report *ARGS:
     uv run --extra torch python scripts/fall_report.py {{ARGS}}
 
+# Check the recurring zero-rescue changes on two different stock karts.
+strict-stability *ARGS:
+    uv run --extra torch python scripts/strict_stability.py {{ARGS}}
+
+# Separate pre-cut approach conditions from post-action pass failures.
+pass-gap *ARGS:
+    uv run --extra torch python scripts/pass_gap.py {{ARGS}}
+
+# Audit the repeatability of zero-rescue gains across paired seeds.
+strict-retention *ARGS:
+    uv run --extra torch python scripts/strict_retention.py {{ARGS}}
+
+# Attribute interruptions on the original training-rival approaches.
+pass-interruptions *ARGS:
+    uv run --extra torch python scripts/pass_interruptions.py {{ARGS}}
+
 # Compare matched continuation runs with and without the extra rescue charge.
 rescue-incentive *ARGS:
     uv run --extra torch python scripts/rescue_incentive.py {{ARGS}}
