@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Compare input hold durations on matched development directions and test
+  absolute following gains on disjoint training-rival histories.
+
 - Repeat the input-hold comparison on two more frozen students and test
   reactions to a change in rival speed against unchanged controls.
 

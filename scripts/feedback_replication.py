@@ -55,7 +55,7 @@ def paired(rows, tracks):
     }
 
 
-def verify(folder, digest, model, tracks, actor):
+def verify(folder, digest, model, tracks, actor, *, release=408):
     report = json.loads(checked(folder / "summary.json", digest))
     plan = json.loads(checked(folder / "plan.json", report["plan_sha256"]))
     if (
@@ -68,7 +68,7 @@ def verify(folder, digest, model, tracks, actor):
         or list(plan["tracks"]) != list(tracks)
         or plan["reset"] != 999
         or plan["kart"] != 0
-        or plan["hold"] != [400, 408]
+        or plan["hold"] != [400, release]
     ):
         raise ValueError("different replication protocol")
     result = paired(report["rows"], tracks)

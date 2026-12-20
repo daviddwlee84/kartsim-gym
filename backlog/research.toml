@@ -944,6 +944,16 @@ learning=4
 cost=3
 gate='Use one synchronized eight-seat race with contact and slipstream enabled. Verify seat identity, clocks, retirements, finish order, times, contacts and draft counters before claiming 3D playback. Do not merge solo tapes as evidence of interactions or publish recordings.'
 
+[ideas.recovery-time-cost]
+title='Measure recovery time loss separately from finish coverage'
+lane='local'
+after=['feedback-duration']
+impact=4
+feasibility=5
+learning=5
+cost=2
+gate='Verify both archived durations, preserve all matched outcomes and censoring, and measure time differences only on paired strict finishes. Report direction-level gains and losses and do not turn a late finish into a deadline win.'
+
 [ideas.feedback-duration]
 title='Check which recovery gains survive a longer input hold'
 lane='local'
@@ -1914,3 +1924,16 @@ result='pass'
 page='feedback-replication'
 finding='Each new seed gained three strict live-only finishes in nine changed holds, with no frozen-only gains. Each reached five strict finishes eventually. Three exhausted tapes do not count as terminal failures. The ten roads are development directions.'
 adjust={feedback-duration=2}
+
+[[evidence]]
+id='absolute-following'
+result='negative'
+page='absolute-following'
+finding='Six disjoint training-rival histories gave equal Visible and Masked following in all 18 pulse pairs. Both scored 0/9 and 2/9 by slot. Neither the absolute nor the relative following advantage replicated.'
+
+[[evidence]]
+id='feedback-duration'
+result='mixed'
+page='feedback-duration'
+finding='Across the same 24 changed pairs, 512 ms reduced on-time strict live finishes from eight to four while eventual strict finishes stayed at twelve. Only seeds 282 and 283 passed. Two longer frozen tapes were censored.'
+adjust={recovery-time-cost=1}

@@ -108,3 +108,5 @@ In the [transfer timing replay](../research/transfer-motion-timing.md), can cont
 In the [following comparison](../research/transfer-following.md), why can two drivers remain close for a sustained interval without either learning to cooperate?
 
 In the [rival speed comparison](../research/following-response.md), what do the unmodified controls tell us that simply measuring time behind another kart cannot?
+
+Why require both an [absolute advantage on new approaches](../research/absolute-following.md) and a larger change relative to each mode’s unmodified run?

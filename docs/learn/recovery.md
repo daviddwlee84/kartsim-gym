@@ -82,3 +82,5 @@ The [same student](../research/student-recovery-coverage.md) can yield a failed 
 In the [input-hold comparison](../research/transfer-feedback.md), why compare live control and recorded commands at the same deadline before counting later finishes?
 
 In the [held-input replication](../research/feedback-replication.md), why separate a driver that finishes late from a frozen action sequence that ends before the simulator terminates?
+
+When [the hold doubles from 256 to 512 ms](../research/feedback-duration.md), why compare the same changed student–road pairs as well as the full panel?
