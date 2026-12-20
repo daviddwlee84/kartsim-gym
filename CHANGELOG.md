@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Isolate auxiliary imitation gradients at fixed target exposure and check
+  contact sensitivity across paired rival histories.
+
 - Compare frozen widths outside training and test single-road imitation,
   steering before the first Desert reset and matched opponent visibility.
 

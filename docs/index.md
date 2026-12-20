@@ -4,6 +4,8 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Fixed target exposure:** [removing the other five roads’ gradients](research/matched-target-dose.md) improved imitation on `village_R03` in all three pairs. Strict target finishes rose from 0/3 to 1/3, but the other roads went from 14/15 to 1/15. These are fresh fits, not forgetting after fine-tuning.
+- **Across three transfer rivals:** [Visible recorded 63 contact ticks versus 65 for Masked](research/peer-contact-tail.md) across 180 pairs. The small difference survived all 60 single-prefix omissions, but five of six unequal pairs came from one seed. No rival/slot cell passed the clean-pass gate. Held lead alone was not logged.
 - **Beyond the training roads:** [the six frozen students](research/width-transfer.md) finished 18/30 development starts at each width. Without rescues the counts were 17/30 at 256 and 16/30 at 512. Only one pair improved without a loss. These ten directions are not a sealed test.
 - **Before a Desert reset:** [all 12 steering interventions](research/desert-approach.md) changed the trajectory, but none cleared 2,850 m before a rescue. A later reset did not necessarily mean more progress.
 - **Single-road imitation:** [two of three specialists](research/target-only-fit.md) finished `village_R03` without rescue versus none of three mixed students. The specialists saw six times as many target draws. This is a training road, not transfer.

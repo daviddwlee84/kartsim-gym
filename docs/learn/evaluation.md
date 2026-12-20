@@ -96,3 +96,5 @@ The [slot diagnosis](../research/pass-slot-diagnosis.md) distinguishes finding a
 Compare [the same frozen students outside training](../research/width-transfer.md) with [their source tests](../research/source-width.md). What would an independent sealed benchmark require beyond the proxy checks?
 
 In [paired rival visibility](../research/pass-spacing.md), how do you separate holding a lead from passing within eight metres, without rewarding a risky approach?
+
+In the [cross-rival contact analysis](../research/peer-contact-tail.md), why leave out all seeds from the same approach together? Compare the number of branches with contact to the total number of contact ticks.

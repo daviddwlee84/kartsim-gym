@@ -209,6 +209,14 @@ recovery-ppo *ARGS:
 stall-penalty *ARGS:
     uv run --extra torch python scripts/stall_penalty.py {{ARGS}}
 
+# Isolate auxiliary gradients while holding target draws and their weight fixed.
+matched-target-dose *ARGS:
+    uv run --extra torch python scripts/matched_target_dose.py {{ARGS}}
+
+# Measure contact sensitivity by prefix on the frozen transfer histories.
+peer-contact-tail *ARGS:
+    uv run --extra torch python scripts/peer_contact_tail.py {{ARGS}}
+
 # Evaluate the frozen width pairs on a balanced development subset.
 width-transfer *ARGS:
     uv run --extra torch python scripts/width_transfer.py {{ARGS}}
