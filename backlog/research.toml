@@ -149,6 +149,56 @@ learning=4
 cost=1
 gate='Beat both total finish count and uniform selection on macro recall without lower worst-theme recall.'
 
+[ideas.scratch-lineage]
+title='Reconstruct the Eight 143 training record for independent review'
+lane='local'
+after=['folds']
+impact=5
+feasibility=5
+learning=5
+cost=2
+gate='Bind the original training plan, parent status, seed, eight road hashes, kart, exact budget, and actor to existing records; mark absent evidence explicitly. No reserve inspection or driving.'
+
+[ideas.desert-reentry]
+title='Test whether live steering changes on re-entry prevent repeated Desert rescues'
+lane='local'
+requires=['desert-resets']
+impact=5
+feasibility=4
+learning=5
+cost=2
+gate='Match all six first resets before paired steering interventions. Report second rescue, progress past the reset region and eventual outcome; never call a post-reset finish rescue-free.'
+
+[ideas.button-window]
+title='Separate early from late effects of live resource-button swaps'
+lane='local'
+after=['button-swap']
+impact=4
+feasibility=4
+learning=4
+cost=2
+gate='Freeze time windows on the source road before driving, reproduce both full swaps and original, include no-ops and verify any finish on stock JS. Do not infer a single bad press from a window.'
+
+[ideas.pass-slot-diagnosis]
+title='Locate the missed passing milestone on the seven fixed same-driver approaches'
+lane='local'
+after=['same-base-opponent']
+impact=4
+feasibility=5
+learning=4
+cost=2
+gate='Reproduce all seven prefix and outcome checks before separating crossing and held-lead failures. Keep all nine non-triggers in the start denominator; no new delay search.'
+
+[ideas.lineage-review-packet]
+title='Prepare independent review evidence for the recorded source and inspection history'
+lane='review'
+after=['scratch-lineage']
+impact=5
+feasibility=3
+learning=5
+cost=3
+gate='Require independent attestation of provenance and prior exposure. Mark undocumented history unresolved; do not open reserve layouts or clear the separate reserve gate.'
+
 [ideas.reserve]
 title='Independent review of the final road reserve'
 lane='review'
@@ -905,6 +955,16 @@ learning=5
 cost=2
 gate='Require strict Village R03 gains and retention of every paired control strict finish on the five original demonstration roads in each of three matched seeds. No evaluation-road training.'
 
+[ideas.button-swap]
+title='Check the effect of changing only live booster or exceed decisions'
+lane='local'
+requires=['teacher-disagreement']
+impact=5
+feasibility=5
+learning=5
+cost=2
+gate='Reproduce all six original tapes exactly. For each head require actual changes on every road and a replayed strict finish on all six to call its replacement coverage-preserving. Report time separately.'
+
 [[evidence]]
 id='first'
 result='pass'
@@ -1454,3 +1514,37 @@ result='pass'
 page='gap-fit'
 finding='All three extended students reduced KL and joint misses on the 3,839 donor states. They still missed 7,634/11,517 commands and none finished. This passes the fit check only.'
 adjust={teacher-disagreement=2,desert-resets=1}
+
+[[evidence]]
+id='teacher-disagreement'
+result='pass'
+page='teacher-disagreement'
+finding='Both teachers were checked on 30,332 identical inputs. Joint disagreement was 89.24%, steering 33.46% and drift 0.36%. This verifies disagreement, not which action is better.'
+adjust={button-swap=2}
+
+[[evidence]]
+id='button-swap'
+result='negative'
+page='button-swap'
+finding='Both resource-head swaps had 5/6 strict finishes vs six original donors. Both lost Village R03 with noProgress. All 18 races recorded zero rescues.'
+adjust={button-window=1}
+
+[[evidence]]
+id='desert-resets'
+result='pass'
+page='desert-resets'
+finding='All six Desert R01 controls matched. Each triggered three reset-surface rescues and terminated at the rescue limit. This identifies a mechanism, not learned recovery.'
+adjust={desert-reentry=2}
+
+[[evidence]]
+id='same-base-opponent'
+result='negative'
+page='same-base-opponent'
+finding='All 16 races finished for both drivers. Seven distinct approaches replayed; three clean passes came from slot 0 and none from slot 1. Do not advance to adapter training.'
+adjust={pass-slot-diagnosis=1}
+
+[[evidence]]
+id='scratch-lineage'
+result='pass'
+page='scratch-lineage'
+finding='The recorded Eight 143 scratch plan, source digests, configured kart, actor and learner budget agree. The retrospective manifest check cannot certify complete exposure history or reserved-road independence.'

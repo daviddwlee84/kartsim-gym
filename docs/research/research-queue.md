@@ -6,10 +6,11 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 | ID | State | Score (adjustment) | Lane | Hypothesis or task | Advance only if |
 |---|---|---:|---|---|---|
-| `teacher-disagreement` | ready | 17.0 (+2) | local | Compare both teachers on identical states from the six demonstrated roads | Verify both frozen teachers and each recorded label. Compare joint and per-head disagreements by road and donor with equal-road and decision-weighted rates. Never infer the correct action from disagreement alone. |
-| `desert-resets` | ready | 13.5 (+1) | local | Identify repeated rescue triggers on Desert R01 with the frozen source teachers | Match all six original terminal results and account for every rescue before assigning any mechanism. Do not infer physical falls from outcome labels. |
-| `same-base-opponent` | ready | 7.0 (+0) | local | Check whether a stronger frozen driver can create clean pass opportunities without a handoff | Freeze training-only rival and delay grid before driving. Require a replayed clean pass in both slots on distinct histories before training adapters; report all non-triggers and interruptions. |
+| `desert-reentry` | ready | 14.5 (+2) | local | Test whether live steering changes on re-entry prevent repeated Desert rescues | Match all six first resets before paired steering interventions. Report second rescue, progress past the reset region and eventual outcome; never call a post-reset finish rescue-free. |
+| `pass-slot-diagnosis` | ready | 13.0 (+1) | local | Locate the missed passing milestone on the seven fixed same-driver approaches | Reproduce all seven prefix and outcome checks before separating crossing and held-lead failures. Keep all nine non-triggers in the start denominator; no new delay search. |
+| `button-window` | ready | 11.0 (+1) | local | Separate early from late effects of live resource-button swaps | Freeze time windows on the source road before driving, reproduce both full swaps and original, include no-ops and verify any finish on stock JS. Do not infer a single bad press from a window. |
 | `camera-anchor` | ready | 5.67 (+0) | colab | Preserve M1 commands on training-only histories during recovery updates | Use separate training histories, never fit evaluation prefixes. Require strict clean finishes and paired recovery gains on fresh effective interventions. |
+| `lineage-review-packet` | review | 6.67 (+0) | review | Prepare independent review evidence for the recorded source and inspection history | Require independent attestation of provenance and prior exposure. Mark undocumented history unresolved; do not open reserve layouts or clear the separate reserve gate. |
 | `reserve` | review | 3.0 (+0) | review | Independent review of the final road reserve | Independent layout review and support audit; no silent denominator reductions. |
 | `fork` | needs stall:pass | 12.5 (+0) | local | Trace the earliest loss of control before clustered DNFs | A short intervention rescues a matched prefix in multiple policies. |
 | `scale` | needs updates:pass | 7.67 (+0) | colab | Replicate the winning update recipe on independent seeds | The coverage gain survives three fresh paired training seeds. |
@@ -18,6 +19,11 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [scratch-lineage](scratch-lineage.md) (pass): The recorded Eight 143 scratch plan, source digests, configured kart, actor and learner budget agree. The retrospective manifest check cannot certify complete exposure history or reserved-road independence.
+- [same-base-opponent](same-base-opponent.md) (negative): All 16 races finished for both drivers. Seven distinct approaches replayed; three clean passes came from slot 0 and none from slot 1. Do not advance to adapter training. Priority: pass-slot-diagnosis +1.
+- [desert-resets](desert-resets.md) (pass): All six Desert R01 controls matched. Each triggered three reset-surface rescues and terminated at the rescue limit. This identifies a mechanism, not learned recovery. Priority: desert-reentry +2.
+- [button-swap](button-swap.md) (negative): Both resource-head swaps had 5/6 strict finishes vs six original donors. Both lost Village R03 with noProgress. All 18 races recorded zero rescues. Priority: button-window +1.
+- [teacher-disagreement](teacher-disagreement.md) (pass): Both teachers were checked on 30,332 identical inputs. Joint disagreement was 89.24%, steering 33.46% and drift 0.36%. This verifies disagreement, not which action is better. Priority: button-swap +2.
 - [gap-fit](gap-fit.md) (pass): All three extended students reduced KL and joint misses on the 3,839 donor states. They still missed 7,634/11,517 commands and none finished. This passes the fit check only. Priority: teacher-disagreement +2, desert-resets +1.
 - [gap-student](gap-student.md) (negative): Both continuations failed Village R03 in all three pairs. Extended 253 needed one rescue on Forest R05, reducing strict source coverage from 15/24 to 14/24. Priority: gap-fit +2.
 - [camera-preservation](camera-preservation.md) (negative): All four fine-tunes changed their clean action at decision 6 or 11, well before intervention 216. Subsequent time-index mismatches do not identify the cause of failure.

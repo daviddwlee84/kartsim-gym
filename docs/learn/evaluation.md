@@ -86,3 +86,7 @@ Can [nine finishes in nine starts](../research/strict-stability.md) coexist with
 In [mixed-kart training](../research/kart-diversity.md), which quantities must stay fixed to separate vehicle diversity from additional road exposure? Why report the practice kart separately?
 
 Why can a [three-kart intersection](../research/kart-consistency.md) grow while the union shrinks? Compare seed 243 before pooling any training seeds.
+
+A [single-driver passing control](../research/same-base-opponent.md) keeps the same policy before and after the approach. What else would you need to show that an opponent observation helped?
+
+Why is a [verified training record](../research/scratch-lineage.md) necessary but insufficient for certifying a genuinely unseen route?

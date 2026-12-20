@@ -209,6 +209,26 @@ recovery-ppo *ARGS:
 stall-penalty *ARGS:
     uv run --extra torch python scripts/stall_penalty.py {{ARGS}}
 
+# Cross-check the Eight 143 scratch training record without opening new layouts.
+scratch-lineage *ARGS:
+    uv run --extra torch python scripts/scratch_lineage.py {{ARGS}}
+
+# Replace one live resource head at a time on six verified source controls.
+button-swap *ARGS:
+    uv run --extra torch python scripts/button_swap.py {{ARGS}}
+
+# Compare two fixed teachers on six identical demonstration histories.
+teacher-disagreement *ARGS:
+    uv run --extra torch python scripts/teacher_disagreement.py {{ARGS}}
+
+# Attribute the six source-road drivers' Desert rescue events.
+desert-resets *ARGS:
+    uv run --extra torch python scripts/desert_resets.py {{ARGS}}
+
+# Check clean passes from a single base driver without a handoff.
+same-base-opponent *ARGS:
+    uv run --extra torch python scripts/same_base_opponent.py {{ARGS}}
+
 # Measure fit on the verified target trajectory without running new races.
 gap-fit *ARGS:
     uv run --extra torch python scripts/gap_fit.py {{ARGS}}
