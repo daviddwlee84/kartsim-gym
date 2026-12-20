@@ -935,6 +935,16 @@ learning=5
 cost=2
 gate='Freeze all three R15 Sixteen actors and eight added sources. Keep every official start. Require stock replay and no rescue for labels, selecting the lowest eligible seed per road. Require at least two additional roads before training. Exclude the entire 16-road lineage from transfer scoring.'
 
+[ideas.pre-wall-handoffs]
+title='Test early, bounded teacher intervention before the first Village R03 wall flag'
+lane='local'
+after=['teacher-action-forks']
+impact=5
+feasibility=5
+learning=5
+cost=3
+gate='Freeze R55 student histories for all three Village R03 failures. Use the first wall flag, not first flagged disagreement. Compare leads 0, 8, 16, 32 and 64 decisions and live teacher durations 1, 8, 32 and full. Require at least two strict gains for the same early bounded intervention over both the original student and the same duration at lead zero, without strict losses. Count no-ops separately and replay every branch. Full takeover is diagnostic only.'
+
 [ideas.teacher-action-forks]
 title='Test one teacher command separately from a full takeover'
 lane='local'
@@ -2501,3 +2511,9 @@ id='teacher-action-forks'
 result='mixed'
 page='teacher-action-forks'
 finding='One teacher action improved strict finishes from 14/18 to 15/18 at wall-flagged disagreements but left first disagreements at 14/18. The only gain avoided a later rescue on Forest R05; no failed start became a finish. All 90 runs replayed.'
+
+[[evidence]]
+id='pre-wall-handoffs'
+result='mixed'
+page='pre-wall-handoffs'
+finding='One of 45 bounded interventions led to a strict finish on Village R03, after three changed commands and 4,016 further student decisions. The first wall flag remained. Two full takeovers finished, but no bounded timing worked across two seeds.'
