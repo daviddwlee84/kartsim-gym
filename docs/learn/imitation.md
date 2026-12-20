@@ -72,3 +72,5 @@ In the [common-state audit](../research/source-agreement.md), the student rankin
 In the [target fit audit](../research/gap-fit.md), all three pairs reduced KL but none finished the target. Which states would you need to observe to test whether the student can correct its own mistakes?
 
 The [sixth demonstration road](../research/teacher-gaps.md) changes which roads a student can practice. In the [paired continuation](../research/gap-student.md), why would counting only the total number of finishes hide forgetting?
+
+When [two teachers disagree](../research/teacher-disagreement.md), a single changed button counts as a complete command mismatch. How would you test the [effect of changing a single head](../research/button-swap.md) without giving a student a recorded route?

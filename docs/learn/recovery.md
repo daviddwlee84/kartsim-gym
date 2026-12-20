@@ -70,3 +70,5 @@ The [Expert recovered](../research/camera-recovery.md), but the [camera students
 Does [rehearsing a clean Expert trajectory](../research/camera-retention.md) preserve the camera driver's own behavior? Compare the two policies' clean runs before interpreting the intervention results.
 
 In the [camera opening audit](../research/camera-preservation.md), the first command changed long before the disturbance. Why are later differences at the same time index no longer comparisons on identical observations?
+
+In the [Desert rescue audit](../research/desert-resets.md), what can the terminal label tell you without observing each reset request?

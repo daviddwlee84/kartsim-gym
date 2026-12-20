@@ -6,6 +6,11 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Reconcile the Eight 143 training record, trace Desert rescue requests
+  and check whether one driver can pass cleanly without a handoff.
+- Compare teacher decisions on common inputs and test live resource-button
+  substitutions separately from supervised imitation.
+
 - Audit missing training-road demonstrations, compare equal-budget student
   continuations and check when camera drivers depart from their clean baseline.
 - Verify rescue-free demonstrations, compare single- and multi-teacher state

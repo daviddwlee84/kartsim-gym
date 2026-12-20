@@ -4,6 +4,11 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Which roads count as new?** The [Eight 143 archive](research/scratch-lineage.md) accounts for eight training roads and 5,242,880 learner decisions. The separate review of 114 reserved directions is still open; no sealed result is reported.
+- **Unassisted passing:** the [same driver from start to finish](research/same-base-opponent.md) made three clean passes in seven qualifying approaches from 16 starts. All three came from one starting slot. This driver does not observe opponents.
+- **Live button swaps:** [replacing only booster or only exceed](research/button-swap.md) cost the donor its `village_R03` finish in both cases. The other five sources remained rescue-free. These are paired controls, not one six-road driver.
+- **Desert resets:** [all 18 rescues](research/desert-resets.md) in six matched `desert_R01` runs followed reset-surface requests. The common terminal distance was the return point, not a measured fall location.
+- **Teacher decisions:** [two frozen policies](research/teacher-disagreement.md) disagreed on 89.24% of complete commands but only 33.46% of steering decisions on 30,332 common states. This does not say which policy drove better.
 - **Adding a sixth demonstration road:** [none of three students](research/gap-student.md) finished `village_R03` after training on its new example. Both arms finished 15/24 standard starts, but zero-rescue finishes fell from 15 to 14 because one student needed help on `forest_R05`.
 - **Imitation versus driving:** [mean KL fell from 0.21458 to 0.07456](research/gap-fit.md), yet extended students still disagreed with the teacher on 7,634 of 11,517 full commands. These are three comparisons on one trajectory, not independent roads.
 - **Source coverage:** [six more teachers](research/teacher-gaps.md) supplied one strict `village_R03` demonstration in 18 starts. The bank now spans six of eight training roads. The [paired student test](research/gap-student.md) checks each old road separately.
