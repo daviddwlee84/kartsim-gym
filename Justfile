@@ -369,6 +369,14 @@ feedback-replication *ARGS:
 following-response *ARGS:
     uv run --extra torch python scripts/following_response.py {{ARGS}}
 
+# Check the frozen live ray rule against both development panels.
+ray-retention *ARGS:
+    uv run --extra torch python scripts/ray_retention.py {{ARGS}}
+
+# Trigger the Back pulse from live speed and center-ray observations only.
+live-approach *ARGS:
+    uv run --extra torch python scripts/live_approach.py {{ARGS}}
+
 # Compare adjacent Back pulse timings using the original 140 m control clock.
 ice-approach-timing *ARGS:
     uv run --extra torch python scripts/ice_approach_timing.py {{ARGS}}
