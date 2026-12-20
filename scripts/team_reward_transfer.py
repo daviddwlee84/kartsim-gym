@@ -108,6 +108,43 @@ def summarize(rows):
 
 
 @torch.inference_mode()
+def evaluate_panel(out, ws, models, rivals, *, limit, controls=None):
+    """Score the frozen panel and verify the tapes on a separate worker."""
+    rows = []
+
+    def world():
+        return TeamRaceEnv(track=TRACK, shared_gauge=True, workspace=ws)
+
+    with world() as env:
+        for rival, seed, team, arm in product(RIVALS, SEEDS, GRIDS, ARMS):
+            if cpu_seconds() >= limit - 20:
+                raise RuntimeError("CPU limit")
+            data = race(env, team, models[f"{arm}-{seed}"], rivals[rival], "truth")
+            if controls is not None and arm == "points":
+                check_control(data["scores"], controls[rival, seed, team])
+            name = f"{rival}-{seed}-{team[0]}-{arm}.json"
+            rows.append(
+                {
+                    "rival": rival,
+                    "seed": seed,
+                    "team": team,
+                    "arm": arm,
+                    "file": name,
+                    "sha256": freeze(out / name, data),
+                    "scores": data["scores"],
+                }
+            )
+    with world() as env:
+        for row in rows:
+            if cpu_seconds() >= limit - 12:
+                raise RuntimeError("CPU limit")
+            data = read(out / row["file"], row["sha256"])
+            if race(env, row["team"], tape=data["commands"]) != data:
+                raise ValueError("replay mismatch")
+    return rows
+
+
+@torch.inference_mode()
 def run(out: Path):
     torch.set_num_threads(1)
     out = out.resolve()
@@ -134,37 +171,7 @@ def run(out: Path):
             "gate": "Every rival and grid needs higher learner points without more contacts or DNFs or lower strict coverage on either team.",
         },
     )
-    rows = []
-
-    def world():
-        return TeamRaceEnv(track=TRACK, shared_gauge=True, workspace=ws)
-
-    with world() as env:
-        for rival, seed, team, arm in product(RIVALS, SEEDS, GRIDS, ARMS):
-            if cpu_seconds() >= LIMIT - 20:
-                raise RuntimeError("CPU limit")
-            data = race(env, team, models[f"{arm}-{seed}"], rivals[rival], "truth")
-            if arm == "points":
-                check_control(data["scores"], controls[rival, seed, team])
-            name = f"{rival}-{seed}-{team[0]}-{arm}.json"
-            rows.append(
-                {
-                    "rival": rival,
-                    "seed": seed,
-                    "team": team,
-                    "arm": arm,
-                    "file": name,
-                    "sha256": freeze(out / name, data),
-                    "scores": data["scores"],
-                }
-            )
-    with world() as env:
-        for row in rows:
-            if cpu_seconds() >= LIMIT - 12:
-                raise RuntimeError("CPU limit")
-            data = read(out / row["file"], row["sha256"])
-            if race(env, row["team"], tape=data["commands"]) != data:
-                raise ValueError("replay mismatch")
+    rows = evaluate_panel(out, ws, models, rivals, controls=controls, limit=LIMIT)
     result = summarize(rows)
     if cpu_seconds() >= LIMIT:
         raise RuntimeError("CPU limit")

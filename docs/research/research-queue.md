@@ -17,6 +17,7 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [balanced-rank-exposure](balanced-rank-exposure.md) (negative): All six continuous 64-round runs matched the R46 midpoint and reached four rank events across both grids. The points bonus scored 180 versus 190 and increased field contact ticks from 2,055 to 2,348. One seed pair improved without added contacts, but none of the four rival-grid combinations passed.
 - [team-reward-transfer](team-reward-transfer.md) (mixed): One of four rival-grid combinations passed. All 96 starts finished strictly. The three individual score gains all came with more field contact ticks; on Eight B the point gain and contact reduction came from different seeds.
 - [team-reward-pilot](team-reward-pilot.md) (negative): All six training runs reached two rank events on grid A. Against the Home Expert the points bonus changed scores from 44 to 42 on A and 38 to 44 on B, but contacts rose on both. No grid passed. Priority: team-reward-control +1.
 - [contact-peer-control](contact-peer-control.md) (mixed): Masking peers after the same R44 impacts changed every eligible command window. Progress split four better, four worse and four ties with identical focal impact counts. Only order 5 passed.
