@@ -67,3 +67,7 @@ Original method: Ross, Gordon and Bagnell,
 **Case study:** [What if we switch drivers in blocks rather than flipping a coin every step?](../research/camera-finish.md)
 
 In the [teacher takeover audit](../research/student-recovery-coverage.md), why exclude student commands and failed teacher suffixes? What bias does that exclusion introduce?
+
+In the [suffix imitation experiment](../research/suffix-imitation.md), why exclude each student’s own recovery trajectory, and what selection bias remains even after that exclusion?
+
+When [equal draw counts leave whole progress bands empty](../research/suffix-coverage.md), how could you compare recovery and ordinary examples without dropping the start of the race?
