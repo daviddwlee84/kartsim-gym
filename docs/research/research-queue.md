@@ -17,6 +17,8 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [contact-peer-control](contact-peer-control.md) (mixed): Masking peers after the same R44 impacts changed every eligible command window. Progress split four better, four worse and four ties with identical focal impact counts. Only order 5 passed.
+- [exposure-inventory](exposure-inventory.md) (pass): The checked records contain 36 prior project IDs plus 59 distinct development directions. Eight 143 trained on eight of the 36. This inventory does not attest to complete history, layout independence or runtime support. Sealed evaluation remains blocked.
 - [impact-orders](impact-orders.md) (negative): Two new orders yielded 7 and 5 effective live contacts over four route bands each. Immediate feedback gained distance in 5/7 but added four impacts on one order and lost distance in 3/5 on the other. Neither gate passed.
 - [reflection-consistency](reflection-consistency.md) (mixed): Keeping all real labels and adding reflection consistency preserved every strict source finish. Development stayed at 17/30. Two Moonhill R04 gains came with two losses; only seed 282 passed.
 - [recovery-rehearsal](recovery-rehearsal.md) (mixed): Training on post-release responses gained three and lost two strict finishes over 23 jointly effective holds. Both clean losses were on Village R04. No seed combined net recovery gains with full clean retention.

@@ -245,6 +245,14 @@ retention-anchor *ARGS:
 lead-defence *ARGS:
     uv run --extra torch python scripts/lead_defence.py {{ARGS}}
 
+# Assemble a non-certifying inventory from historical development records.
+exposure-inventory *ARGS:
+    uv run --extra torch python scripts/exposure_inventory.py {{ARGS}}
+
+# Mask the focal driver's peer features only after a live impact.
+contact-peer-control *ARGS:
+    uv run --extra torch python scripts/contact_peer_control.py {{ARGS}}
+
 # Record two new lineups and repeat the live contact comparison.
 impact-orders *ARGS:
     uv run --extra torch python scripts/impact_orders.py {{ARGS}}

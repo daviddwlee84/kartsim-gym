@@ -209,6 +209,26 @@ learning=4
 cost=2
 gate='Reproduce all seven prefix and outcome checks before separating crossing and held-lead failures. Keep all nine non-triggers in the start denominator; no new delay search.'
 
+[ideas.exposure-inventory]
+title='Assemble a non-certifying inspection inventory for Eight 143'
+lane='offline'
+requires=['scratch-lineage']
+impact=5
+feasibility=5
+learning=5
+cost=1
+gate='Bind R27 training identity, earlier registered inspections and the 59 first-drive development directions. Preserve source versus project-level exposure distinctions and unresolved history. No inspection of reserve layouts or authorization of sealed scoring.'
+
+[ideas.contact-peer-control]
+title='Isolate peer information after matched impacts in two live traffic orders'
+lane='local'
+after=['impact-orders']
+impact=5
+feasibility=5
+learning=5
+cost=2
+gate='Freeze both R44 orders and all 16 starts. At every previously eligible cut compare immediate Visible and Masked commands on the same prefix with identical traffic commands. Require at least four changed windows across two bands, more route gains than losses, no extra aggregate focal impacts and no rescue or retirement in either order.'
+
 [ideas.lineage-review-packet]
 title='Prepare independent review evidence for the recorded source and inspection history'
 lane='review'
@@ -2255,3 +2275,15 @@ id='impact-orders'
 result='negative'
 page='impact-orders'
 finding='Two new orders yielded 7 and 5 effective live contacts over four route bands each. Immediate feedback gained distance in 5/7 but added four impacts on one order and lost distance in 3/5 on the other. Neither gate passed.'
+
+[[evidence]]
+id='exposure-inventory'
+result='pass'
+page='exposure-inventory'
+finding='The checked records contain 36 prior project IDs plus 59 distinct development directions. Eight 143 trained on eight of the 36. This inventory does not attest to complete history, layout independence or runtime support. Sealed evaluation remains blocked.'
+
+[[evidence]]
+id='contact-peer-control'
+result='mixed'
+page='contact-peer-control'
+finding='Masking peers after the same R44 impacts changed every eligible command window. Progress split four better, four worse and four ties with identical focal impact counts. Only order 5 passed.'

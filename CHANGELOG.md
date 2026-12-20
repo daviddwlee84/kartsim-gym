@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Assemble a non-certifying exposure inventory from historical records and
+  isolate peer visibility at the same live kart impacts.
+
 - Keep real teacher labels while matching mirrored predictions and replicate
   the live impact experiment on two new eight-driver starting orders.
 

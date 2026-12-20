@@ -4,6 +4,8 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Which roads count as exposed?** [The checked records cover 95 direction IDs](research/exposure-inventory.md), including eight training roads for Eight 143. This is an inventory for review, not clearance to use the reserve.
+- **After impact, does seeing peers help?** [Masking peers on the same 12 live impacts](research/contact-peer-control.md) changed commands in every pair. Distance split four gains, four losses, four ties; no pair changed its focal impact count.
 - **Do new neighbours change the result?** [Two new eight-driver orders](research/impact-orders.md) supplied 12 eligible impacts. Immediate feedback gained distance in 5/7 cases in one order but registered four extra impacts. In the other it gained distance in 2/5 cases.
 - **Keep every real label:** [reflection consistency](research/reflection-consistency.md) retained all strict source wins. Development stayed at 17/30 with two gains and two losses. Only one of three seeds passed.
 - **Practising recovery:** [12 verified teacher responses](research/held-teachers.md) supplied 1,152 labels. In [108 student races](research/recovery-rehearsal.md), strict finishes rose from 19 to 20 on 23 matched holds but fell from 15/18 to 13/18 on clean starts. No seed passed both requirements.
