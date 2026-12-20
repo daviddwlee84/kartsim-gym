@@ -17,6 +17,7 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [ray-common-clock](ray-common-clock.md) (negative): Ray used 24 rescues versus 20 Live over 334,860 matched ticks per arm. Unmatched tails added 9 versus 23, reversing the full-race comparison to 33 versus 43. Neither panel nor any seed had fewer Ray rescues on the common clock.
 - [ray-retention](ray-retention.md) (mixed): Strict coverage rose from 21/60 to 22/60. All four gains were on panel one and all three losses were seed 153. Only 151 and 152 passed. All seven pairs with fewer Ray rescues ended in an earlier Ray DNF.
 - [live-approach](live-approach.md) (mixed): The live center ray retained the sole fixed Back clearance on Eight 151. All nine triggered, but two students spent their pulse at 17.285 m. No other driver cleared unassisted on time and none of the 27 runs finished.
 - [ice-approach-timing](ice-approach-timing.md) (mixed): Eight 151 retained on-time clearance at 130 m but crossed too late at 150 m on the fixed 140 m control clock. Neither neighbor passed across families. All 36 runs replayed and none finished.

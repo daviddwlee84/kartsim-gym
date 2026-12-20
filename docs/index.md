@@ -4,6 +4,7 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Fewer rescues or shorter races?** [Counting only shared race time](research/ray-common-clock.md) reversed the result: Ray used 24 rescues versus 20 for Live. The apparent ten-event saving came from unequal time after one driver stopped.
 - **Does the ray rule transfer?** [Across 60 paired starts](research/ray-retention.md), it added four rescue-free finishes but lost three, all on seed 153. Every pair with fewer Ray rescues also ended in an earlier Ray DNF. Keep the unmodified driver as the default.
 - **Braking without a distance schedule:** [a live center-ray trigger](research/live-approach.md) retained the one unassisted local clearance on Eight 151, but two students triggered at just 17.285 m. No driver finished the race.
 - **How sensitive is the approach?** [Moving the same Back pulse](research/ice-approach-timing.md) from 140 m to 130 m preserved Eight 151's on-time clearance. At 150 m it crossed too late on the common clock. No other driver cleared on time without rescue, and none finished.

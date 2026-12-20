@@ -199,6 +199,7 @@ nav = [
       { "Approach timing on one clock" = "research/ice-approach-timing.md" },
       { "Triggering from a live ray" = "research/live-approach.md" },
       { "Ray trigger on other roads" = "research/ray-retention.md" },
+      { "Rescues on a common clock" = "research/ray-common-clock.md" },
       { "Width on non-training roads" = "research/width-transfer.md" },
       { "Six-source student width" = "research/source-width.md" },
       { "Opening or later button changes?" = "research/button-window.md" },

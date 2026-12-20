@@ -1428,6 +1428,16 @@ learning=5
 cost=3
 gate='Freeze training-only matched histories and rival speed changes before scoring. Compare peer-visible and masked responses to the same change with unchanged controls; report spacing, progress, contact and interruptions without inferring intent.'
 
+[ideas.ray-common-clock]
+title='Separate shared-clock rescues from events after the other driver stopped'
+lane='offline'
+after=['ray-retention']
+impact=5
+feasibility=5
+learning=5
+cost=1
+gate='Use all 60 R77 pairs and 120 verified counters. Count rescue ticks strictly below the smaller actual tick count in each pair. Reconcile both tails with the full totals. Require fewer Ray rescues on the common clock for every seed and both panels separately. Keep misses, no-ops and early DNFs; do not infer safety from shorter exposure or change the R77 finish gate.'
+
 [ideas.ray-retention]
 title='Test the frozen live ray rule on the two existing development panels'
 lane='local'
@@ -2874,3 +2884,9 @@ id='ray-retention'
 result='mixed'
 page='ray-retention'
 finding='Strict coverage rose from 21/60 to 22/60. All four gains were on panel one and all three losses were seed 153. Only 151 and 152 passed. All seven pairs with fewer Ray rescues ended in an earlier Ray DNF.'
+
+[[evidence]]
+id='ray-common-clock'
+result='negative'
+page='ray-common-clock'
+finding='Ray used 24 rescues versus 20 Live over 334,860 matched ticks per arm. Unmatched tails added 9 versus 23, reversing the full-race comparison to 33 versus 43. Neither panel nor any seed had fewer Ray rescues on the common clock.'

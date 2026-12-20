@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Recount paired rescue events on a common physics clock and report events
+  after the earlier finish or retirement separately.
+
 - Compare a live center-ray trigger against fixed-distance braking and
   unmodified driving on matched Ice reverse starts, then check strict
   finish retention on two development panels.
