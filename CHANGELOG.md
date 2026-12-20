@@ -6,6 +6,10 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Compare a live center-ray trigger against fixed-distance braking and
+  unmodified driving on matched Ice reverse starts, then check strict
+  finish retention on two development panels.
+
 - Test short acceleration overrides on approach to the Ice reverse stall
   and compare neighboring trigger distances on one scoring clock, separating
   local clearance from full-race finishes.

@@ -79,6 +79,10 @@ Contrast [acting before a reset](../research/desert-approach.md) with [acting af
 
 The [same student](../research/student-recovery-coverage.md) can yield a failed early handoff and a successful later one. Why is elapsed time not a measure of recoverability?
 
+In the [ray retention test](../research/ray-retention.md), why compare individual roads gained and lost instead of just counting finishes? Can a driver have fewer rescue events because it failed sooner?
+
+In the [live ray test](../research/live-approach.md), which inputs are available to the trigger and which are reserved for scoring? Why can an early warning consume the only intervention before the driver needs it?
+
 In the [neighboring timing test](../research/ice-approach-timing.md), the late branch crossed 224 m before the window ended. Why did it still fail? What would change if each branch started its own scoring clock?
 
 In the [Ice approach test](../research/ice-approach.md), why did two unassisted crossings on the same start produce only one on-time clearance? Why is neither a strict finish?
