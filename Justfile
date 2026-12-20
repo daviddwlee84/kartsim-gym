@@ -425,6 +425,10 @@ gap-fit *ARGS:
 gap-student *ARGS:
     uv run --extra torch python scripts/gap_student.py {{ARGS}}
 
+# Compare car-relative and adjacent gate directions with the same 82 inputs.
+gate-turns *ARGS:
+    uv run --extra torch python scripts/gate_turns.py {{ARGS}}
+
 # Compare additional rehearsal with additional roads while keeping all R28 draws.
 expanded-dose *ARGS:
     uv run --extra torch python scripts/expanded_dose.py {{ARGS}}

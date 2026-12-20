@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Test adjacent gate directions in matched six-road imitation runs without
+  changing observation width, actor capacity or the simulator interface.
+
 - Keep every original draw while comparing extra six-road practice with
   four additional roads at the same 300-example batch size.
 

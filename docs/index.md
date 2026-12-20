@@ -4,6 +4,7 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Reading the next turn:** [expressing each gate direction relative to the previous one](research/gate-turns.md) raised strict training finishes from 14/18 to 15/18 but reduced development finishes without rescue from 17/30 to 14/30. No seed passed both checks.
 - **Keeping every original draw:** [adding 60 examples from four more roads](research/expanded-dose.md) instead of 60 more from the original six raised strict development finishes from 13/30 to 15/30, but rescue events rose from 10 to 18. Only seed 283 gained coverage while preserving every original strict finish.
 - **More practice roads, less transfer:** [four new demonstration roads](research/expanded-teachers.md) supplied 19,871 examples. With the same total training draws, [ten-road students](research/expanded-student.md) improved from 3/12 to 8/12 strict finishes on the additions but fell from 17/30 to 12/30 on development roads. All three seeds lost coverage there.
 - **Training after kart contact:** [six PPO fits on eight shared races](research/contact-rehearsal.md) were tested on 12 later impacts in two different traffic orders. Only one seed–order combination beat both controls, and one of its gains over the parent was just 1.71 mm. No seed passed both orders.

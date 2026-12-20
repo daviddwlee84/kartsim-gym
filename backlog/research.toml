@@ -935,6 +935,16 @@ learning=5
 cost=2
 gate='Freeze all three R15 Sixteen actors and eight added sources. Keep every official start. Require stock replay and no rescue for labels, selecting the lowest eligible seed per road. Require at least two additional roads before training. Exclude the entire 16-road lineage from transfer scoring.'
 
+[ideas.gate-turns]
+title='Represent upcoming gate directions relative to the preceding gate'
+lane='local'
+after=['expanded-dose']
+impact=5
+feasibility=5
+learning=5
+cost=3
+gate='Keep the first gate direction and re-express each subsequent horizontal normal in the previous gate frame, with identity fallback for a near-zero predecessor. Keep 82 inputs, original six trajectories, R28 initialization, draws and optimizer budget. Fit normalization only on the training states. Require net strict development gains and no paired strict training-road losses for every seed 281–283.'
+
 [ideas.expanded-dose]
 title='Preserve all original practice when adding four roads'
 lane='local'
@@ -2403,3 +2413,9 @@ id='expanded-dose'
 result='mixed'
 page='expanded-dose'
 finding='With all 240 original draws retained, using 60 extra draws from four new roads rather than the original six raised strict development finishes from 13/30 to 15/30. Rescue events rose from 10 to 18. Only seed 283 passed both transfer and retention.'
+
+[[evidence]]
+id='gate-turns'
+result='negative'
+page='gate-turns'
+finding='Adjacent gate directions improved strict source coverage from 14/18 to 15/18 but reduced strict development finishes from 17/30 to 14/30. The four losses came from China R02 reverse and Mine R02. No seed passed.'
