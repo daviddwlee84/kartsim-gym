@@ -298,6 +298,22 @@ source-scale *ARGS:
 fall-report *ARGS:
     uv run --extra torch python scripts/fall_report.py {{ARGS}}
 
+# Verify a paired PPO update with identical rollout statistics.
+rescue-smoke *ARGS:
+    uv run --extra torch python scripts/rescue_smoke.py {{ARGS}}
+
+# Check whether a training rescue signal agrees with actual simulator events.
+rescue-signal *ARGS:
+    uv run --extra torch python scripts/rescue_signal.py {{ARGS}}
+
+# Check for automatic rescues under changing delay and steering interventions.
+recovery-rescues *ARGS:
+    uv run --extra torch python scripts/recovery_rescues.py {{ARGS}}
+
+# Verify natural passes from training races before evaluating substitutions.
+pass-demonstrations *ARGS:
+    uv run --extra torch python scripts/pass_demonstrations.py {{ARGS}}
+
 # Audit automatic rescue counts on all R15 model-held-out directions.
 rescue-coverage *ARGS:
     uv run --extra torch python scripts/rescue_coverage.py {{ARGS}}

@@ -6,8 +6,9 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 | ID | State | Score (adjustment) | Lane | Hypothesis or task | Advance only if |
 |---|---|---:|---|---|---|
-| `pass-demonstrations` | ready | 14.5 (+2) | local | Replay naturally successful passes as positive controls before testing driver substitutions | On separate training races, verify a natural positive in each slot, matched yield negatives and exact prefix recovery. Never use selected positives to estimate pass rates. |
-| `rescue-incentive` | ready | 8.0 (+3) | colab | Test a rescue penalty against unchanged PPO on matched training roads | Verify a training-only rescue signal against simulator counters first. Improve strict coverage across seeds without losing standard coverage or the weakest fold. |
+| `pass-geometry` | ready | 11.0 (+1) | local | Explain slot asymmetry using pre-cut relative motion on training-only passes | Evaluate a frozen opportunity definition on separate training races and reproduce positive and yield controls in both slots. |
+| `rescue-incentive` | ready | 11.0 (+6) | colab | Test a rescue penalty against unchanged PPO on matched training roads | Verify a training-only rescue signal against simulator counters first. Improve strict coverage across seeds without losing standard coverage or the weakest fold. |
+| `contact-branches` | ready | 10.33 (+2) | local | Check live versus fixed feedback after a matched wall impact, counting rescues on failures too | Confirm actual wall contact and shared histories, retain non-triggers and report rescue-free finishes by donor outcome and kart. |
 | `distill` | ready | 4.75 (+0) | colab | Distill complementary teachers into one driver | One deployable student beats the best teacher on new development folds. |
 | `camera` | ready | 4.0 (+0) | colab | Use verified recoveries as camera imitation targets | Keep clean camera finishes and recover under effective perturbations across seeds. |
 | `reserve` | review | 3.0 (+0) | review | Independent review of the final road reserve | Independent layout review and support audit; no silent denominator reductions. |
@@ -18,6 +19,9 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [rescue-signal](rescue-signal.md) (pass): The stock cost is already 2.5 m. All 100 extra charges matched direct counter changes across 65,536 paired JS decisions. Three events changed a PPO update, not yet a coverage result. Priority: rescue-incentive +3.
+- [pass-demonstrations](pass-demonstrations.md) (negative): Two independent slot 0 training histories supplied natural positives and matched negative yields. Slot 1 had no clean pass across 21 eligible cuts; do not substitute drivers yet. Priority: pass-geometry +1.
+- [recovery-rescues](recovery-rescues.md) (pass): All 18 donors and 77 completed live forks reproduced without rescues. Live success was 72/72 with successful donors but 5/18 after failed donors; the 13 live DNFs were not traced. Priority: contact-branches +2.
 - [rescue-coverage](rescue-coverage.md) (pass): All 142 finishes reproduced, but the original direction-count advantage reversed from 68 vs 74 to 64 vs 62 without automatic rescues. Only seed 153 cleared the strict driving rule. Priority: rescue-incentive +3.
 - [pass-feasibility](pass-feasibility.md) (negative): Twelve steering interventions and three controls on eight training windows produced one convertible setup in slot 1 and none in slot 0. Four pulse successes shared the same prefix. Priority: pass-demonstrations +2.
 - [vote-trace](vote-trace.md) (negative): Six matched controls reproduced. An eight-decision handoff changed completion only on Mine R04 and cost the parent its finish. No failed run was rescued.

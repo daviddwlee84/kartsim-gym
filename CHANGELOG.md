@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Audit delayed steering recovery for automatic rescues, verify rescue charges
+  in an isolated JS training worker and replay natural passing controls.
+
 - Audit paired eight- and sixteen-road finish coverage without automatic rescues,
   and test short steering interventions on training-only passing setups.
 
