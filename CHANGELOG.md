@@ -6,6 +6,8 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Audit missing training-road demonstrations, compare equal-budget student
+  continuations and check when camera drivers depart from their clean baseline.
 - Verify rescue-free demonstrations, compare single- and multi-teacher state
   imitation and measure camera-only recovery after a held-out steering override.
 

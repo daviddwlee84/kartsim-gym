@@ -4,6 +4,10 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Adding a sixth demonstration road:** [none of three students](research/gap-student.md) finished `village_R03` after training on its new example. Both arms finished 15/24 standard starts, but zero-rescue finishes fell from 15 to 14 because one student needed help on `forest_R05`.
+- **Imitation versus driving:** [mean KL fell from 0.21458 to 0.07456](research/gap-fit.md), yet extended students still disagreed with the teacher on 7,634 of 11,517 full commands. These are three comparisons on one trajectory, not independent roads.
+- **Source coverage:** [six more teachers](research/teacher-gaps.md) supplied one strict `village_R03` demonstration in 18 starts. The bank now spans six of eight training roads. The [paired student test](research/gap-student.md) checks each old road separately.
+- **Camera retention:** [all four fine-tunes](research/camera-preservation.md) changed a clean command at decision 6 or 11, before the scheduled intervention at 216. The first difference alone does not explain the failure.
 - **Steering agreement:** [the ranking reversed with the reference](research/source-agreement.md). Single students missed 4.22% vs 15.60% of Eight 141 steering choices. On the full bank, multi students missed 14.12% vs 21.15% for single, without improving autonomous development coverage.
 - **State distillation:** [single- and multi-teacher students](research/source-distill.md) each finished 15/30 development starts without a rescue. The best student tied the best teacher at 6/10. On the eight source roads the strict counts were 14/24 versus 12/24.
 - **Clean rehearsal:** [replacing half the recovery examples with ordinary Expert driving](research/camera-retention.md) did not preserve the clean M1 finish. Both recipes finished 0/2 clean starts. Four of ten steering windows were no-ops; no side was effective for all five policies.

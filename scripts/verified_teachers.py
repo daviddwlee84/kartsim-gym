@@ -27,11 +27,11 @@ TEACHERS = ("eight-141", "eight-142", "eight-143")
 LIMIT = 200
 
 
-def inventory(rows):
+def inventory(rows, teachers=TEACHERS, tracks=BASE):
     keys = {(r["model"], r["track"]) for r in rows}
-    if len(rows) != len(keys) or keys != set(product(TEACHERS, BASE)):
+    if len(rows) != len(keys) or keys != set(product(teachers, tracks)):
         raise ValueError("incomplete or duplicate teacher grid")
-    eligible = {t: [] for t in BASE}
+    eligible = {t: [] for t in tracks}
     for r in rows:
         if r["status"] != "evaluated" or type(r["rescues"]) is not int or r["rescues"] < 0:
             raise ValueError("invalid observation")
@@ -62,33 +62,10 @@ def replay(roads, track, commands, row):
 
 
 @torch.inference_mode()
-def run(out: Path):
-    torch.set_num_threads(1)
-    out = out.resolve()
-    if out.parent != RUNS or not out.name.startswith("verified-teachers"):
-        raise ValueError("use a fresh runs/verified-teachers* directory")
-    roads, groups, _, hashes = panel(RUNS / "fold-screen-a", RUNS / "fold-drive-a")
-    if set(hashes) != set(BASE) or groups.keys() & hashes.keys() or evaluate.EVAL_SEED != 999:
-        raise ValueError("source split mismatch")
-    actors, paths = inputs(RUNS, hashes[BASE[0]])
-    weights = {m: actors[m]["sha256"] for m in TEACHERS}
-    out.mkdir(exist_ok=False)
-    ws = build(out, hashes, roads=roads)
-    plan = freeze(
-        out / "plan.json",
-        {
-            "pin": KARTSIM_COMMIT,
-            "tracks": hashes,
-            "teachers": weights,
-            "profiles": PROFILES,
-            "seed": 999,
-            "kart": 0,
-            "cpu_limit": LIMIT,
-            "rule": "one greedy run per source and actor, admit every exact zero-rescue finish only",
-        },
-    )
+def collect_grid(roads, ws, out, paths, weights, tracks, limit):
+    """Drive a registered grid and label only stock-replayed rescue-free finishes."""
     rows = []
-    for name in TEACHERS:
+    for name in weights:
         net = Policy().eval()
         net.load_state_dict(
             torch.load(
@@ -100,8 +77,8 @@ def run(out: Path):
         )
         if not all(torch.isfinite(v).all() for v in net.state_dict().values()):
             raise ValueError("invalid actor")
-        for track in BASE:
-            row, packets = control(ws, track, name, net.as_policy(True), start_limit=LIMIT - 15)
+        for track in tracks:
+            row, packets = control(ws, track, name, net.as_policy(True), start_limit=limit - 15)
             logs = (ws.client / "counts.jsonl").read_text().splitlines()
             if len(logs) != len(rows) + 1:
                 raise ValueError("missing or repeated rescue log")
@@ -128,6 +105,36 @@ def run(out: Path):
                     row["demo_sha256"] = file_sha256(dest)
             rows.append(row)
         print(name, len(rows), cpu_seconds(), flush=True)
+    return rows
+
+
+@torch.inference_mode()
+def run(out: Path):
+    torch.set_num_threads(1)
+    out = out.resolve()
+    if out.parent != RUNS or not out.name.startswith("verified-teachers"):
+        raise ValueError("use a fresh runs/verified-teachers* directory")
+    roads, groups, _, hashes = panel(RUNS / "fold-screen-a", RUNS / "fold-drive-a")
+    if set(hashes) != set(BASE) or groups.keys() & hashes.keys() or evaluate.EVAL_SEED != 999:
+        raise ValueError("source split mismatch")
+    actors, paths = inputs(RUNS, hashes[BASE[0]])
+    weights = {m: actors[m]["sha256"] for m in TEACHERS}
+    out.mkdir(exist_ok=False)
+    ws = build(out, hashes, roads=roads)
+    plan = freeze(
+        out / "plan.json",
+        {
+            "pin": KARTSIM_COMMIT,
+            "tracks": hashes,
+            "teachers": weights,
+            "profiles": PROFILES,
+            "seed": 999,
+            "kart": 0,
+            "cpu_limit": LIMIT,
+            "rule": "one greedy run per source and actor, admit every exact zero-rescue finish only",
+        },
+    )
+    rows = collect_grid(roads, ws, out, paths, weights, BASE, LIMIT)
     eligible = inventory(rows)
     if cpu_seconds() >= LIMIT:
         raise RuntimeError("teacher collection budget exceeded")
