@@ -185,6 +185,7 @@ nav = [
       { "More Sixteen demonstrations" = "research/expanded-teachers.md" },
       { "Six or ten training roads?" = "research/expanded-student.md" },
       { "Keep all original practice draws" = "research/expanded-dose.md" },
+      { "Adjacent gate directions" = "research/gate-turns.md" },
       { "Fitting a new trajectory" = "research/gap-fit.md" },
       { "Adding one source road" = "research/gap-student.md" },
       { "When camera commands change" = "research/camera-preservation.md" },
