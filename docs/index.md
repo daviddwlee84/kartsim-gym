@@ -4,6 +4,7 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **When warning earlier helps:** [adjusting the warning odds](research/wall-prior-control.md) gave four timely alarms, one early alarm and 13 misses. Assisted strict finishes rose to 15/18 versus 14/18 unassisted. All three `village_R03` alarms were timely, but only the same single student finished.
 - **Live wall warnings:** [all 18 first alarms](research/live-wall-trigger.md) came too early for the 512 ms horizon. Predictive assistance gained one rescue-free finish on `village_R03` but lost two on `village_R04`. The student-only baseline finished strictly in 14/18 starts versus 13/18 with assistance.
 - **Before the first wall flag:** [one of 45 bounded handoffs](research/pre-wall-handoffs.md) led to a rescue-free finish. The student resumed before the flag and drove the remaining 4,016 decisions. No timing worked for two seeds, and the trigger depended on a recorded future event.
 - **Does one teacher command help?** [Replaying 18 student histories](research/teacher-action-forks.md) found one avoided rescue after a wall-flagged disagreement and no new finishes. That student finished 1.984 s faster despite advancing less in the first 3.072 s. The original rescue was 92.8 s after the cut.

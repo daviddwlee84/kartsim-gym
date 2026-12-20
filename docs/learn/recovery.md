@@ -89,6 +89,8 @@ In the [paired time audit](../research/recovery-time-cost.md), why do only 11 of
 
 After [first contact with another kart](../research/pack-contact-feedback.md), live control reduces total impacts but advances farther on only two grids. What do identical traffic commands hold fixed? Why can trajectories still differ? Compare the two visibility modes without collisions before attributing their difference to contact.
 
+After [correcting the warning odds](../research/wall-prior-control.md), can a fixed threshold trigger on time if an earlier score equals the highest score in the final 16 decisions? Explain why changing the class prior cannot reverse their order.
+
 In the [live warning study](../research/live-wall-trigger.md), why score the alert against the unmodified student's wall time rather than the assisted run's wall time? How could an accurate alarm still lead to a worse race?
 
 In the [pre-wall handoff study](../research/pre-wall-handoffs.md), what information would a live driver need to intervene before the first wall flag? Why is finishing after a short handoff different from both an autonomous finish and a full teacher takeover?

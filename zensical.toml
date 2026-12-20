@@ -145,6 +145,7 @@ nav = [
       { "One command or a takeover?" = "research/teacher-action-forks.md" },
       { "Before the first wall flag" = "research/pre-wall-handoffs.md" },
       { "Live wall warnings" = "research/live-wall-trigger.md" },
+      { "Correcting wall warning odds" = "research/wall-prior-control.md" },
       { "Adaptation without anchoring" = "research/adapt-transfer.md" },
       { "A rival closing from behind" = "research/lead-defence.md" },
       { "One through eight karts" = "research/grid-sweep.md" },

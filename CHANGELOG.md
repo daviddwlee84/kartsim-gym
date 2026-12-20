@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Adjust frozen wall-warning scores using training prevalence and check
+  whether a fixed first-crossing threshold could warn in time.
+
 - Train wall-warning detectors on separate source histories and compare
   one live predictive handoff with reactive assistance and no intervention.
 
