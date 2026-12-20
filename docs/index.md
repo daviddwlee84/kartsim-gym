@@ -4,6 +4,8 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Teacher takeover:** [Sixteen 151 finished 3/12 student-driven prefixes](research/student-recovery-coverage.md) without rescue, yielding 7,642 verified suffix examples. The three students still finished 0/3 on their own.
+- **Who slowed first?** [Among 180 transfer pairs](research/transfer-interruptions.md), the rival first crossed the low-progress threshold in 69/116 Visible and 70/118 Masked interruptions. The first flag does not identify who caused the slowdown.
 - **Holding a lead across rivals:** [replaying 180 pairs](research/transfer-lead.md) recovered nine held leads with peer inputs and eight without. Six in each mode included a motion interruption. Only one versus zero remained uninterrupted and contact-free. No rival/slot cell passed the original gate.
 - **Partial auxiliary gradients:** [quarter-weight training](research/auxiliary-weight.md) lowered target KL in every pair, but neither arm finished `village_R03` (0/3 each). Both scored 14/15 strict on the other five roads, with a gain on `forest_R05` and a loss on `forest_R02` in different seeds.
 - **Fixed target exposure:** [removing the other five roads’ gradients](research/matched-target-dose.md) improved imitation on `village_R03` in all three pairs. Strict target finishes rose from 0/3 to 1/3, but the other roads went from 14/15 to 1/15. These are fresh fits, not forgetting after fine-tuning.
