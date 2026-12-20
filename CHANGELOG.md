@@ -6,6 +6,10 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Record and verify a shared eight-seat Village Highway race and watch it
+  in the local 3D spectator with camera switching and the key HUD.
+- Audit paired race-time changes after input holds separately from coverage.
+
 - Compare input hold durations on matched development directions and test
   absolute following gains on disjoint training-rival histories.
 

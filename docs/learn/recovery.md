@@ -84,3 +84,5 @@ In the [input-hold comparison](../research/transfer-feedback.md), why compare li
 In the [held-input replication](../research/feedback-replication.md), why separate a driver that finishes late from a frozen action sequence that ends before the simulator terminates?
 
 When [the hold doubles from 256 to 512 ms](../research/feedback-duration.md), why compare the same changed student–road pairs as well as the full panel?
+
+In the [paired time audit](../research/recovery-time-cost.md), why do only 11 of 24 matched cases contribute a finish-time difference? How could measuring only those races hide a loss of coverage?

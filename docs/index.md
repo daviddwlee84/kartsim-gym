@@ -4,6 +4,9 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Watch eight AI drivers on Village Highway:** [record and watch a local 3D replay](research/pack-replay.md) from a single shared race. All eight finished without rescue in 102.528–106.992 s, with 261 pair-contact ticks and 67 draft bursts. Switch cars and inspect their inputs.
+- **Time cost of longer input holds:** [11 of 24 matched cases](research/recovery-time-cost.md) finished strictly at both durations. The median race took 0.432 s longer at 512 ms than at 256 ms. This does not measure the time to regain control.
+
 - **Longer input holds:** [doubling the hold from 256 to 512 ms](research/feedback-duration.md) reduced on-time strict live finishes from 8/24 to 4/24 on matched cases. Both durations reached 12/24 eventually, but not on identical roads. Only two of three seeds passed the longer-hold gate.
 - **Following on different approaches:** [six histories excluded from R35](research/absolute-following.md) gave identical following outcomes with and without peer inputs. After the rival intervention both scored 0/9 in slot 0 and 2/9 in slot 1. The earlier relative advantage did not repeat.
 - **Feedback replicated:** [both remaining students](research/feedback-replication.md) finished 3/9 changed holds without rescue by the original deadline versus 0/9 for frozen commands. Each reached 5/9 eventually. Three frozen tapes ended before termination. These are the same ten development directions, not a sealed test.
@@ -11,7 +14,6 @@
 - **Feedback beyond training:** [holding the last command for 256 ms](research/transfer-feedback.md) changed inputs on six of ten development directions. Live feedback finished 2/6 without rescue by the original deadline versus 0/6 on frozen commands. Both gains came from one fold. Three holds changed nothing and one start ended too early.
 - **Matching recovery examples by progress:** [keeping the same 500 m bands](research/progress-matched-suffix.md) restored 3,669 missing early draws for seed 282. Both arms still scored 0/3 strict on `village_R03`; other-road coverage was 15/15 versus 14/15.
 - **Following across rivals:** [the same weights with and without peer inputs](research/transfer-following.md) qualified in 48/180 and 46/180 windows. Only four pairs differed. Two of six rival/slot cells passed the following test; none passed the clean-pass test. This is not evidence of cooperation.
-- **Eight AI drivers on Village Highway:** [what is simulated and what can be watched](research/pack.md#can-i-watch-all-eight-drivers-together). The eight-car Expert grid finished in 102.528–106.992 s with collisions and slipstream enabled. The shared-world 3D export is not yet available.
 - **Missing early examples:** [replaying the exact training draws](research/suffix-coverage.md) found no target examples below 2,000 m for the 282 suffix arm, versus 3,669 for ordinary rehearsal. Equal sample counts did not mean equal coverage.
 - **Contact and low progress:** [replaying 180 matched approaches](research/transfer-motion-timing.md) showed no new contact in 93 of 116 Visible and 93 of 118 Masked interrupted branches. Timing does not establish cause.
 - **Driving after recovery imitation:** [replacing the ordinary target examples with other students’ recovery suffixes](research/suffix-imitation.md) produced one assisted target finish. Strict target finishes stayed at 0/3 in both arms, while the other five roads fell from 15/15 to 13/15. No teacher took over during evaluation.
