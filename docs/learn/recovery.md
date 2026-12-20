@@ -79,6 +79,8 @@ Contrast [acting before a reset](../research/desert-approach.md) with [acting af
 
 The [same student](../research/student-recovery-coverage.md) can yield a failed early handoff and a successful later one. Why is elapsed time not a measure of recoverability?
 
+In the [second road panel](../research/wall-response-replication.md), both interventions share one Live control. Why can the Live strict count still differ between the two comparisons? What is held out from the student but not from the researchers?
+
 When [masking only the wall flag](../research/wall-flag-ablation.md), why compare both proposals on the same live state? How can two tapes differ long after the mask is removed?
 
 In the [first-wall comparison](../research/transfer-wall-response.md), both arms use the same student after the hold. What does a Live-only strict finish tell us about response timing? Why does it not isolate the wall feature itself?

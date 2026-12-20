@@ -4,6 +4,8 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **How much does the road mix matter?** [Nine frozen drivers on two panels](research/panel-shift.md) showed lower strict totals on the second panel in all three families. Removing fold 1 reversed both PPO comparisons, while Student still fell from 11/24 to 6/24.
+- **A second development panel:** [the same frozen students](research/wall-response-replication.md) finished without rescue in 6/30 starts versus 17/30 on the first panel. Five of the six finishes came from two directions. No seed passed either wall-response test. Neither panel was a sealed evaluation.
 - **What the wall flag contributes:** [hiding only `wall_contact`](research/wall-flag-ablation.md) changed commands in 22 of 28 eligible starts. Two rescue-free finishes became `noProgress`: one after a drift change and one after an acceleration change. Only one of three seeds passed both the finish and rescue criteria.
 - **After wall contact on development roads:** [immediate student control](research/transfer-wall-response.md) gave 14/27 rescue-free finishes versus 12/27 after holding the previous command for 256 ms. Two seeds benefited and one tied. Neither arm used a teacher.
 - **One changed command:** [returning to nearest-first immediately](research/peer-first-action.md) reproduced the focal impact count in 12/12 windows, but only 10/12 matched the progress class of sustained reversal. Two matches were no-ops. Both exceptions became ties against the original driver.
