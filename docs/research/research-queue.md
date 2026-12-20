@@ -6,9 +6,9 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 | ID | State | Score (adjustment) | Lane | Hypothesis or task | Advance only if |
 |---|---|---:|---|---|---|
-| `matched-target-dose` | ready | 17.0 (+2) | local | Separate extra target practice from interference by other source gradients | Match all 40 target draws per update, normalization, seeds and optimizer steps. Compare target loss alone against identical target loss plus the five auxiliary road losses with unchanged target weighting. Report strict target outcomes and retention separately. |
-| `peer-contact-tail` | ready | 14.0 (+2) | local | Check whether peer visibility reduces contacts beyond one outlier on existing transfer histories | Keep the original per-rival and per-slot clean gate. Account for every paired contact tick, any-contact rate, interruptions and held lead; report sensitivity to each distinct prefix without removing any from primary totals. |
+| `auxiliary-weight` | ready | 17.0 (+2) | local | Test partial auxiliary gradients at the same target exposure | Fix auxiliary gradients at one quarter of the original weight, keeping all target draws and weights unchanged. Require a strict Village R03 gain and no lost strict source direction versus the mixed control for each seed. Do not select a ratio after scoring. |
 | `camera-anchor` | ready | 5.67 (+0) | colab | Preserve M1 commands on training-only histories during recovery updates | Use separate training histories, never fit evaluation prefixes. Require strict clean finishes and paired recovery gains on fresh effective interventions. |
+| `transfer-lead` | ready | 5.25 (+1) | local | Recover held lead and crossing separately from the original transfer histories | Reproduce every archived transfer prefix and both branch scores before measuring held lead. Keep all 180 pairs, including interruptions, and the original rival/slot gate. Do not infer lead from a clean-pass failure. |
 | `lineage-review-packet` | review | 6.67 (+0) | review | Prepare independent review evidence for the recorded source and inspection history | Require independent attestation of provenance and prior exposure. Mark undocumented history unresolved; do not open reserve layouts or clear the separate reserve gate. |
 | `reserve` | review | 3.0 (+0) | review | Independent review of the final road reserve | Independent layout review and support audit; no silent denominator reductions. |
 | `fork` | needs stall:pass | 12.5 (+0) | local | Trace the earliest loss of control before clustered DNFs | A short intervention rescues a matched prefix in multiple policies. |
@@ -18,6 +18,8 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [matched-target-dose](matched-target-dose.md) (mixed): Removing auxiliary gradients at fixed target exposure lowered target KL in all three pairs. Strict Village R03 finishes rose from 0/3 to 1/3, but the other five roads fell from 14/15 to 1/15. Keep the mixed reference. Priority: auxiliary-weight +2.
+- [peer-contact-tail](peer-contact-tail.md) (negative): Visible saved two contact ticks across 180 paired branches and one to three ticks under every prefix omission. Five of six differences came from seed 162. No rival/slot cell passed. Held lead alone was not recorded. Priority: transfer-lead +1.
 - [width-transfer](width-transfer.md) (mixed): On ten model-held-out development directions, strict finishes were 17/30 at 256 and 16/30 at 512. Standard counts tied at 18/30. Only seed 281 gained without losing any paired strict finish.
 - [desert-approach](desert-approach.md) (negative): All 12 steering pulses triggered before rescue and changed the trajectory. No arm cleared 2,850 m before a rescue. Do not train from these interventions.
 - [pass-spacing](pass-spacing.md) (pass): On the original training rival, Visible gained two clean passes but not more crossings. Total contact ticks fell 26 to 15 while contact incidence rose 14 to 15 branches. Not a transfer result. Priority: peer-contact-tail +2.

@@ -80,3 +80,5 @@ The [opening swaps](../research/button-window.md) changed commands without chang
 The [six-source width comparison](../research/source-width.md) holds the training examples fixed. How do parameter count, optimizer updates and CPU time differ as notions of budget?
 
 In the [single-road comparison](../research/target-only-fit.md), the total budget stays constant but the target gets more updates per example. Why does this limit what we can conclude about interference?
+
+In the [fixed exposure test](../research/matched-target-dose.md), why multiply the mean loss on 40 target examples by 40/240? Compare the target gradients at identical logits, then consider what happens to the optimizer state after one update.
