@@ -935,6 +935,16 @@ learning=5
 cost=3
 gate='Freeze training-only rival and delay grid before driving. Require a replayed clean pass in both slots on distinct histories before training adapters; report all non-triggers and interruptions.'
 
+[ideas.student-recovery-coverage]
+title='Test whether the source teacher can recover from student-driven states'
+lane='local'
+after=['auxiliary-weight']
+impact=5
+feasibility=4
+learning=5
+cost=3
+gate='Freeze source-only student prefixes and take over with the verified teacher. Require exact prefix matching, an autonomous teacher baseline and verified zero-rescue teacher completions before admitting recovery labels. Never count a handoff as a student finish.'
+
 [ideas.auxiliary-weight]
 title='Test partial auxiliary gradients at the same target exposure'
 lane='local'
@@ -954,6 +964,16 @@ feasibility=5
 learning=5
 cost=2
 gate='Match all 40 target draws per update, normalization, seeds and optimizer steps. Compare target loss alone against identical target loss plus the five auxiliary road losses with unchanged target weighting. Report strict target outcomes and retention separately.'
+
+[ideas.transfer-interruptions]
+title='Identify which driver interrupts transfer approaches before and during a held lead'
+lane='local'
+after=['transfer-lead']
+impact=4
+feasibility=5
+learning=4
+cost=2
+gate='Bind the complete replay and reproduce all cell counts before attributing the first interruption by car, including ties. Retain all 180 pairs and report the held-lead subset without changing the original clean gate.'
 
 [ideas.transfer-lead]
 title='Recover held lead and crossing separately from the original transfer histories'
@@ -1705,3 +1725,17 @@ result='mixed'
 page='matched-target-dose'
 finding='Removing auxiliary gradients at fixed target exposure lowered target KL in all three pairs. Strict Village R03 finishes rose from 0/3 to 1/3, but the other five roads fell from 14/15 to 1/15. Keep the mixed reference.'
 adjust={auxiliary-weight=2}
+
+[[evidence]]
+id='auxiliary-weight'
+result='negative'
+page='auxiliary-weight'
+finding='Quarter-weight auxiliaries improved target imitation but all six target starts ended in noProgress. Both arms scored 14/15 strict on the other roads; 281 gained Forest R05 and 282 lost Forest R02. Stop the weight sweep.'
+adjust={student-recovery-coverage=2}
+
+[[evidence]]
+id='transfer-lead'
+result='negative'
+page='transfer-lead'
+finding='All 60 prefixes and 360 branch scores reproduced. Visible and Masked held leads in 9 and 8 of 180 windows, six interrupted in each mode. Clean passes were 1 vs 0; no rival/slot cell passed.'
+adjust={transfer-interruptions=1}

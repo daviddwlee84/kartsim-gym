@@ -50,15 +50,15 @@ def matched_indices(lengths, seed, expected):
     return idx
 
 
-def fit_pair(x, y, idx, seed, baseline, path):
+def fit_pair(x, y, idx, seed, baseline, path, *, arms=ARMS, loss_fn=objective):
     torch.manual_seed(seed)
     mixed = Policy(hidden=WIDTH)
     mixed.update_norm(x)
     isolated = copy.deepcopy(mixed)
-    for arm, net in zip(ARMS, (mixed, isolated), strict=True):
+    for arm, net in zip(arms, (mixed, isolated), strict=True):
         optimizer = torch.optim.Adam(net.actor.parameters(), lr=LR)
         for batch in idx:
-            loss = objective(net.actor(net.norm(x[batch])), y[batch], arm)
+            loss = loss_fn(net.actor(net.norm(x[batch])), y[batch], arm)
             if not torch.isfinite(loss):
                 raise ValueError("invalid loss")
             optimizer.zero_grad(set_to_none=True)
@@ -73,12 +73,12 @@ def fit_pair(x, y, idx, seed, baseline, path):
     return file_sha256(path)
 
 
-def summarize(rows):
-    names = [f"{a}-{s}" for s in SEEDS for a in ARMS]
+def summarize(rows, arms=ARMS):
+    names = [f"{a}-{s}" for s in SEEDS for a in arms]
     scores = counts(rows, names, SOURCES)
     pairs = {}
     for seed in SEEDS:
-        a, b = [set(scores[f"{arm}-{seed}"]["strict"]) for arm in ARMS]
+        a, b = [set(scores[f"{arm}-{seed}"]["strict"]) for arm in arms]
         pairs[seed] = {
             "target": [TARGET in a, TARGET in b],
             "other_strict": [len(a - {TARGET}), len(b - {TARGET})],
@@ -94,11 +94,11 @@ def summarize(rows):
 
 
 @torch.inference_mode()
-def score(out, roads, ws, demo, exports, previous):
+def score(out, roads, ws, demo, exports, previous, *, arms=ARMS, limit=LIMIT):
     rows, fits = [], {}
     x, y = demo
     for seed in SEEDS:
-        for arm in ARMS:
+        for arm in arms:
             name = f"{arm}-{seed}"
             root = RUNS / "source-width-r28" if arm == "w256" else out
             net = load(root / f"{name}.pt", exports[name])
@@ -107,7 +107,7 @@ def score(out, roads, ws, demo, exports, previous):
                 raise ValueError("R28 target fit changed")
             act = net.as_policy(True)
             for track in SOURCES:
-                if cpu_seconds() >= LIMIT - 15:
+                if cpu_seconds() >= limit - 15:
                     raise RuntimeError("budget exhausted; no partial scores")
                 race = evaluate.race(act, ws, track, EnvConfig(), engine="js")
                 logs = (ws.client / "counts.jsonl").read_text().splitlines()
@@ -137,7 +137,7 @@ def score(out, roads, ws, demo, exports, previous):
                 if arm == "w256" and row not in previous["rows"]:
                     raise ValueError("R28 mixed control mismatch")
                 rows.append(row)
-    return {"rows": rows, "fits": fits, **summarize(rows)}
+    return {"rows": rows, "fits": fits, **summarize(rows, arms)}
 
 
 def run(out: Path):
