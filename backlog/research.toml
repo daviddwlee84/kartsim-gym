@@ -795,6 +795,16 @@ learning=5
 cost=2
 gate='Use a fresh training-only grid and identical base histories. Report unconditional paired crossing and held lead, including all interruptions; retain the original clean-pass endpoint.'
 
+[ideas.kart-consistency]
+title='Check whether a single actor retains the same directions across all three karts'
+lane='local'
+after=['kart-diversity']
+impact=5
+feasibility=5
+learning=4
+cost=2
+gate='Recount every frozen kart-direction cell, separate strict intersection from union and report paired changes by seed without choosing another checkpoint.'
+
 [[evidence]]
 id='first'
 result='pass'
@@ -1271,3 +1281,22 @@ result='negative'
 page='pass-gap'
 finding='The projection selected only two of 23 training histories and missed every clean adapter pass. Of 34 jointly moving pairs, 16 missed crossing in both modes and 12 crossed but failed to hold the lead in both.'
 adjust={pass-milestones=1}
+
+[[evidence]]
+id='pass-milestones'
+result='negative'
+page='pass-milestones'
+finding='On 14 fresh training histories, all 12 crossings were shared in 42 pairs. Visible held a lead twice vs three times masked and converted 0 vs 1 cleanly. No evidence of a visibility advantage.'
+
+[[evidence]]
+id='kart-diversity'
+result='negative'
+page='kart-diversity'
+finding='Mixed training changed held-out strict finishes from 26/90 to 25/90 despite standard finishes rising from 30/90 to 32/90. Kart 83 gained two strict finishes and 1398 lost three. Only seed 242 passed.'
+adjust={kart-consistency=2}
+
+[[evidence]]
+id='kart-consistency'
+result='pass'
+page='kart-consistency'
+finding='All 315 archived starts reconciled. The three-kart strict intersection rose from 6 to 8 of 45 seed-direction cells, the union fell from 19 to 18, and the two held-out kart intersection stayed at 9. This passes the audit, not the training gate.'

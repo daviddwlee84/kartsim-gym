@@ -298,6 +298,22 @@ source-scale *ARGS:
 fall-report *ARGS:
     uv run --extra torch python scripts/fall_report.py {{ARGS}}
 
+# Recount each frozen actor's rescue-free intersection and union across karts.
+kart-consistency *ARGS:
+    uv run --extra torch python scripts/kart_consistency.py {{ARGS}}
+
+# Train matched practice-only and mixed-kart continuations.
+kart-diversity *ARGS:
+    uv run --extra torch python scripts/kart_diversity.py {{ARGS}}
+
+# Check held-out kart performance against exact rescue counts.
+kart-diversity-score *ARGS:
+    uv run --extra torch python scripts/kart_diversity_score.py {{ARGS}}
+
+# Separate crossing and held-lead effects on fresh training-only approaches.
+pass-milestones *ARGS:
+    uv run --extra torch python scripts/pass_milestones.py {{ARGS}}
+
 # Check the recurring zero-rescue changes on two different stock karts.
 strict-stability *ARGS:
     uv run --extra torch python scripts/strict_stability.py {{ARGS}}

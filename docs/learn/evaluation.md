@@ -80,3 +80,9 @@ In the [non-training rival test](../research/same-base-transfer.md), why require
 Why is [a gain in all three seeds](../research/strict-retention.md) different from a finish shared by all three? In the [interruption audit](../research/pass-interruptions.md), why would dropping the interrupted branches change the question?
 
 Can [nine finishes in nine starts](../research/strict-stability.md) coexist with a failed transfer criterion? Compare the difference between outcomes and paired effects to the difference between a [pre-cut prediction and a completed pass](../research/pass-gap.md).
+
+[Paired passing milestones](../research/pass-milestones.md) can reveal whether a driver closes the gap or holds a lead. Why measure both over all branches, including interruptions?
+
+In [mixed-kart training](../research/kart-diversity.md), which quantities must stay fixed to separate vehicle diversity from additional road exposure? Why report the practice kart separately?
+
+Why can a [three-kart intersection](../research/kart-consistency.md) grow while the union shrinks? Compare seed 243 before pooling any training seeds.

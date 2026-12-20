@@ -6,8 +6,6 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 | ID | State | Score (adjustment) | Lane | Hypothesis or task | Advance only if |
 |---|---|---:|---|---|---|
-| `pass-milestones` | ready | 11.5 (+1) | local | Test whether peer features improve crossing and lead retention separately | Use a fresh training-only grid and identical base histories. Report unconditional paired crossing and held lead, including all interruptions; retain the original clean-pass endpoint. |
-| `kart-diversity` | ready | 7.0 (+2) | colab | Compare multi-kart and practice-only continuations at fixed road exposure | Predeclare disjoint training and test kart profiles, confirm actual vehicle identities, and improve zero-rescue coverage on unseen profiles without losing practice coverage across matched seeds. |
 | `distill` | ready | 4.75 (+0) | colab | Distill complementary teachers into one driver | One deployable student beats the best teacher on new development folds. |
 | `camera` | ready | 4.0 (+0) | colab | Use verified recoveries as camera imitation targets | Keep clean camera finishes and recover under effective perturbations across seeds. |
 | `reserve` | review | 3.0 (+0) | review | Independent review of the final road reserve | Independent layout review and support audit; no silent denominator reductions. |
@@ -18,6 +16,9 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [kart-consistency](kart-consistency.md) (pass): All 315 archived starts reconciled. The three-kart strict intersection rose from 6 to 8 of 45 seed-direction cells, the union fell from 19 to 18, and the two held-out kart intersection stayed at 9. This passes the audit, not the training gate.
+- [kart-diversity](kart-diversity.md) (negative): Mixed training changed held-out strict finishes from 26/90 to 25/90 despite standard finishes rising from 30/90 to 32/90. Kart 83 gained two strict finishes and 1398 lost three. Only seed 242 passed. Priority: kart-consistency +2.
+- [pass-milestones](pass-milestones.md) (negative): On 14 fresh training histories, all 12 crossings were shared in 42 pairs. Visible held a lead twice vs three times masked and converted 0 vs 1 cleanly. No evidence of a visibility advantage.
 - [pass-gap](pass-gap.md) (negative): The projection selected only two of 23 training histories and missed every clean adapter pass. Of 34 jointly moving pairs, 16 missed crossing in both modes and 12 crossed but failed to hold the lead in both. Priority: pass-milestones +1.
 - [strict-stability](strict-stability.md) (negative): All 18 practice controls matched. China R04 reverse stayed 3/3 for the higher-cost arm, but controls improved to 2/3 on each new kart. No selected direction retained the repeated paired effect on both karts. Priority: kart-diversity +2.
 - [pass-interruptions](pass-interruptions.md) (pass): All 69 paired training windows reproduced. Focal progress triggered 40 of 65 interruptions, rival progress 25, with zero rescues. In 30 of 34 jointly uninterrupted pairs neither mode passed. Priority: pass-gap +1.
