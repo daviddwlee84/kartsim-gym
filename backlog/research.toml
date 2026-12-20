@@ -935,6 +935,86 @@ learning=5
 cost=3
 gate='Freeze training-only rival and delay grid before driving. Require a replayed clean pass in both slots on distinct histories before training adapters; report all non-triggers and interruptions.'
 
+[ideas.adapt-transfer]
+title='Separate the transfer cost of target adaptation from the anchor term'
+lane='local'
+after=['anchor-transfer']
+impact=5
+feasibility=5
+learning=5
+cost=2
+gate='Use all three frozen R40 adapt-only actors on the identical R29 panel. Verify the R41 paired archive and compare parent, adaptation and anchor by seed and fold. Require more strict wins than losses against adaptation without losing parent strict coverage per seed before calling the anchor protective.'
+
+[ideas.live-impact-entry]
+title='Use live approaches and match traffic through a later impact'
+lane='local'
+after=['mid-race-contact']
+impact=5
+feasibility=4
+learning=5
+cost=3
+gate='Freeze the R38 visible races. Select the first new focal hit after 400 decisions and 32 clear decisions from each live approach. Report section coverage before comparing a short post-hit input hold with immediate feedback. Require at least four changed cases on two distinct sections and no extra impacts for a positive result.'
+
+[ideas.pace-defence]
+title='Choose a closer pursuer by solo pace before testing defence'
+lane='local'
+after=['expert-pursuit']
+impact=4
+feasibility=4
+learning=5
+cost=2
+gate='Choose the closest faster non-training scratch rival using only the previously verified solo times. Freeze its identity before opening any paired history. Keep the lead-defence grid and require clean gains without extra contacts in each slot. Report missing setups.'
+
+[ideas.expert-pursuit]
+title='Repeat the closing-rival test with the faster Home Expert'
+lane='local'
+after=['lead-defence']
+impact=5
+feasibility=4
+learning=5
+cost=2
+gate='Replace Single 141 with the frozen Home Expert. Keep all 32 starts, the first 512 decisions, closing and clean lead rules, two slots and three seeds unchanged. Require more clean held leads and no aggregate contact increase per slot. Keep zero-trigger slots unresolved.'
+
+[ideas.lead-defence]
+title='Test whether seeing a closing rival helps a leader keep a clean lead'
+lane='local'
+after=['pack-contact-feedback']
+impact=5
+feasibility=4
+learning=5
+cost=3
+gate='Before driving, freeze the two slots, opponent pool and one delay grid. Select only by pre-cut history: ego ahead by 5–20 route metres and rival closing by at least 2 m over 16 decisions. Match Visible and Masked from the same prefix. Require more clean held leads in each slot over 96 decisions, no new contact or interruption for either driver in counted leads, and no aggregate contact increase. Report all misses and distinguish lead retention from intentional blocking.'
+
+[ideas.mid-race-contact]
+title='Separate mid-race kart impacts from crowded launch contact'
+lane='local'
+after=['pack-contact-feedback']
+impact=5
+feasibility=4
+learning=5
+cost=3
+gate='Freeze all eight grids and a 400-decision minimum before looking for a new focal hit after 32 clear decisions. Keep every missing trigger. Compare matched live, masked and taped traffic branches over 96 decisions, retaining off contrasts. Require at least four effective grids, more route gains than losses, and no increase in focal impacts or rescues.'
+
+[ideas.pack-contact-feedback]
+title='Test live control after the first kart contact against identical traffic commands'
+lane='local'
+requires=['pack-mixed-grid']
+impact=5
+feasibility=4
+learning=5
+cost=2
+gate='All eight rotations. Record 496 collision-off Visible decisions; enable collisions with the same commands until the first focal impact within 400. At that cut compare 96 decisions of Visible, Masked and fixed ego against identical taped traffic with collisions on and off. Keep misses, rescues and retirements. Require more positive than negative paired route gains over fixed and no extra focal impacts in aggregate; judge the peer contribution separately against Masked after subtracting the off contrast.'
+
+[ideas.anchor-transfer]
+title='Check whether anchoring retains strict performance off the six training roads'
+lane='local'
+after=['retention-anchor','width-transfer']
+impact=5
+feasibility=5
+learning=5
+cost=3
+gate='Freeze all three R40 anchored students and R28 parents before scoring the ten R29 development directions. Verify all 30 parent rows. Report strict paired gains and losses, rescues and fold counts; require more gains than losses in every seed with no strict loss in any fold. Never call these roads researcher-blind.'
+
 [ideas.retention-anchor]
 title='Protect the mixed student on other roads during target adaptation'
 lane='local'
@@ -2010,3 +2090,43 @@ result='mixed'
 page='conflict-projection'
 finding='Projection improved target KL in all three pairs. Seed 281 gained a strict Village R03 finish in 121.712 s but lost Desert R02. Six-road strict coverage stayed at 14/18. No pair passed the full gate.'
 adjust={retention-anchor=2}
+
+[[evidence]]
+id='pack-contact-feedback'
+result='negative'
+page='pack-contact-feedback'
+finding='All eight first impacts occurred in the first 34 decisions. Live gained route progress on 2/8 grids and registered 139 fewer impacts, 133 from one grid. Adjusted visibility gained on 3/8 with two extra impacts. Neither gate passed.'
+adjust={mid-race-contact=2}
+
+[[evidence]]
+id='retention-anchor'
+result='mixed'
+page='retention-anchor'
+finding='Anchoring raised strict coverage on six training roads from 14/18 to 16/18. Seeds 281 and 283 finished all six without rescue. Seed 282 lost a strict Forest R05 finish and still failed Village R03. Adaptation alone had lower target KL but zero target finishes.'
+adjust={anchor-transfer=2}
+
+[[evidence]]
+id='anchor-transfer'
+result='negative'
+page='anchor-transfer'
+finding='The anchored students lost five strict starts and gained one on the ten R29 directions. Parent to anchor strict coverage fell from 17/30 to 13/30, with declines in four folds. The training improvement did not transfer.'
+
+[[evidence]]
+id='lead-defence'
+result='negative'
+page='lead-defence'
+finding='Single 141 produced no eligible closing approach over 32 distinct 512-decision histories. This is a failed setup, not 32 lost leads. No paired defensive comparison was possible.'
+adjust={expert-pursuit=2}
+
+[[evidence]]
+id='expert-pursuit'
+result='negative'
+page='lead-defence'
+finding='The Home Expert produced 17 closing histories from 32 starts. Commands differed in 29/51 pairs, but neither mode retained any lead. The Expert ended at least 37 m ahead in every branch.'
+adjust={pace-defence=2}
+
+[[evidence]]
+id='mid-race-contact'
+result='mixed'
+page='mid-race-contact'
+finding='Four of eight grids had a later qualifying impact. Live advanced farther than Fixed in 3/4 with fewer impacts in all four. Adjusted visibility split 2–2 and added one impact. All four triggers occurred at 289–310 m after open-loop approaches.'

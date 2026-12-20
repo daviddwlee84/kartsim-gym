@@ -87,4 +87,8 @@ When [the hold doubles from 256 to 512 ms](../research/feedback-duration.md), wh
 
 In the [paired time audit](../research/recovery-time-cost.md), why do only 11 of 24 matched cases contribute a finish-time difference? How could measuring only those races hide a loss of coverage?
 
+After [first contact with another kart](../research/pack-contact-feedback.md), live control reduces total impacts but advances farther on only two grids. What do identical traffic commands hold fixed? Why can trajectories still differ? Compare the two visibility modes without collisions before attributing their difference to contact.
+
+If a [later contact test](../research/mid-race-contact.md) has no qualifying hit for a grid, why is that different from avoiding contact through feedback? Check which commands the kart actually applies before the trigger.
+
 For [sustained forward motion](../research/recovery-settling.md), start a new clock when the hold ends. A kart may already be moving at release. What would a short time to the first qualifying streak tell you if the same kart later stalls? Compare the undisturbed run at the same decision before attributing motion to a correction.

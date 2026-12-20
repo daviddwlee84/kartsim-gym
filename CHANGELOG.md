@@ -6,6 +6,14 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Compare live and taped commands after kart contact with the same traffic
+  inputs, including collision-free controls at matched decisions and an
+  optional later trigger after a clear interval.
+- Test whether matching the frozen parent on five roads preserves driving
+  coverage during adaptation to a sixth road and test the result on ten
+  model-held-out development directions.
+- Compare clean lead retention against a closing training rival or Home Expert.
+
 - Compare a six-road imitation baseline with a matched update that removes
   only the auxiliary gradient component opposing the target road.
 - Rotate eight frozen drivers through all starting slots, compare peer visibility

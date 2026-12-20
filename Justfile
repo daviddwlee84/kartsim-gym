@@ -213,6 +213,22 @@ stall-penalty *ARGS:
 progress-matched-suffix *ARGS:
     uv run --extra torch python scripts/progress_matched_suffix.py {{ARGS}}
 
+# Evaluate the frozen anchored students on the R29 development panel.
+anchor-transfer *ARGS:
+    uv run --extra torch python scripts/anchor_transfer.py {{ARGS}}
+
+# Anchor the student on other training roads during target adaptation.
+retention-anchor *ARGS:
+    uv run --extra torch python scripts/retention_anchor.py {{ARGS}}
+
+# Compare lead retention from matched approaches by a closing rival.
+lead-defence *ARGS:
+    uv run --extra torch python scripts/lead_defence.py {{ARGS}}
+
+# Replay the same traffic after the first focal kart contact.
+pack-contact-feedback *ARGS:
+    uv run --extra torch python scripts/pack_contact_feedback.py {{ARGS}}
+
 # Project conflicting auxiliary gradients in the matched six-road comparison.
 conflict-projection *ARGS:
     uv run --extra torch python scripts/conflict_projection.py {{ARGS}}
