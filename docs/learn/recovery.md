@@ -78,3 +78,5 @@ In the [Desert re-entry experiment](../research/desert-reentry.md), why must a f
 Contrast [acting before a reset](../research/desert-approach.md) with [acting after it](../research/desert-reentry.md). Which protocol can still yield a zero-rescue finish?
 
 The [same student](../research/student-recovery-coverage.md) can yield a failed early handoff and a successful later one. Why is elapsed time not a measure of recoverability?
+
+In the [input-hold comparison](../research/transfer-feedback.md), why compare live control and recorded commands at the same deadline before counting later finishes?

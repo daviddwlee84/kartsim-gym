@@ -944,6 +944,46 @@ learning=4
 cost=3
 gate='Use one synchronized eight-seat race with contact and slipstream enabled. Verify seat identity, clocks, retirements, finish order, times, contacts and draft counters before claiming 3D playback. Do not merge solo tapes as evidence of interactions or publish recordings.'
 
+[ideas.feedback-replication]
+title='Repeat the input hold on both remaining pre-registered narrow students'
+lane='local'
+after=['transfer-feedback']
+impact=5
+feasibility=5
+learning=5
+cost=3
+gate='Keep the ten directions, decision 400, eight held commands and the common donor horizon. Require a live-only strict gain with no frozen-only gain per remaining seed; report changed, no-op, short and censored cases separately.'
+
+[ideas.following-response]
+title='Separate response to rival speed changes from static proximity'
+lane='local'
+after=['transfer-following']
+impact=4
+feasibility=4
+learning=5
+cost=3
+gate='Freeze training-only matched histories and rival speed changes before scoring. Compare peer-visible and masked responses to the same change with unchanged controls; report spacing, progress, contact and interruptions without inferring intent.'
+
+[ideas.transfer-feedback]
+title='Test feedback after an input hold on model-held-out development roads'
+lane='local'
+after=['width-transfer']
+impact=5
+feasibility=4
+learning=5
+cost=3
+gate='Freeze one R29 baseline, all ten development directions and an eight-decision input hold at decision 400. Verify original starts. Compare strict live and frozen-command finishes by the common horizon and eventual live finishes. Retain no-ops and exhausted tapes, never treat them as failures.'
+
+[ideas.transfer-following]
+title='Test contact-free following with and without opponent input on the same histories'
+lane='local'
+requires=['transfer-motion-timing']
+impact=5
+feasibility=4
+learning=5
+cost=2
+gate='Keep all 180 pairs and interruptions. Require more uninterrupted contact-free following windows in every rival/slot cell without more contact ticks, retaining the original clean-pass gate separately. Never treat proximity alone as cooperation.'
+
 [ideas.progress-matched-suffix]
 title='Preserve ordinary target examples in progress bands without eligible recovery labels'
 lane='local'
@@ -1821,3 +1861,22 @@ id='transfer-motion-timing'
 result='pass'
 page='transfer-motion-timing'
 finding='All 360 transfer branches matched. Contact preceded low progress in only 9 Visible and 10 Masked branches. The timing audit passed, but no rival/slot cell passed the original driving gate.'
+
+[[evidence]]
+id='transfer-following'
+result='negative'
+page='transfer-following'
+finding='Visible 48/180 vs Masked 46/180; 45 joint, three Visible-only and one Masked-only. Just two cells passed the following gate and none the clean-pass gate. Following geometry does not establish intent.'
+
+[[evidence]]
+id='progress-matched-suffix'
+result='negative'
+page='progress-matched-suffix'
+finding='All 36 starts were verified. Matching progress restored 3,669 ordinary draws for seed 282 but target strict finishes stayed 0/3 in both arms. Matched 283 lost Village R04.'
+
+[[evidence]]
+id='transfer-feedback'
+result='mixed'
+page='transfer-feedback'
+finding='Live feedback finished strictly in 2/6 changed holds versus 0/6 frozen by the same deadline. Both gains came from one fold and two other original strict finishes were lost. No additional eventual live finish.'
+adjust={feedback-replication=2}
