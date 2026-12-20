@@ -213,6 +213,10 @@ stall-penalty *ARGS:
 progress-matched-suffix *ARGS:
     uv run --extra torch python scripts/progress_matched_suffix.py {{ARGS}}
 
+# Compare bounded teacher interventions before the first recorded wall flag.
+pre-wall-handoffs *ARGS:
+    uv run --extra torch python scripts/pre_wall_handoffs.py {{ARGS}}
+
 # Contrast a single teacher action with sustained takeover on the same prefix.
 teacher-action-forks *ARGS:
     uv run --extra torch python scripts/teacher_action_forks.py {{ARGS}}

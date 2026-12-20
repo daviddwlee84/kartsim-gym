@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Compare bounded teacher interventions before a student's first wall flag
+  with immediate responses and sustained takeover on matched histories.
+
 - Compare a single teacher command with sustained takeover at the first
   disagreement and at a disagreement with wall contact, using matched histories.
 

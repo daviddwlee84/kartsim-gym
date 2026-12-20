@@ -89,6 +89,8 @@ In the [paired time audit](../research/recovery-time-cost.md), why do only 11 of
 
 After [first contact with another kart](../research/pack-contact-feedback.md), live control reduces total impacts but advances farther on only two grids. What do identical traffic commands hold fixed? Why can trajectories still differ? Compare the two visibility modes without collisions before attributing their difference to contact.
 
+In the [pre-wall handoff study](../research/pre-wall-handoffs.md), what information would a live driver need to intervene before the first wall flag? Why is finishing after a short handoff different from both an autonomous finish and a full teacher takeover?
+
 If a [later contact test](../research/mid-race-contact.md) has no qualifying hit for a grid, why is that different from avoiding contact through feedback? Check which commands the kart actually applies before the trigger.
 
 In [post-contact PPO](../research/contact-rehearsal.md), one learner starts updating after a hit and another at a fixed decision. Which differences besides contact could affect their training? Why compare each with the unchanged parent on the same later hits?

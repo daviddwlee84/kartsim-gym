@@ -17,6 +17,7 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [pre-wall-handoffs](pre-wall-handoffs.md) (mixed): One of 45 bounded interventions led to a strict finish on Village R03, after three changed commands and 4,016 further student decisions. The first wall flag remained. Two full takeovers finished, but no bounded timing worked across two seeds.
 - [teacher-action-forks](teacher-action-forks.md) (mixed): One teacher action improved strict finishes from 14/18 to 15/18 at wall-flagged disagreements but left first disagreements at 14/18. The only gain avoided a later rescue on Forest R05; no failed start became a finish. All 90 runs replayed.
 - [student-state-rehearsal](student-state-rehearsal.md) (negative): Visited achieved 13/30 strict development finishes versus 14/30 for Ordinary and 17/30 for the parent. Both updated arms finished the same 15/18 training starts strictly. Only seed 281 beat Ordinary, and neither update passed against the parent in any seed.
 - [student-state-labels](student-state-labels.md) (pass): All 18 R28 source trajectories replayed, including three failed starts. Teachers disagreed with the student on 30,123 of 86,837 retained states before rescue. This verifies collection, not correction quality. Priority: student-state-rehearsal +2.
