@@ -6,8 +6,8 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 | ID | State | Score (adjustment) | Lane | Hypothesis or task | Advance only if |
 |---|---|---:|---|---|---|
-| `strict-retention` | ready | 17.0 (+2) | local | Check whether rescue-free gains survive across independent continuation seeds | Use all six frozen exports and original strict rows to separate repeated gains from seed-specific changes; no new track selection or training on evaluation histories. |
-| `pass-interruptions` | ready | 13.0 (+1) | local | Identify who loses progress before a pass and compare against uninterrupted training approaches | On training histories only, independently attribute motion failures by seat and rescue count. Keep all 96-step outcomes and do not optimize the scoring threshold. |
+| `pass-milestones` | ready | 11.5 (+1) | local | Test whether peer features improve crossing and lead retention separately | Use a fresh training-only grid and identical base histories. Report unconditional paired crossing and held lead, including all interruptions; retain the original clean-pass endpoint. |
+| `kart-diversity` | ready | 7.0 (+2) | colab | Compare multi-kart and practice-only continuations at fixed road exposure | Predeclare disjoint training and test kart profiles, confirm actual vehicle identities, and improve zero-rescue coverage on unseen profiles without losing practice coverage across matched seeds. |
 | `distill` | ready | 4.75 (+0) | colab | Distill complementary teachers into one driver | One deployable student beats the best teacher on new development folds. |
 | `camera` | ready | 4.0 (+0) | colab | Use verified recoveries as camera imitation targets | Keep clean camera finishes and recover under effective perturbations across seeds. |
 | `reserve` | review | 3.0 (+0) | review | Independent review of the final road reserve | Independent layout review and support audit; no silent denominator reductions. |
@@ -18,6 +18,10 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [pass-gap](pass-gap.md) (negative): The projection selected only two of 23 training histories and missed every clean adapter pass. Of 34 jointly moving pairs, 16 missed crossing in both modes and 12 crossed but failed to hold the lead in both. Priority: pass-milestones +1.
+- [strict-stability](strict-stability.md) (negative): All 18 practice controls matched. China R04 reverse stayed 3/3 for the higher-cost arm, but controls improved to 2/3 on each new kart. No selected direction retained the repeated paired effect on both karts. Priority: kart-diversity +2.
+- [pass-interruptions](pass-interruptions.md) (pass): All 69 paired training windows reproduced. Focal progress triggered 40 of 65 interruptions, rival progress 25, with zero rescues. In 30 of 34 jointly uninterrupted pairs neither mode passed. Priority: pass-gap +1.
+- [strict-retention](strict-retention.md) (pass): Only China R04 reverse gained a strict finish in all three pairs. The shared finish set grew from 17 to 21 roads while the union fell from 33 to 29. This verifies the audit, not a better training recipe. Priority: strict-stability +2.
 - [same-base-transfer](same-base-transfer.md) (negative): The three non-training rivals yielded 60 first approaches. Visible made 1/180 clean passes against 0/180 masked. The only improved cell had more contacts; no cell passed both criteria. Priority: pass-interruptions +1, strict-retention +2.
 - [same-base-passes](same-base-passes.md) (pass): With Eight 142 driving the approach, visible converted 5/69 versus 3/69 masked on 23 histories, with 15 versus 26 contact ticks. Two visible-only passes on a training rival are not evidence of transfer. Priority: same-base-transfer +2.
 - [rescue-incentive](rescue-incentive.md) (negative): Only seed 222 passed. Raising the rescue charge from 2.5 to 10 metres changed strict finishes from 76/177 to 73/177 and standard finishes from 82/177 to 80/177. No assisted finish became rescue-free.

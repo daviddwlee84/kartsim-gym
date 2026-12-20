@@ -6,6 +6,12 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Recheck recurring strict finish changes on two more karts and compare pre-action
+  passing predictions with crossing and sustained-lead failures.
+
+- Audit cross-seed zero-rescue gains and attribute passing interruptions by seat
+  without discarding failed approaches.
+
 - Paired training and scoring for rescue charges, contact recovery forks and
   a training-only screen for passing opportunities in both starting slots.
 

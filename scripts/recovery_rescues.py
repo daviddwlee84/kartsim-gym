@@ -58,13 +58,19 @@ def archive():
     return donors, tapes, changed, {t: hashes[t] for t in TRACKS}
 
 
-def build(out, hashes):
-    source = runtime.workspace(TRACKS, auto_setup=False, allow_node_download=False)
+def build(out, hashes, *, roads=None):
+    source = runtime.workspace(
+        TRACKS if roads is None else (), auto_setup=False, allow_node_download=False
+    )
+    roads = source if roads is None else roads
     if (
         source.upstream.commit != KARTSIM_COMMIT
         or file_sha256(source.client / "env-server.mjs") != SERVER
         or file_sha256(source.client / "kart-profiles.json") != PROFILES
-        or any(file_sha256(source.track_file(t)) != h for t, h in hashes.items())
+        or roads.upstream.commit != KARTSIM_COMMIT
+        or file_sha256(roads.client / "env-server.mjs") != SERVER
+        or file_sha256(roads.client / "kart-profiles.json") != PROFILES
+        or any(file_sha256(roads.track_file(t)) != h for t, h in hashes.items())
     ):
         raise ValueError("unexpected simulator, kart profiles or track bytes")
     ws = Workspace(source.upstream, out / "workspace", source.node_bin)
@@ -80,9 +86,9 @@ def build(out, hashes):
         "practiceV1-param.xml",
     ):
         (ws.client / name).symlink_to((source.client / name).resolve(strict=True))
-    for track in TRACKS:
-        ws.track_file(track).symlink_to(source.track_file(track).resolve(strict=True))
-        ws.track_info_file(track).symlink_to(source.track_info_file(track).resolve(strict=True))
+    for track in hashes:
+        ws.track_file(track).symlink_to(roads.track_file(track).resolve(strict=True))
+        ws.track_info_file(track).symlink_to(roads.track_info_file(track).resolve(strict=True))
     source.run("node", "esbuild-bench.mjs", str(entry), str(ws.client / "env-server.mjs"))
     return ws
 
@@ -103,10 +109,15 @@ class OfficialRaces(KartSimEnv):
 def check_replay(actual, expected, log, kart):
     if json.loads(json.dumps(actual)) != expected:
         raise ValueError("R17 trace, snapshots or outcome mismatch")
+    return check_counter(log, kart, expected["steps"])
+
+
+def check_counter(log, kart, expected_steps):
+    """Validate an observed counter against the requested kart and actual race length."""
     steps, ticks, events = log["steps"], log["ticks"], log["events"]
     if (
         log["kart"] != kart
-        or steps != expected["steps"]
+        or steps != expected_steps
         or ticks not in (2 * steps - 1, 2 * steps)
         or any(type(log[k]) is not int or log[k] < 0 for k in ("start", "end", "ticks", "steps"))
         or log["end"] - log["start"] != len(events)

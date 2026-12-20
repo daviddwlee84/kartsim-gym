@@ -76,3 +76,7 @@ Check the [unadapted handoff](../research/handoff-control.md) before attributing
 How does the [same-base visibility test](../research/same-base-passes.md) avoid switching the underlying driver, and why are the 69 pairs not independent?
 
 In the [non-training rival test](../research/same-base-transfer.md), why require improvement in each slot of each rival rather than only in the pooled count?
+
+Why is [a gain in all three seeds](../research/strict-retention.md) different from a finish shared by all three? In the [interruption audit](../research/pass-interruptions.md), why would dropping the interrupted branches change the question?
+
+Can [nine finishes in nine starts](../research/strict-stability.md) coexist with a failed transfer criterion? Compare the difference between outcomes and paired effects to the difference between a [pre-cut prediction and a completed pass](../research/pass-gap.md).

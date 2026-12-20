@@ -755,6 +755,46 @@ learning=5
 cost=2
 gate='Use all six frozen exports and original strict rows to separate repeated gains from seed-specific changes; no new track selection or training on evaluation histories.'
 
+[ideas.strict-stability]
+title='Test repeated gains and losses on new kart conditions without retuning'
+lane='local'
+requires=['strict-retention']
+impact=5
+feasibility=4
+learning=5
+cost=3
+gate='Freeze all directions with at least two same-sign changes and no opposing change. Reproduce practice controls and compare zero-rescue effects on karts 83 and 1398 across all three seeds.'
+
+[ideas.pass-gap]
+title='Identify whether closing speed or sustained lead limits clean passes on the training rival'
+lane='local'
+requires=['pass-interruptions']
+impact=4
+feasibility=4
+learning=4
+cost=2
+gate='Use only training prefixes, hold the 96-step score fixed, and separate pre-cut predictions from post-action failures. Include every interruption.'
+
+[ideas.kart-diversity]
+title='Compare multi-kart and practice-only continuations at fixed road exposure'
+lane='colab'
+after=['strict-stability']
+impact=5
+feasibility=3
+learning=5
+cost=4
+gate='Predeclare disjoint training and test kart profiles, confirm actual vehicle identities, and improve zero-rescue coverage on unseen profiles without losing practice coverage across matched seeds.'
+
+[ideas.pass-milestones]
+title='Test whether peer features improve crossing and lead retention separately'
+lane='local'
+after=['pass-gap']
+impact=4
+feasibility=4
+learning=5
+cost=2
+gate='Use a fresh training-only grid and identical base histories. Report unconditional paired crossing and held lead, including all interruptions; retain the original clean-pass endpoint.'
+
 [[evidence]]
 id='first'
 result='pass'
@@ -1203,3 +1243,31 @@ result='negative'
 page='same-base-transfer'
 finding='The three non-training rivals yielded 60 first approaches. Visible made 1/180 clean passes against 0/180 masked. The only improved cell had more contacts; no cell passed both criteria.'
 adjust={pass-interruptions=1,strict-retention=2}
+
+[[evidence]]
+id='strict-retention'
+result='pass'
+page='strict-retention'
+finding='Only China R04 reverse gained a strict finish in all three pairs. The shared finish set grew from 17 to 21 roads while the union fell from 33 to 29. This verifies the audit, not a better training recipe.'
+adjust={strict-stability=2}
+
+[[evidence]]
+id='pass-interruptions'
+result='pass'
+page='pass-interruptions'
+finding='All 69 paired training windows reproduced. Focal progress triggered 40 of 65 interruptions, rival progress 25, with zero rescues. In 30 of 34 jointly uninterrupted pairs neither mode passed.'
+adjust={pass-gap=1}
+
+[[evidence]]
+id='strict-stability'
+result='negative'
+page='strict-stability'
+finding='All 18 practice controls matched. China R04 reverse stayed 3/3 for the higher-cost arm, but controls improved to 2/3 on each new kart. No selected direction retained the repeated paired effect on both karts.'
+adjust={kart-diversity=2}
+
+[[evidence]]
+id='pass-gap'
+result='negative'
+page='pass-gap'
+finding='The projection selected only two of 23 training histories and missed every clean adapter pass. Of 34 jointly moving pairs, 16 missed crossing in both modes and 12 crossed but failed to hold the lead in both.'
+adjust={pass-milestones=1}
