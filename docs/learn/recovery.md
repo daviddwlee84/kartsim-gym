@@ -64,3 +64,7 @@ Next, compare [alternative teachers](teachers.md) and design an
 **Keep the fault active:** does [predicting the queued input echo](../research/delay-recovery.md) change the result without removing latency?
 
 Which part of the correction needs live state? Compare [feedback, a short pulse and a full tape](../research/contact-response.md).
+
+The [Expert recovered](../research/camera-recovery.md), but the [camera students lost their clean finish](../research/camera-recovery-pilot.md). Why is the clean run an essential control before crediting a recovery intervention?
+
+Does [rehearsing a clean Expert trajectory](../research/camera-retention.md) preserve the camera driver's own behavior? Compare the two policies' clean runs before interpreting the intervention results.

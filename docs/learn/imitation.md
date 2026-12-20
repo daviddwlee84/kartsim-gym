@@ -64,3 +64,7 @@ For the underlying ideas, see Hinton, Vinyals and Dean on
 **Check your prediction:** Does a camera student finish if we add one speed measurement? Compare [matched students](../research/round-two.md) and distinguish an improvement in distance from a finish.
 
 Is the student too small, or trained too briefly? Compare [width and learning rate](../research/capacity.md).
+
+Compare the [verified source trajectories](../research/verified-teachers.md) with the [paired student experiment](../research/source-distill.md). If three teachers finish the same five roads, what does a second teacher add besides more frames?
+
+In the [common-state audit](../research/source-agreement.md), the student ranking reverses when the reference bank changes. Why is neither ranking a measure of closed-loop recovery?
