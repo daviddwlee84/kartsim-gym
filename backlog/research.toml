@@ -935,6 +935,17 @@ learning=5
 cost=2
 gate='Freeze all three R15 Sixteen actors and eight added sources. Keep every official start. Require stock replay and no rescue for labels, selecting the lowest eligible seed per road. Require at least two additional roads before training. Exclude the entire 16-road lineage from transfer scoring.'
 
+[ideas.teacher-action-forks]
+title='Test one teacher command separately from a full takeover'
+lane='local'
+requires=['student-state-labels']
+after=['student-state-rehearsal']
+impact=5
+feasibility=5
+learning=5
+cost=3
+gate='Freeze the first pre-rescue disagreement and first disagreement with wall_contact true for each of 18 R55 histories. Match the full prefix, then compare the original student, one teacher command with live student resumption, and live teacher takeover. Require at least one new strict finish and no lost strict finish from one command in each panel. Keep missed triggers and short windows, report 96-step progress, wall flags and rescues, and replay every branch. Never count a takeover as a student gain.'
+
 [ideas.student-state-labels]
 title='Query source teachers on the actual states visited by each R28 student'
 lane='local'
@@ -2484,3 +2495,9 @@ id='student-state-rehearsal'
 result='negative'
 page='student-state-rehearsal'
 finding='Visited achieved 13/30 strict development finishes versus 14/30 for Ordinary and 17/30 for the parent. Both updated arms finished the same 15/18 training starts strictly. Only seed 281 beat Ordinary, and neither update passed against the parent in any seed.'
+
+[[evidence]]
+id='teacher-action-forks'
+result='mixed'
+page='teacher-action-forks'
+finding='One teacher action improved strict finishes from 14/18 to 15/18 at wall-flagged disagreements but left first disagreements at 14/18. The only gain avoided a later rescue on Forest R05; no failed start became a finish. All 90 runs replayed.'
