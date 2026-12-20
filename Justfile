@@ -213,6 +213,14 @@ stall-penalty *ARGS:
 progress-matched-suffix *ARGS:
     uv run --extra torch python scripts/progress_matched_suffix.py {{ARGS}}
 
+# Label verified student-visited source states without a teacher takeover.
+student-state-labels *ARGS:
+    uv run --extra torch python scripts/student_state_labels.py {{ARGS}}
+
+# Compare ordinary rehearsal with teacher labels from each student's own visits.
+student-state-rehearsal *ARGS:
+    uv run --extra torch python scripts/student_state_rehearsal.py {{ARGS}}
+
 # Train paired students on ordinary and post-release examples.
 recovery-rehearsal *ARGS:
     uv run --extra torch python scripts/recovery_rehearsal.py {{ARGS}}

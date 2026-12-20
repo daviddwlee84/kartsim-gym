@@ -6,6 +6,11 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Collect teacher labels on verified student trajectories, including failed
+  runs and excluding the first automatic rescue decision and its aftermath.
+- Compare one round of student-state aggregation with ordinary rehearsal
+  at the same draw budget and report the unchanged parent separately.
+
 - Compare shared and position-specific gate encoders at equal parameter
   count while retaining the original 82 inputs and initial predictions.
 

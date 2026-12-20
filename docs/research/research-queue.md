@@ -17,6 +17,8 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [student-state-rehearsal](student-state-rehearsal.md) (negative): Visited achieved 13/30 strict development finishes versus 14/30 for Ordinary and 17/30 for the parent. Both updated arms finished the same 15/18 training starts strictly. Only seed 281 beat Ordinary, and neither update passed against the parent in any seed.
+- [student-state-labels](student-state-labels.md) (pass): All 18 R28 source trajectories replayed, including three failed starts. Teachers disagreed with the student on 30,123 of 86,837 retained states before rescue. This verifies collection, not correction quality. Priority: student-state-rehearsal +2.
 - [shared-gate-encoder](shared-gate-encoder.md) (negative): Shared and Separate reached 13/30 and 14/30 strict development finishes, below the original 17/30. Only seed 283 passed against Separate. Neither encoder passed against Original for any seed.
 - [gate-appendix](gate-appendix.md) (negative): Both 90-input arms finished 14/30 development starts strictly, below the original 17/30. Adjacent gained Desert R04 but lost Mine R02 versus Duplicate, and lost a strict Forest R05 training finish. No seed passed.
 - [gate-turns](gate-turns.md) (negative): Adjacent gate directions improved strict source coverage from 14/18 to 15/18 but reduced strict development finishes from 17/30 to 14/30. The four losses came from China R02 reverse and Mine R02. No seed passed.
