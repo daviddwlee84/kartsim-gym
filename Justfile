@@ -425,6 +425,10 @@ gap-fit *ARGS:
 gap-student *ARGS:
     uv run --extra torch python scripts/gap_student.py {{ARGS}}
 
+# Preserve all original inputs and compare two equal-sized gate appendices.
+gate-appendix *ARGS:
+    uv run --extra torch python scripts/gate_appendix.py {{ARGS}}
+
 # Compare car-relative and adjacent gate directions with the same 82 inputs.
 gate-turns *ARGS:
     uv run --extra torch python scripts/gate_turns.py {{ARGS}}

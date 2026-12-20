@@ -935,6 +935,16 @@ learning=5
 cost=2
 gate='Freeze all three R15 Sixteen actors and eight added sources. Keep every official start. Require stock replay and no rescue for labels, selecting the lowest eligible seed per road. Require at least two additional roads before training. Exclude the entire 16-road lineage from transfer scoring.'
 
+[ideas.gate-appendix]
+title='Keep all car-frame inputs and append adjacent gate directions'
+lane='local'
+after=['gate-turns']
+impact=5
+feasibility=4
+learning=5
+cost=3
+gate='Keep the original 82 inputs. Compare eight duplicate gate-normal columns with eight adjacent direction columns at equal width 90. Start with zero extra input weights, identical initial outputs, R28 draws and optimizer budget. Require net strict development gains and no paired strict original-road loss per seed versus the duplicate arm. Report the original 82-input baseline separately.'
+
 [ideas.gate-turns]
 title='Represent upcoming gate directions relative to the preceding gate'
 lane='local'
@@ -2419,3 +2429,9 @@ id='gate-turns'
 result='negative'
 page='gate-turns'
 finding='Adjacent gate directions improved strict source coverage from 14/18 to 15/18 but reduced strict development finishes from 17/30 to 14/30. The four losses came from China R02 reverse and Mine R02. No seed passed.'
+
+[[evidence]]
+id='gate-appendix'
+result='negative'
+page='gate-appendix'
+finding='Both 90-input arms finished 14/30 development starts strictly, below the original 17/30. Adjacent gained Desert R04 but lost Mine R02 versus Duplicate, and lost a strict Forest R05 training finish. No seed passed.'

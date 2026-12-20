@@ -17,6 +17,7 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [gate-appendix](gate-appendix.md) (negative): Both 90-input arms finished 14/30 development starts strictly, below the original 17/30. Adjacent gained Desert R04 but lost Mine R02 versus Duplicate, and lost a strict Forest R05 training finish. No seed passed.
 - [gate-turns](gate-turns.md) (negative): Adjacent gate directions improved strict source coverage from 14/18 to 15/18 but reduced strict development finishes from 17/30 to 14/30. The four losses came from China R02 reverse and Mine R02. No seed passed.
 - [expanded-dose](expanded-dose.md) (mixed): With all 240 original draws retained, using 60 extra draws from four new roads rather than the original six raised strict development finishes from 13/30 to 15/30. Rescue events rose from 10 to 18. Only seed 283 passed both transfer and retention.
 - [expanded-student](expanded-student.md) (negative): At a fixed 240 draws per update, four added roads improved from 3/12 to 8/12 strict finishes. Original source coverage fell from 14/18 to 13/18 and development coverage from 17/30 to 12/30. All three seeds lost development finishes and none gained one. Priority: expanded-dose +2.

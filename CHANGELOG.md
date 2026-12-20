@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Compare adjacent and duplicate gate inputs at equal model size while
+  preserving the original 82 features and matching initial predictions.
+
 - Test adjacent gate directions in matched six-road imitation runs without
   changing observation width, actor capacity or the simulator interface.
 
