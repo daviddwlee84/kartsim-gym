@@ -369,6 +369,14 @@ feedback-replication *ARGS:
 following-response *ARGS:
     uv run --extra torch python scripts/following_response.py {{ARGS}}
 
+# Identify shared and family-specific gaps on all exposed development roads.
+coverage-complement *ARGS:
+    uv run --extra torch python scripts/coverage_complement.py {{ARGS}}
+
+# Complete the R28 student census on the exposed development panel.
+student-development-coverage *ARGS:
+    uv run --extra torch python scripts/student_development_coverage.py {{ARGS}}
+
 # Compare archived strict finishes across both frozen development panels.
 panel-shift *ARGS:
     uv run --extra torch python scripts/panel_shift.py {{ARGS}}

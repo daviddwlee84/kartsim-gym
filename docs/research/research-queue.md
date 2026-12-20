@@ -17,6 +17,8 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [coverage-complement](coverage-complement.md) (negative): No driver finished strictly on 23/59 directions. On the remaining 39, two PPO-only directions repeated within a family but none was Student-only. Mine R02 was Student-only on the earlier 20 and cannot satisfy the two-way test.
+- [student-development-coverage](student-development-coverage.md) (negative): The three frozen students finished 74/177 starts, 66 without rescue. All three finished strictly on 16/59 development directions and none did on 33/59. No strict finishes occurred on the four code-5 or code-6 directions.
 - [panel-shift](panel-shift.md) (mixed): Eight and Sixteen strict totals fell from 13/30 to 8/30 and 9/30 respectively. Omitting fold 1 reversed both comparisons (7 to 8 and 8 to 9 of 24). Neither passed the robustness check. The Student drop persisted after omitting any single fold.
 - [wall-response-replication](wall-response-replication.md) (negative): The same students finished strictly on 6/30 second-panel starts versus 17/30 on the first. Live beat Held on strict finishes in one of 25 changed pairs but that seed used more rescues. No strict result changed in 13 Masked pairs. No seed passed either contrast.
 - [wall-flag-ablation](wall-flag-ablation.md) (mixed): Hiding only wall_contact changed 22/28 eligible starts. Live had 12 strict finishes versus 10 Masked on changed pairs, but 13 rescue events versus 12. Only 281 passed; 282 had more Live rescues and 283 tied on strict finishes.

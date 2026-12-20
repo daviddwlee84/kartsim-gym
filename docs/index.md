@@ -4,6 +4,8 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Where all nine drivers struggle:** [the full coverage comparison](research/coverage-complement.md) found 23/59 directions without a rescue-free finish. Five had only assisted finishes and 18 had no finish at all. The 36 directions covered by at least one driver are not the coverage of a single policy.
+- **All 59 development directions:** [three frozen students](research/student-development-coverage.md) finished 66/177 starts without rescue. All three succeeded on 16 directions; none succeeded strictly on 33. These are exposed development roads, not the sealed reserve.
 - **How much does the road mix matter?** [Nine frozen drivers on two panels](research/panel-shift.md) showed lower strict totals on the second panel in all three families. Removing fold 1 reversed both PPO comparisons, while Student still fell from 11/24 to 6/24.
 - **A second development panel:** [the same frozen students](research/wall-response-replication.md) finished without rescue in 6/30 starts versus 17/30 on the first panel. Five of the six finishes came from two directions. No seed passed either wall-response test. Neither panel was a sealed evaluation.
 - **What the wall flag contributes:** [hiding only `wall_contact`](research/wall-flag-ablation.md) changed commands in 22 of 28 eligible starts. Two rescue-free finishes became `noProgress`: one after a drift change and one after an acceleration change. Only one of three seeds passed both the finish and rescue criteria.
