@@ -62,3 +62,5 @@ How informative is zero success if a [separately frozen positive control](../res
 A [forced-reset ledger](../research/reset-cause.md) shows why a terminal label can conflate different causes. What should a recovery benchmark count separately?
 
 Compare [standard and rescue-free finish rates](../research/rescue-free.md). Why keep nonfinishers in both denominators? A [training-only passing calibration](../research/calibrate-passes.md) illustrates a separate problem: a test where positive and negative controls tie.
+
+When [four successful interventions share one prefix](../research/pass-feasibility.md), should the unit of analysis be the intervention or the opportunity? Compare that choice with [keeping all starts in a rescue-free coverage audit](../research/rescue-coverage.md).

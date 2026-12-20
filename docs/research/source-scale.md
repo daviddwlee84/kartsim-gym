@@ -2,7 +2,7 @@
 
 [Research log](../index.md) · [Research queue](research-queue.md) · [Learning map](../learn/index.md)
 
-**Measured: all three pairs cleared the development gate.** The question is
+**All three pairs cleared the original simulator-finish gate.** Only one cleared the [later zero-rescue comparison](rescue-coverage.md). The question is
 whether a single PPO driver trained from scratch on sixteen roads finishes
 more development directions than a driver trained on eight, without losing
 coverage in its weakest fold.
