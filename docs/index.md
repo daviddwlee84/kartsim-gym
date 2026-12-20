@@ -4,6 +4,7 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Team rewards against other opponents:** [24 paired-panel races](research/team-reward-transfer.md) produced 96 rescue-free finishes. Only one of four rival–grid combinations passed. All three individual score gains came with more field contact ticks.
 - **Paying for team points:** [six paired PPO fits](research/team-reward-pilot.md) reached two rank events each. Team scores changed from 44 to 42 on one grid and 38 to 44 on the other. Contacts increased on both, despite 48 rescue-free starts.
 - **Which roads count as exposed?** [The checked records cover 95 direction IDs](research/exposure-inventory.md), including eight training roads for Eight 143. This is an inventory for review, not clearance to use the reserve.
 - **After impact, does seeing peers help?** [Masking peers on the same 12 live impacts](research/contact-peer-control.md) changed commands in every pair. Distance split four gains, four losses, four ties; no pair changed its focal impact count.

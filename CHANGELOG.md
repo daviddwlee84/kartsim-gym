@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Compare the same frozen team reward policies against two additional rival
+  lineages on both starting grids, with replay and completion checks.
+
 - Compare shared progress and team rank rewards in matched 2v2 PPO runs,
   checking actual rank exposure before comparing frozen drivers.
 

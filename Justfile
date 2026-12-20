@@ -225,6 +225,10 @@ held-teachers *ARGS:
 mirror-imitation *ARGS:
     uv run --extra torch python scripts/mirror_imitation.py {{ARGS}}
 
+# Evaluate the frozen short rank-reward pilot against two other opponents.
+team-reward-transfer *ARGS:
+    uv run --extra torch python scripts/team_reward_transfer.py {{ARGS}}
+
 # Compare team progress with and without rank credit against the Home Expert.
 team-reward-pilot *ARGS:
     uv run --extra torch python scripts/team_reward_pilot.py {{ARGS}}
