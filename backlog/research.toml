@@ -1428,6 +1428,46 @@ learning=5
 cost=3
 gate='Freeze training-only matched histories and rival speed changes before scoring. Compare peer-visible and masked responses to the same change with unchanged controls; report spacing, progress, contact and interruptions without inferring intent.'
 
+[ideas.ice-stall-escape]
+title='Test a bounded reverse and forward maneuver after confirmed section 3 stalls'
+lane='local'
+requires=['ice-section-stall']
+impact=5
+feasibility=5
+learning=5
+cost=2
+gate='Freeze all nine R72 confirmation cuts. Compare unmodified driving with 16 decisions in reverse followed by 16 forward, steering straight throughout or left/right then opposite. Resume the same live policy. At decisions 97–112 after the cut require every progress value at least 30 m beyond the cut and no rescue from reset through the window. Require one fixed maneuver with changed commands to gain escapes over control for two seeds in each family, without paired losses. Keep short, assisted and no-op branches; report strict full finishes separately and replay all runs.'
+
+[ideas.ice-section-stall]
+title='Check the first section 3 stall on the same nine Ice reverse histories'
+lane='offline'
+after=['ice-stall-trace']
+impact=5
+feasibility=5
+learning=5
+cost=1
+gate='On all nine R71 traces, take only the first qualifying record starting on lap 1 section 3. Preserve the full-run progress maximum, 2 m / 1024 ms rule, and cumulative rescues. Require a pairwise compatible unassisted six-driver group with two per family, including at least one earlier section 1 stall. Report common projected geometry separately. This retrospective check cannot overturn the first-stall result.'
+
+[ideas.ice-stall-trace]
+title='Check whether the nine Ice I01 reverse endpoints share a first stall'
+lane='local'
+requires=['shared-dnf-clusters']
+impact=5
+feasibility=5
+learning=5
+cost=2
+gate='Reproduce all nine R70 ice_I01_rvs controls and verify every pose observation. Use the original first-stall rule (record progress at least 20 m, no more than 2 m further for 1024 ms). Require a pairwise compatible group of two seeds per family with no rescue through confirmation: same lap and section, at most 20 m apart in progress and space, 2 m vertically and 45 degrees in heading. Report shared nearby wall geometry separately, not as proof of cause. Retain all missing stalls.'
+
+[ideas.shared-dnf-clusters]
+title='Locate cross-family terminal progress clusters on all-nine non-finishes'
+lane='offline'
+after=['coverage-complement']
+impact=5
+feasibility=5
+learning=5
+cost=1
+gate='Use all 18 R69 directions with no finish of any kind, not the five assisted-only directions. Reconcile all 162 endpoints against the archived R15 and R68 records. Require at least one closed 20 m terminal progress window with two or more seeds from each of Eight, Sixteen and Student and the same terminal outcome. Report 5 and 50 m sensitivity without using it for qualification. A cluster only nominates a trace audit, not a common failure cause.'
+
 [ideas.coverage-complement]
 title='Separate shared road failures from reproducible family-specific coverage'
 lane='offline'
@@ -2745,3 +2785,27 @@ id='coverage-complement'
 result='negative'
 page='coverage-complement'
 finding='No driver finished strictly on 23/59 directions. On the remaining 39, two PPO-only directions repeated within a family but none was Student-only. Mine R02 was Student-only on the earlier 20 and cannot satisfy the two-way test.'
+
+[[evidence]]
+id='shared-dnf-clusters'
+result='pass'
+page='shared-dnf-clusters'
+finding='Four of 18 all-DNF directions met the cross-family 20 m endpoint rule. The same four qualified at 5 and 50 m. All nine Ice I01 reverse runs ended in noProgress within 0.386 m of one another. This nominates a trace audit only.'
+
+[[evidence]]
+id='ice-stall-trace'
+result='negative'
+page='ice-stall-trace'
+finding='All nine controls replayed. Three first stalls occurred near 44 m in section 1 and six near 192 m in section 3. None of the 27 balanced six-driver subsets was pairwise compatible. The only rescue occurred after first-stall confirmation.'
+
+[[evidence]]
+id='ice-section-stall'
+result='pass'
+page='ice-section-stall'
+finding='All nine archived runs stalled in lap 1 section 3. Eight reached confirmation without rescue. Three overlapping balanced groups shared one projected wall triangle, each including Sixteen 153 from the earlier section 1 cluster. This is retrospective, not recovery evidence.'
+
+[[evidence]]
+id='ice-stall-escape'
+result='negative'
+page='ice-stall-escape'
+finding='None of 27 bounded reverse maneuvers yielded an unassisted escape or finish. One branch later advanced 1,394 m, but its peak gain before the first rescue was only 0.244 m. All 36 runs replayed.'

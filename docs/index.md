@@ -4,6 +4,9 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Can the kart back out?** [Three short reverse maneuvers](research/ice-stall-escape.md) produced no unassisted escapes in 27 attempts on Ice I01 reverse. One kart later advanced 1,394 m, but only after an automatic rescue.
+- **A later bottleneck:** [all nine Ice reverse drivers stalled in section 3](research/ice-section-stall.md), including the three that first stalled earlier. Three overlapping six-driver groups met the location and heading criteria without rescue. This retrospective match does not establish a cause.
+- **Where failures begin:** [four of 18 all-DNF roads](research/shared-dnf-clusters.md) had cross-family endpoint clusters. On Ice I01 reverse all nine stopped near 194 m, but [the first sustained stalls](research/ice-stall-trace.md) split between 44 m and 192 m. No balanced six-driver group shared a first stall.
 - **Where all nine drivers struggle:** [the full coverage comparison](research/coverage-complement.md) found 23/59 directions without a rescue-free finish. Five had only assisted finishes and 18 had no finish at all. The 36 directions covered by at least one driver are not the coverage of a single policy.
 - **All 59 development directions:** [three frozen students](research/student-development-coverage.md) finished 66/177 starts without rescue. All three succeeded on 16 directions; none succeeded strictly on 33. These are exposed development roads, not the sealed reserve.
 - **How much does the road mix matter?** [Nine frozen drivers on two panels](research/panel-shift.md) showed lower strict totals on the second panel in all three families. Removing fold 1 reversed both PPO comparisons, while Student still fell from 11/24 to 6/24.

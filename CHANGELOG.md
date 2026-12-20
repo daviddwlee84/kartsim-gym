@@ -6,6 +6,10 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Compare terminal progress clusters across nine drivers, replay their
+  first and section-specific stalls on Ice I01 reverse, and test three
+  bounded reverse maneuvers after stall confirmation.
+
 - Audit shared and family-specific gaps across nine frozen drivers without
   treating a union of successful starts as a single policy.
 

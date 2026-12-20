@@ -369,6 +369,22 @@ feedback-replication *ARGS:
 following-response *ARGS:
     uv run --extra torch python scripts/following_response.py {{ARGS}}
 
+# Compare short reverse-and-forward maneuvers after confirmed section 3 stalls.
+ice-stall-escape *ARGS:
+    uv run --extra torch python scripts/ice_stall_escape.py {{ARGS}}
+
+# Compare section 3 stalls without resetting the earlier progress or rescue history.
+ice-section-stall *ARGS:
+    uv run --extra torch python scripts/ice_section_stall.py {{ARGS}}
+
+# Replay all nine Ice I01 reverse starts and compare first sustained stalls.
+ice-stall-trace *ARGS:
+    uv run --extra torch python scripts/ice_stall_trace.py {{ARGS}}
+
+# Locate cross-family endpoint clusters on the R69 roads with no finishes.
+shared-dnf-clusters *ARGS:
+    uv run --extra torch python scripts/shared_dnf_clusters.py {{ARGS}}
+
 # Identify shared and family-specific gaps on all exposed development roads.
 coverage-complement *ARGS:
     uv run --extra torch python scripts/coverage_complement.py {{ARGS}}

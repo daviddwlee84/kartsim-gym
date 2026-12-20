@@ -93,6 +93,8 @@ Why is a [verified training record](../research/scratch-lineage.md) necessary bu
 
 The [slot diagnosis](../research/pass-slot-diagnosis.md) distinguishes finding an opportunity, reaching the other driver and sustaining a lead. Which denominator answers each question?
 
+In the [terminal cluster audit](../research/shared-dnf-clusters.md), why can six endpoints in a narrow interval fail the cross-family test? Why is the final route distance insufficient to locate the first driving error?
+
 In the [nine-driver coverage audit](../research/coverage-complement.md), how can a family have more strict finishes but fewer distinct roads covered? Why would choosing a different successful driver after each race overstate deployable performance?
 
 In the [59-direction student evaluation](../research/student-development-coverage.md), why can the raw finish rate differ from the mean over 51 proxy groups? What does the weakest fold reveal that the overall rate hides?

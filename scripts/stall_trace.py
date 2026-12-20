@@ -26,7 +26,8 @@ TRACKS = {"china_R06": 6, "village_R13": 4}
 PROTOCOL = Path(__file__).resolve().parents[1] / "docs/research/stall-trace.md"
 
 
-def first_stall(samples):
+def first_stall(samples, *, onset_section=None):
+    """Optionally restrict the onset (lap, section), not the running record or lookahead."""
     record = -math.inf
     for i, point in enumerate(samples):
         progress = point["progress_m"]
@@ -34,6 +35,8 @@ def first_stall(samples):
             continue
         record = progress
         if record < 20:
+            continue
+        if onset_section is not None and (point["lap"], point["section"]) != onset_section:
             continue
         for j in range(i + 1, len(samples)):
             later = samples[j]
