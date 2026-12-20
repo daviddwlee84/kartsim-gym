@@ -4,6 +4,11 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **The training gain did not transfer:** [testing the same three anchored students on ten other directions](research/anchor-transfer.md) reduced strict finishes from 17/30 to 13/30. One new success came with five losses. The models had not trained on these directions, but the research team had already evaluated them.
+- **Preserving previous skills:** [anchoring adaptation to a frozen parent](research/retention-anchor.md) raised strict finishes from 14/18 to 16/18 on six training roads. Seeds 281 and 283 each finished all six; seed 282 lost a strict finish and still failed the target.
+- **Holding a lead:** [the Home Expert closed in on 17/32 starts](research/lead-defence.md). Visible and Masked commands differed in 29/51 pairs, but neither held a lead. The training opponent produced no qualifying approaches.
+- **Later kart contact:** [four of eight grids triggered](research/mid-race-contact.md). Live control advanced farther than the fixed tape in 3/4 and reduced impacts in all four. Explicit peer information split 2–2. All four hits were within the same 289–310 m stretch.
+- **After first kart contact:** [live feedback advanced farther on 2/8 grids](research/pack-contact-feedback.md) over the next 3.072 s. Impacts dropped from 507 to 368, mostly on one grid. All contacts that triggered this test were in the opening 1.088 s.
 - **One new finish, one lost road:** [projecting conflicting gradients](research/conflict-projection.md) let one of three students finish `village_R03` without rescue in 121.712 s. It lost `desert_R02`. Strict coverage stayed at 14/18 across six training roads; no seed passed the full test.
 - **Eight different AI drivers:** [16 shared races on Village Highway](research/pack-mixed-grid.md) produced 128 rescue-free finishes. The adapter chose different actions with peer information on every grid but won 4/8 races in each mode. Its impact count rose from 344 to 473.
 - **Forward motion is not recovery:** [all 24 model–road pairs](research/recovery-settling.md) sustained forward progress at both hold durations, but only 12/24 finished without rescue at each duration. The longer hold delayed confirmation in five pairs; the other 19 tied at the first measurable window (512 ms).

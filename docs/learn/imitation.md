@@ -85,4 +85,6 @@ In the [fixed exposure test](../research/matched-target-dose.md), why multiply t
 
 In the [quarter-weight comparison](../research/auxiliary-weight.md), the target road keeps weight 1/6 while each other road goes from 1/6 to 1/24. Why would renormalizing these weights change the question?
 
+When [matching a frozen parent](../research/retention-anchor.md), why keep the original parent and an unanchored adaptation as separate controls? Can the anchor preserve a parent's mistakes as well as its skills?
+
 [Gradient projection](../research/conflict-projection.md) changes only updates where the other roads oppose the target. If the target gradient is `(1, 0)` and the other roads contribute `(-2, 3)`, what is left after removing the opposing component? Why might Adam still take a different direction from the corrected gradient?
