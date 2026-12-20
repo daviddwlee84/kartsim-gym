@@ -17,6 +17,8 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [wall-flag-ablation](wall-flag-ablation.md) (mixed): Hiding only wall_contact changed 22/28 eligible starts. Live had 12 strict finishes versus 10 Masked on changed pairs, but 13 rescue events versus 12. Only 281 passed; 282 had more Live rescues and 283 tied on strict finishes.
+- [transfer-wall-response](transfer-wall-response.md) (mixed): Immediate control yielded 14/27 strict finishes versus 12/27 with a 256 ms post-wall hold. Three pairs favored immediate control and one favored the hold. Seeds 281 and 282 passed; 283 tied. Two starts lacked a wall flag and one hold changed no command.
 - [peer-first-action](peer-first-action.md) (negative): A single divergent command reproduced sustained reversal on focal impact ticks in 12/12 windows but on progress class in only 10/12, including two no-ops. Order 3 slot 7 and order 5 slot 3 both became ties against nearest-first. Neither order passed.
 - [peer-order-driving](peer-order-driving.md) (mixed): Closed-loop peer reversal changed 375/1,152 commands. Nearest-first gained ground in four windows, lost in two and tied six. Order 5 passed, but order 3 added one focal impact tick and lost 3.754 m in aggregate. All 24 branch tapes replayed.
 - [short-road-history](short-road-history.md) (negative): Four-decision history tied duplicate inputs at 16/30 strict development finishes versus 17/30 for the original student. Only seed 283 beat Duplicate, and none beat both controls. History retained the same 14/18 strict source finishes as Original.

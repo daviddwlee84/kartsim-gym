@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Compare immediate student control with a 256 ms command hold or masking
+  only the wall flag on ten development directions, without teacher assistance.
+
 - Isolate the first divergent peer-order command and compare it with
   sustained reversal on the same post-impact starts.
 
