@@ -79,6 +79,8 @@ Contrast [acting before a reset](../research/desert-approach.md) with [acting af
 
 The [same student](../research/student-recovery-coverage.md) can yield a failed early handoff and a successful later one. Why is elapsed time not a measure of recoverability?
 
+In the [common-clock audit](../research/ray-common-clock.md), how do four extra rescues during shared race time become ten fewer over full races? Why does matching elapsed ticks still not match the hazards encountered?
+
 In the [ray retention test](../research/ray-retention.md), why compare individual roads gained and lost instead of just counting finishes? Can a driver have fewer rescue events because it failed sooner?
 
 In the [live ray test](../research/live-approach.md), which inputs are available to the trigger and which are reserved for scoring? Why can an early warning consume the only intervention before the driver needs it?

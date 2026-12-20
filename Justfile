@@ -369,6 +369,10 @@ feedback-replication *ARGS:
 following-response *ARGS:
     uv run --extra torch python scripts/following_response.py {{ARGS}}
 
+# Split R77 rescue events at the earlier terminal physics tick in each pair.
+ray-common-clock *ARGS:
+    uv run --extra torch python scripts/ray_common_clock.py {{ARGS}}
+
 # Check the frozen live ray rule against both development panels.
 ray-retention *ARGS:
     uv run --extra torch python scripts/ray_retention.py {{ARGS}}
