@@ -122,6 +122,7 @@ nav = [
       { "Teammate label transfer" = "research/team-transfer.md" },
       { "Teammate route gap" = "research/team-gap-control.md" },
       { "Team points or progress?" = "research/team-reward-pilot.md" },
+      { "Team rewards against other rivals" = "research/team-reward-transfer.md" },
       { "All-road coverage contract" = "research/coverage-registry.md" },
       { "Solo boost modes" = "research/solo-boost.md" },
       { "PPO scaling protocol" = "research/ppo-scaling.md" },

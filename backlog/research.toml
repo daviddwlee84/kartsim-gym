@@ -1005,6 +1005,16 @@ learning=5
 cost=3
 gate='Reproduce all three R28 mixed controls at identical initialization, normalization, draws and update count. Reflect 20 of 40 draws per road per update including steering logits. Freeze all students before driving on the six sources and ten R29 development directions. Require more strict transfer gains than losses per seed and no paired source strict loss. No inference reflection or reserved roads.'
 
+[ideas.team-reward-transfer]
+title='Transfer the short rank-reward pilot to two frozen opponents'
+lane='local'
+after=['team-reward-pilot']
+impact=5
+feasibility=5
+learning=5
+cost=2
+gate='Use all six frozen R46 adapters against Single and Eight on both grids. Match the 12 original shared-partner Points controls. Require higher aggregate learner points, no extra contacts or DNFs and no strict coverage loss on either side in every opponent-grid cell. Verify all 24 replays.'
+
 [ideas.team-reward-pilot]
 title='Check rank reward exposure against the original Home Expert at 32 PPO rounds'
 lane='local'
@@ -2304,3 +2314,9 @@ result='negative'
 page='team-reward-pilot'
 finding='All six training runs reached two rank events on grid A. Against the Home Expert the points bonus changed scores from 44 to 42 on A and 38 to 44 on B, but contacts rose on both. No grid passed.'
 adjust={team-reward-control=1}
+
+[[evidence]]
+id='team-reward-transfer'
+result='mixed'
+page='team-reward-transfer'
+finding='One of four rival-grid combinations passed. All 96 starts finished strictly. The three individual score gains all came with more field contact ticks; on Eight B the point gain and contact reduction came from different seeds.'

@@ -75,6 +75,8 @@ and [PPO](https://arxiv.org/abs/1707.06347).
 
 Distinguish [widening a PPO driver](../research/ppo-scaling.md) from giving the [critic extra information](../research/team-mappo.md).
 
+In [the cross-opponent comparison](../research/team-reward-transfer.md), why hold the six adapters fixed and replace only the rival drivers? What would be lost by adding the two starting grids together before checking contact and completion?
+
 The [team reward pilot](../research/team-reward-pilot.md) checks the first rank point actually earned in training. Why would a rollout that never reaches a finish fail to test a finish bonus? Why should the two policies agree through their first reward difference but not necessarily afterwards?
 
 Compare [simulation time with wall time](../research/training-clock.md) before selecting a larger training budget.
