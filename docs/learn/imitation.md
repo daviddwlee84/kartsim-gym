@@ -71,6 +71,8 @@ In the [common-state audit](../research/source-agreement.md), the student rankin
 
 In the [target fit audit](../research/gap-fit.md), all three pairs reduced KL but none finished the target. Which states would you need to observe to test whether the student can correct its own mistakes?
 
+In the [shared gate encoder test](../research/shared-gate-encoder.md), each design adds 220 parameters. How many hidden activations does each compute for the five gates? Why can the full policy still distinguish the nearest gate from the farthest one?
+
 In the [90-input gate comparison](../research/gate-appendix.md), why give the control eight duplicate values rather than just eight zeros? If two policies produce identical initial logits, can their gradients still differ on the first update?
 
 In the [adjacent gate experiment](../research/gate-turns.md), what changes if the same road is viewed from a kart facing a different direction? Why would using the original raw inputs with a transformed checkpoint be incorrect even though both have 82 features?

@@ -425,6 +425,10 @@ gap-fit *ARGS:
 gap-student *ARGS:
     uv run --extra torch python scripts/gap_student.py {{ARGS}}
 
+# Share the gate encoder or partition its weights across the five gate positions.
+shared-gate-encoder *ARGS:
+    uv run --extra torch python scripts/shared_gate_encoder.py {{ARGS}}
+
 # Preserve all original inputs and compare two equal-sized gate appendices.
 gate-appendix *ARGS:
     uv run --extra torch python scripts/gate_appendix.py {{ARGS}}

@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Compare shared and position-specific gate encoders at equal parameter
+  count while retaining the original 82 inputs and initial predictions.
+
 - Compare adjacent and duplicate gate inputs at equal model size while
   preserving the original 82 features and matching initial predictions.
 
