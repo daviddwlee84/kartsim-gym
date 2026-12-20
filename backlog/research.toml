@@ -845,6 +845,66 @@ learning=4
 cost=2
 gate='Compare the archived M1 and paired clean commands before the held-out offset. Separate exact action-prefix changes from causal claims and never use evaluation frames for fitting.'
 
+[ideas.teacher-disagreement]
+title='Compare both teachers on identical states from the six demonstrated roads'
+lane='local'
+requires=['gap-fit']
+impact=5
+feasibility=5
+learning=5
+cost=2
+gate='Verify both frozen teachers and each recorded label. Compare joint and per-head disagreements by road and donor with equal-road and decision-weighted rates. Never infer the correct action from disagreement alone.'
+
+[ideas.same-base-opponent]
+title='Check whether a stronger frozen driver can create clean pass opportunities without a handoff'
+lane='local'
+after=['pass-milestones']
+impact=4
+feasibility=4
+learning=5
+cost=3
+gate='Freeze training-only rival and delay grid before driving. Require a replayed clean pass in both slots on distinct histories before training adapters; report all non-triggers and interruptions.'
+
+[ideas.gap-fit]
+title='Check whether target imitation improved despite zero autonomous target finishes'
+lane='local'
+after=['gap-student']
+impact=5
+feasibility=5
+learning=5
+cost=1
+gate='Require lower mean five-head teacher-to-student KL and fewer joint misses than rehearsal on all 3839 donor states in each pair. Report first mismatch and parent baseline, not transfer.'
+
+[ideas.desert-resets]
+title='Identify repeated rescue triggers on Desert R01 with the frozen source teachers'
+lane='local'
+requires=['teacher-gaps']
+impact=5
+feasibility=4
+learning=5
+cost=2
+gate='Match all six original terminal results and account for every rescue before assigning any mechanism. Do not infer physical falls from outcome labels.'
+
+[ideas.camera-anchor]
+title='Preserve M1 commands on training-only histories during recovery updates'
+lane='colab'
+after=['camera-preservation']
+impact=4
+feasibility=3
+learning=5
+cost=3
+gate='Use separate training histories, never fit evaluation prefixes. Require strict clean finishes and paired recovery gains on fresh effective interventions.'
+
+[ideas.gap-student]
+title='Test one additional verified source demonstration without losing prior strict finishes'
+lane='local'
+requires=['teacher-gaps']
+impact=5
+feasibility=4
+learning=5
+cost=2
+gate='Require strict Village R03 gains and retention of every paired control strict finish on the five original demonstration roads in each of three matched seeds. No evaluation-road training.'
+
 [[evidence]]
 id='first'
 result='pass'
@@ -1367,3 +1427,30 @@ result='negative'
 page='camera-retention'
 finding='Both recovery-only and half-clean fits lost the clean finish in both seeds. Four of ten interventions were no-ops; there was no common effective side across all policies.'
 adjust={camera-preservation=1}
+
+[[evidence]]
+id='teacher-gaps'
+result='pass'
+page='teacher-gaps'
+finding='Six frozen R15 actors supplied one additional verified zero-rescue demonstration on Village R03. Desert R01 and Forest R04 had no finish. The bank now covers six of eight training roads.'
+adjust={gap-student=2}
+
+[[evidence]]
+id='camera-preservation'
+result='negative'
+page='camera-preservation'
+finding='All four fine-tunes changed their clean action at decision 6 or 11, well before intervention 216. Subsequent time-index mismatches do not identify the cause of failure.'
+
+[[evidence]]
+id='gap-student'
+result='negative'
+page='gap-student'
+finding='Both continuations failed Village R03 in all three pairs. Extended 253 needed one rescue on Forest R05, reducing strict source coverage from 15/24 to 14/24.'
+adjust={gap-fit=2}
+
+[[evidence]]
+id='gap-fit'
+result='pass'
+page='gap-fit'
+finding='All three extended students reduced KL and joint misses on the 3,839 donor states. They still missed 7,634/11,517 commands and none finished. This passes the fit check only.'
+adjust={teacher-disagreement=2,desert-resets=1}

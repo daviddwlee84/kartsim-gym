@@ -68,3 +68,7 @@ Is the student too small, or trained too briefly? Compare [width and learning ra
 Compare the [verified source trajectories](../research/verified-teachers.md) with the [paired student experiment](../research/source-distill.md). If three teachers finish the same five roads, what does a second teacher add besides more frames?
 
 In the [common-state audit](../research/source-agreement.md), the student ranking reverses when the reference bank changes. Why is neither ranking a measure of closed-loop recovery?
+
+In the [target fit audit](../research/gap-fit.md), all three pairs reduced KL but none finished the target. Which states would you need to observe to test whether the student can correct its own mistakes?
+
+The [sixth demonstration road](../research/teacher-gaps.md) changes which roads a student can practice. In the [paired continuation](../research/gap-student.md), why would counting only the total number of finishes hide forgetting?

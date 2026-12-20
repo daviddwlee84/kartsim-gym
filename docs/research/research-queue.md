@@ -6,8 +6,10 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 | ID | State | Score (adjustment) | Lane | Hypothesis or task | Advance only if |
 |---|---|---:|---|---|---|
-| `camera-preservation` | ready | 13.0 (+1) | local | Check whether recovery updates alter M1 actions before any perturbation | Compare the archived M1 and paired clean commands before the held-out offset. Separate exact action-prefix changes from causal claims and never use evaluation frames for fitting. |
-| `teacher-gaps` | ready | 12.5 (+0) | local | Check whether independent training-only drivers can supply the three missing source demonstrations | Freeze the alternate teacher pool and all missing source directions before driving. Verify each complete zero-rescue demonstration with stock replay; never train on evaluation roads. |
+| `teacher-disagreement` | ready | 17.0 (+2) | local | Compare both teachers on identical states from the six demonstrated roads | Verify both frozen teachers and each recorded label. Compare joint and per-head disagreements by road and donor with equal-road and decision-weighted rates. Never infer the correct action from disagreement alone. |
+| `desert-resets` | ready | 13.5 (+1) | local | Identify repeated rescue triggers on Desert R01 with the frozen source teachers | Match all six original terminal results and account for every rescue before assigning any mechanism. Do not infer physical falls from outcome labels. |
+| `same-base-opponent` | ready | 7.0 (+0) | local | Check whether a stronger frozen driver can create clean pass opportunities without a handoff | Freeze training-only rival and delay grid before driving. Require a replayed clean pass in both slots on distinct histories before training adapters; report all non-triggers and interruptions. |
+| `camera-anchor` | ready | 5.67 (+0) | colab | Preserve M1 commands on training-only histories during recovery updates | Use separate training histories, never fit evaluation prefixes. Require strict clean finishes and paired recovery gains on fresh effective interventions. |
 | `reserve` | review | 3.0 (+0) | review | Independent review of the final road reserve | Independent layout review and support audit; no silent denominator reductions. |
 | `fork` | needs stall:pass | 12.5 (+0) | local | Trace the earliest loss of control before clustered DNFs | A short intervention rescues a matched prefix in multiple policies. |
 | `scale` | needs updates:pass | 7.67 (+0) | colab | Replicate the winning update recipe on independent seeds | The coverage gain survives three fresh paired training seeds. |
@@ -16,6 +18,10 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [gap-fit](gap-fit.md) (pass): All three extended students reduced KL and joint misses on the 3,839 donor states. They still missed 7,634/11,517 commands and none finished. This passes the fit check only. Priority: teacher-disagreement +2, desert-resets +1.
+- [gap-student](gap-student.md) (negative): Both continuations failed Village R03 in all three pairs. Extended 253 needed one rescue on Forest R05, reducing strict source coverage from 15/24 to 14/24. Priority: gap-fit +2.
+- [camera-preservation](camera-preservation.md) (negative): All four fine-tunes changed their clean action at decision 6 or 11, well before intervention 216. Subsequent time-index mismatches do not identify the cause of failure.
+- [teacher-gaps](teacher-gaps.md) (pass): Six frozen R15 actors supplied one additional verified zero-rescue demonstration on Village R03. Desert R01 and Forest R04 had no finish. The bank now covers six of eight training roads. Priority: gap-student +2.
 - [camera-retention](camera-retention.md) (negative): Both recovery-only and half-clean fits lost the clean finish in both seeds. Four of ten interventions were no-ops; there was no common effective side across all policies. Priority: camera-preservation +1.
 - [source-agreement](source-agreement.md) (pass): All six students were compared on the same 26,493 common and 75,154 pooled states. The steering agreement ranking reversed with the reference bank, while development coverage tied. The audit passed, not a new driving gate.
 - [distill](source-distill.md) (negative): Single and multi students both finished 15/30 development starts without rescues. The best tied Eight 143 at 6/10. The bank provided alternative trajectories on five roads, not additional successful source roads. Priority: source-agreement +2.

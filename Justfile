@@ -209,6 +209,22 @@ recovery-ppo *ARGS:
 stall-penalty *ARGS:
     uv run --extra torch python scripts/stall_penalty.py {{ARGS}}
 
+# Measure fit on the verified target trajectory without running new races.
+gap-fit *ARGS:
+    uv run --extra torch python scripts/gap_fit.py {{ARGS}}
+
+# Compare matched students with and without the additional source demonstration.
+gap-student *ARGS:
+    uv run --extra torch python scripts/gap_student.py {{ARGS}}
+
+# Check independent frozen actors on missing training directions only.
+teacher-gaps *ARGS:
+    uv run --extra torch python scripts/teacher_gaps.py {{ARGS}}
+
+# Compare M1 and fine-tuned clean inputs before any steering override.
+camera-preservation *ARGS:
+    uv run python scripts/camera_preservation.py {{ARGS}}
+
 # Audit steering agreement and strict completion on identical teacher states.
 source-agreement *ARGS:
     uv run --extra torch python scripts/source_agreement.py {{ARGS}}

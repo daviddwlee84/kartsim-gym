@@ -68,3 +68,5 @@ Which part of the correction needs live state? Compare [feedback, a short pulse 
 The [Expert recovered](../research/camera-recovery.md), but the [camera students lost their clean finish](../research/camera-recovery-pilot.md). Why is the clean run an essential control before crediting a recovery intervention?
 
 Does [rehearsing a clean Expert trajectory](../research/camera-retention.md) preserve the camera driver's own behavior? Compare the two policies' clean runs before interpreting the intervention results.
+
+In the [camera opening audit](../research/camera-preservation.md), the first command changed long before the disturbance. Why are later differences at the same time index no longer comparisons on identical observations?
