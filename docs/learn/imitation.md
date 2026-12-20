@@ -74,3 +74,7 @@ In the [target fit audit](../research/gap-fit.md), all three pairs reduced KL bu
 The [sixth demonstration road](../research/teacher-gaps.md) changes which roads a student can practice. In the [paired continuation](../research/gap-student.md), why would counting only the total number of finishes hide forgetting?
 
 When [two teachers disagree](../research/teacher-disagreement.md), a single changed button counts as a complete command mismatch. How would you test the [effect of changing a single head](../research/button-swap.md) without giving a student a recorded route?
+
+The [opening swaps](../research/button-window.md) changed commands without changing the finish time. Why is matching a button press at every step different from matching a driving outcome?
+
+The [six-source width comparison](../research/source-width.md) holds the training examples fixed. How do parameter count, optimizer updates and CPU time differ as notions of budget?

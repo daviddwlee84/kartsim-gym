@@ -90,3 +90,5 @@ Why can a [three-kart intersection](../research/kart-consistency.md) grow while 
 A [single-driver passing control](../research/same-base-opponent.md) keeps the same policy before and after the approach. What else would you need to show that an opponent observation helped?
 
 Why is a [verified training record](../research/scratch-lineage.md) necessary but insufficient for certifying a genuinely unseen route?
+
+The [slot diagnosis](../research/pass-slot-diagnosis.md) distinguishes finding an opportunity, reaching the other driver and sustaining a lead. Which denominator answers each question?

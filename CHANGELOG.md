@@ -6,6 +6,10 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Compare 256- and 512-unit students on identical six-source batches.
+- Separate opening and later resource-head substitutions, test post-reset
+  steering and diagnose missed passes on the frozen two-slot panel.
+
 - Reconcile the Eight 143 training record, trace Desert rescue requests
   and check whether one driver can pass cleanly without a handoff.
 - Compare teacher decisions on common inputs and test live resource-button
