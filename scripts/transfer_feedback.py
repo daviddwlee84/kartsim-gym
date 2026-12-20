@@ -101,11 +101,13 @@ def probe(out, tracks, stock):
     return ws
 
 
-def held(commands):
-    if len(commands) <= RELEASE:
+def held(commands, *, release=RELEASE):
+    if type(release) is not int or release <= OFFSET:
+        raise ValueError("invalid release boundary")
+    if len(commands) <= release:
         return None
     tape = commands.copy()
-    tape[OFFSET:RELEASE] = [tape[OFFSET - 1]] * (RELEASE - OFFSET)
+    tape[OFFSET:release] = [tape[OFFSET - 1]] * (release - OFFSET)
     return tape
 
 
@@ -119,15 +121,15 @@ def match(a, b, count):
         raise ValueError("rescue history mismatch")
 
 
-def compare(original, live, frozen):
+def compare(original, live, frozen, *, release=RELEASE):
     donor = original[0].race.actions
-    tape = held(donor)
+    tape = held(donor, release=release)
     if tape is None:
         raise ValueError("no release tail")
     match(original, live, OFFSET)
     match(original, frozen, OFFSET)
     a, b = live[0].race, frozen[0].race
-    stop = min(RELEASE, a.decisions, b.decisions)
+    stop = min(release, a.decisions, b.decisions)
     match(live, frozen, stop)
     if (
         a.actions[:stop] != tape[:stop]
@@ -137,7 +139,7 @@ def compare(original, live, frozen):
     ):
         raise ValueError("wrong hold, tail or cutoff")
     changed = sum(a.actions[i] != donor[i] for i in range(OFFSET, stop))
-    if min(a.decisions, b.decisions) <= RELEASE:
+    if min(a.decisions, b.decisions) <= release:
         if a != b or a.outcome == CUTOFF:
             raise ValueError("different pre-release terminals")
         return {"status": "short", "changed": changed}
@@ -146,12 +148,12 @@ def compare(original, live, frozen):
             match(original, arm, len(donor))
             if original[0].race != arm[0].race:
                 raise ValueError("no-op diverged")
-    span = range(RELEASE, min(a.decisions, b.decisions))
+    span = range(release, min(a.decisions, b.decisions))
     diff = [i for i in span if a.actions[i] != b.actions[i]]
     return {
         "status": "changed" if changed else "no_op",
         "changed": changed,
-        "release_sha256": sha256(live[0].observations[RELEASE]).hexdigest(),
+        "release_sha256": sha256(live[0].observations[release]).hexdigest(),
         "first_tail_difference": diff[0] if diff else None,
         "tail_differences": len(diff),
     }
@@ -202,7 +204,7 @@ def run(out: Path):
 
 
 @torch.inference_mode()
-def run_model(out, model, protocol, limit, started):
+def run_model(out, model, protocol, limit, started, *, release=RELEASE):
     stock, source, references, act = inputs(model)
     tracks = source["tracks"]
     out.mkdir(exist_ok=False)
@@ -222,7 +224,7 @@ def run_model(out, model, protocol, limit, started):
             "tracks": tracks,
             "reset": 999,
             "kart": 0,
-            "hold": [OFFSET, RELEASE],
+            "hold": [OFFSET, release],
             "cpu_limit": limit,
         },
     )
@@ -290,11 +292,13 @@ def run_model(out, model, protocol, limit, started):
     rows = []
     for track, original in originals.items():
         row = {"track": track, "donor": original[1], "status": "short"}
-        tape = held(original[0].race.actions)
+        tape = held(original[0].race.actions, release=release)
         if tape is not None:
-            live = trial(track, "live", tape[:RELEASE], act)
+            live = trial(track, "live", tape[:release], act)
             frozen = trial(track, "frozen", tape)
-            row.update(compare(original, live, frozen), live=live[1], frozen=frozen[1])
+            row.update(
+                compare(original, live, frozen, release=release), live=live[1], frozen=frozen[1]
+            )
         rows.append(row)
         print(track, row["status"], cpu_seconds(), flush=True)
     scores = summarize(rows, tracks)

@@ -213,6 +213,14 @@ stall-penalty *ARGS:
 progress-matched-suffix *ARGS:
     uv run --extra torch python scripts/progress_matched_suffix.py {{ARGS}}
 
+# Compare 256 and 512 ms input holds on the frozen development panel.
+feedback-duration *ARGS:
+    uv run --extra torch python scripts/feedback_duration.py {{ARGS}}
+
+# Test absolute following gains on training histories excluded from R35.
+absolute-following *ARGS:
+    uv run --extra torch python scripts/absolute_following.py {{ARGS}}
+
 # Replicate the held-input comparison across the remaining frozen seeds.
 feedback-replication *ARGS:
     uv run --extra torch python scripts/feedback_replication.py {{ARGS}}

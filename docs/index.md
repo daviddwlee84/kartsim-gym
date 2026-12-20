@@ -4,6 +4,8 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Longer input holds:** [doubling the hold from 256 to 512 ms](research/feedback-duration.md) reduced on-time strict live finishes from 8/24 to 4/24 on matched cases. Both durations reached 12/24 eventually, but not on identical roads. Only two of three seeds passed the longer-hold gate.
+- **Following on different approaches:** [six histories excluded from R35](research/absolute-following.md) gave identical following outcomes with and without peer inputs. After the rival intervention both scored 0/9 in slot 0 and 2/9 in slot 1. The earlier relative advantage did not repeat.
 - **Feedback replicated:** [both remaining students](research/feedback-replication.md) finished 3/9 changed holds without rescue by the original deadline versus 0/9 for frozen commands. Each reached 5/9 eventually. Three frozen tapes ended before termination. These are the same ten development directions, not a sealed test.
 - **When the rival slowed:** [Visible lost one fewer qualifying follow per slot](research/following-response.md) than Masked, but both ended at 3/9 in each slot. The relative gate passed because Visible started lower, not because it followed more after the intervention.
 - **Feedback beyond training:** [holding the last command for 256 ms](research/transfer-feedback.md) changed inputs on six of ten development directions. Live feedback finished 2/6 without rescue by the original deadline versus 0/6 on frozen commands. Both gains came from one fold. Three holds changed nothing and one start ended too early.
