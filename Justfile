@@ -209,6 +209,14 @@ recovery-ppo *ARGS:
 stall-penalty *ARGS:
     uv run --extra torch python scripts/stall_penalty.py {{ARGS}}
 
+# Compare the original mixed policy against quarter-weight auxiliary gradients.
+auxiliary-weight *ARGS:
+    uv run --extra torch python scripts/auxiliary_weight.py {{ARGS}}
+
+# Reconstruct held lead and crossing on the frozen transfer panel.
+transfer-lead *ARGS:
+    uv run --extra torch python scripts/transfer_lead.py {{ARGS}}
+
 # Isolate auxiliary gradients while holding target draws and their weight fixed.
 matched-target-dose *ARGS:
     uv run --extra torch python scripts/matched_target_dose.py {{ARGS}}

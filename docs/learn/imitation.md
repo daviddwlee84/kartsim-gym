@@ -82,3 +82,5 @@ The [six-source width comparison](../research/source-width.md) holds the trainin
 In the [single-road comparison](../research/target-only-fit.md), the total budget stays constant but the target gets more updates per example. Why does this limit what we can conclude about interference?
 
 In the [fixed exposure test](../research/matched-target-dose.md), why multiply the mean loss on 40 target examples by 40/240? Compare the target gradients at identical logits, then consider what happens to the optimizer state after one update.
+
+In the [quarter-weight comparison](../research/auxiliary-weight.md), the target road keeps weight 1/6 while each other road goes from 1/6 to 1/24. Why would renormalizing these weights change the question?

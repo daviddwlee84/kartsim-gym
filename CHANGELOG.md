@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Test partial auxiliary gradients at fixed target exposure and add a
+  replay check for held lead across transfer rivals.
+
 - Isolate auxiliary imitation gradients at fixed target exposure and check
   contact sensitivity across paired rival histories.
 

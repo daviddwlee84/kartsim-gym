@@ -6,9 +6,9 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 | ID | State | Score (adjustment) | Lane | Hypothesis or task | Advance only if |
 |---|---|---:|---|---|---|
-| `auxiliary-weight` | ready | 17.0 (+2) | local | Test partial auxiliary gradients at the same target exposure | Fix auxiliary gradients at one quarter of the original weight, keeping all target draws and weights unchanged. Require a strict Village R03 gain and no lost strict source direction versus the mixed control for each seed. Do not select a ratio after scoring. |
+| `transfer-interruptions` | ready | 13.0 (+1) | local | Identify which driver interrupts transfer approaches before and during a held lead | Bind the complete replay and reproduce all cell counts before attributing the first interruption by car, including ties. Retain all 180 pairs and report the held-lead subset without changing the original clean gate. |
+| `student-recovery-coverage` | ready | 10.33 (+2) | local | Test whether the source teacher can recover from student-driven states | Freeze source-only student prefixes and take over with the verified teacher. Require exact prefix matching, an autonomous teacher baseline and verified zero-rescue teacher completions before admitting recovery labels. Never count a handoff as a student finish. |
 | `camera-anchor` | ready | 5.67 (+0) | colab | Preserve M1 commands on training-only histories during recovery updates | Use separate training histories, never fit evaluation prefixes. Require strict clean finishes and paired recovery gains on fresh effective interventions. |
-| `transfer-lead` | ready | 5.25 (+1) | local | Recover held lead and crossing separately from the original transfer histories | Reproduce every archived transfer prefix and both branch scores before measuring held lead. Keep all 180 pairs, including interruptions, and the original rival/slot gate. Do not infer lead from a clean-pass failure. |
 | `lineage-review-packet` | review | 6.67 (+0) | review | Prepare independent review evidence for the recorded source and inspection history | Require independent attestation of provenance and prior exposure. Mark undocumented history unresolved; do not open reserve layouts or clear the separate reserve gate. |
 | `reserve` | review | 3.0 (+0) | review | Independent review of the final road reserve | Independent layout review and support audit; no silent denominator reductions. |
 | `fork` | needs stall:pass | 12.5 (+0) | local | Trace the earliest loss of control before clustered DNFs | A short intervention rescues a matched prefix in multiple policies. |
@@ -18,6 +18,8 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [transfer-lead](transfer-lead.md) (negative): All 60 prefixes and 360 branch scores reproduced. Visible and Masked held leads in 9 and 8 of 180 windows, six interrupted in each mode. Clean passes were 1 vs 0; no rival/slot cell passed. Priority: transfer-interruptions +1.
+- [auxiliary-weight](auxiliary-weight.md) (negative): Quarter-weight auxiliaries improved target imitation but all six target starts ended in noProgress. Both arms scored 14/15 strict on the other roads; 281 gained Forest R05 and 282 lost Forest R02. Stop the weight sweep. Priority: student-recovery-coverage +2.
 - [matched-target-dose](matched-target-dose.md) (mixed): Removing auxiliary gradients at fixed target exposure lowered target KL in all three pairs. Strict Village R03 finishes rose from 0/3 to 1/3, but the other five roads fell from 14/15 to 1/15. Keep the mixed reference. Priority: auxiliary-weight +2.
 - [peer-contact-tail](peer-contact-tail.md) (negative): Visible saved two contact ticks across 180 paired branches and one to three ticks under every prefix omission. Five of six differences came from seed 162. No rival/slot cell passed. Held lead alone was not recorded. Priority: transfer-lead +1.
 - [width-transfer](width-transfer.md) (mixed): On ten model-held-out development directions, strict finishes were 17/30 at 256 and 16/30 at 512. Standard counts tied at 18/30. Only seed 281 gained without losing any paired strict finish.
