@@ -369,6 +369,14 @@ feedback-replication *ARGS:
 following-response *ARGS:
     uv run --extra torch python scripts/following_response.py {{ARGS}}
 
+# Mask only the first eight decisions of wall-contact feedback, never the controls.
+wall-flag-ablation *ARGS:
+    uv run --extra torch python scripts/transfer_wall_response.py --mask-wall {{ARGS}}
+
+# Compare immediate control with holding the last command at first wall contact.
+transfer-wall-response *ARGS:
+    uv run --extra torch python scripts/transfer_wall_response.py {{ARGS}}
+
 # Compare live and time-indexed controls after an input hold outside training.
 transfer-feedback *ARGS:
     uv run --extra torch python scripts/transfer_feedback.py {{ARGS}}

@@ -79,6 +79,10 @@ Contrast [acting before a reset](../research/desert-approach.md) with [acting af
 
 The [same student](../research/student-recovery-coverage.md) can yield a failed early handoff and a successful later one. Why is elapsed time not a measure of recoverability?
 
+When [masking only the wall flag](../research/wall-flag-ablation.md), why compare both proposals on the same live state? How can two tapes differ long after the mask is removed?
+
+In the [first-wall comparison](../research/transfer-wall-response.md), both arms use the same student after the hold. What does a Live-only strict finish tell us about response timing? Why does it not isolate the wall feature itself?
+
 In the [input-hold comparison](../research/transfer-feedback.md), why compare live control and recorded commands at the same deadline before counting later finishes?
 
 In the [held-input replication](../research/feedback-replication.md), why separate a driver that finishes late from a frozen action sequence that ends before the simulator terminates?

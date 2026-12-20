@@ -1428,6 +1428,26 @@ learning=5
 cost=3
 gate='Freeze training-only matched histories and rival speed changes before scoring. Compare peer-visible and masked responses to the same change with unchanged controls; report spacing, progress, contact and interruptions without inferring intent.'
 
+[ideas.wall-flag-ablation]
+title='Isolate the wall flag from other live feedback on development roads'
+lane='local'
+after=['transfer-wall-response']
+impact=5
+feasibility=5
+learning=5
+cost=2
+gate='Freeze all 30 R64 Live histories and reproduce each one. At every eligible first wall flag (including the held-command no-op), zero only wall_contact for eight decisions while keeping all other inputs live. Replay every branch. For each seed require at least four changed pairs, more strict Live-only than Masked-only finishes and no extra Live rescue events on changed pairs. Retain misses, no-ops and short windows. Do not infer that a null result rules out use of other signals.'
+
+[ideas.transfer-wall-response]
+title='Test immediate student control at first wall contact on development roads'
+lane='local'
+after=['feedback-replication','wall-prior-control']
+impact=5
+feasibility=5
+learning=5
+cost=3
+gate='Reproduce all 30 R29 width-256 controls. At the first pre-action wall flag before rescue compare live control with holding the last applied command for eight decisions then resuming the same student. Match the full prefix and replay every run on stock JS. Keep missed, assisted, short and no-op starts. For each seed require at least four changed pairs, more strict live-only than held-only finishes and no more live rescue events on changed pairs. No teacher or target tuning.'
+
 [ideas.transfer-feedback]
 title='Test feedback after an input hold on model-held-out development roads'
 lane='local'
@@ -2647,3 +2667,15 @@ id='peer-first-action'
 result='negative'
 page='peer-first-action'
 finding='A single divergent command reproduced sustained reversal on focal impact ticks in 12/12 windows but on progress class in only 10/12, including two no-ops. Order 3 slot 7 and order 5 slot 3 both became ties against nearest-first. Neither order passed.'
+
+[[evidence]]
+id='transfer-wall-response'
+result='mixed'
+page='transfer-wall-response'
+finding='Immediate control yielded 14/27 strict finishes versus 12/27 with a 256 ms post-wall hold. Three pairs favored immediate control and one favored the hold. Seeds 281 and 282 passed; 283 tied. Two starts lacked a wall flag and one hold changed no command.'
+
+[[evidence]]
+id='wall-flag-ablation'
+result='mixed'
+page='wall-flag-ablation'
+finding='Hiding only wall_contact changed 22/28 eligible starts. Live had 12 strict finishes versus 10 Masked on changed pairs, but 13 rescue events versus 12. Only 281 passed; 282 had more Live rescues and 283 tied on strict finishes.'

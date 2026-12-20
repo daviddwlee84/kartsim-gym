@@ -4,6 +4,8 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **What the wall flag contributes:** [hiding only `wall_contact`](research/wall-flag-ablation.md) changed commands in 22 of 28 eligible starts. Two rescue-free finishes became `noProgress`: one after a drift change and one after an acceleration change. Only one of three seeds passed both the finish and rescue criteria.
+- **After wall contact on development roads:** [immediate student control](research/transfer-wall-response.md) gave 14/27 rescue-free finishes versus 12/27 after holding the previous command for 256 ms. Two seeds benefited and one tied. Neither arm used a teacher.
 - **One changed command:** [returning to nearest-first immediately](research/peer-first-action.md) reproduced the focal impact count in 12/12 windows, but only 10/12 matched the progress class of sustained reversal. Two matches were no-ops. Both exceptions became ties against the original driver.
 - **Driving after kart contact:** [executing both peer orders](research/peer-order-driving.md) produced 375 different commands over 1,152 decisions. Nearest-first gained ground in four windows, lost ground in two and tied six. One extra impact tick in order 3 kept it from passing both orders.
 - **Generalist memory:** [adding a snapshot from 128 ms earlier](research/short-road-history.md) tied duplicated current inputs at 16/30 strict development finishes, below the 82-input baseline at 17/30. No seed beat both controls.
