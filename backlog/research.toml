@@ -1005,6 +1005,16 @@ learning=5
 cost=3
 gate='Reproduce all three R28 mixed controls at identical initialization, normalization, draws and update count. Reflect 20 of 40 draws per road per update including steering logits. Freeze all students before driving on the six sources and ten R29 development directions. Require more strict transfer gains than losses per seed and no paired source strict loss. No inference reflection or reserved roads.'
 
+[ideas.team-reward-pilot]
+title='Check rank reward exposure against the original Home Expert at 32 PPO rounds'
+lane='local'
+after=['team-gap-control']
+impact=5
+feasibility=5
+learning=5
+cost=2
+gate='Pair seeds 11, 21 and 31 for 4096 shared decisions each. Require identical commands through first nonzero rank credit, ranking events in both training arms, matching reset grids, R4 points-arm controls and exact replay. Require higher summed points with no extra contacts or strict losses on either side per grid against the same Expert. Not cross-opponent validation.'
+
 [ideas.team-reward-control]
 title='Test a team point reward against team progress alone after actual finishes'
 lane='colab'
@@ -2287,3 +2297,10 @@ id='contact-peer-control'
 result='mixed'
 page='contact-peer-control'
 finding='Masking peers after the same R44 impacts changed every eligible command window. Progress split four better, four worse and four ties with identical focal impact counts. Only order 5 passed.'
+
+[[evidence]]
+id='team-reward-pilot'
+result='negative'
+page='team-reward-pilot'
+finding='All six training runs reached two rank events on grid A. Against the Home Expert the points bonus changed scores from 44 to 42 on A and 38 to 44 on B, but contacts rose on both. No grid passed.'
+adjust={team-reward-control=1}

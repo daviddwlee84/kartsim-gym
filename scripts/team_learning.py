@@ -64,7 +64,7 @@ def shared_reward(raw, team, old_points, new_points, active):
     return active.float() * reward
 
 
-def train(env, base, rival, show, rounds, scale, seed, dest):
+def train(env, base, rival, show, rounds, scale, seed, dest, *, rank_credit=True, observer=None):
     torch.manual_seed(seed)
     model = PackPolicy(base, (MAX_PEERS + (3 if isinstance(env, TeamRaceEnv) else 1), PEER_DIM))
     optimizer = torch.optim.Adam(model.adapter.parameters(), lr=LR, eps=1e-5)
@@ -93,7 +93,14 @@ def train(env, base, rival, show, rounds, scale, seed, dest):
                 old = standings(info, team)["points"][0]
                 obs, raw, term, trunc, info = env.step(commands)
                 points = standings(info, team)["points"][0]
-                reward = shared_reward(raw, team, old, points, active) / scale
+                if observer is not None:
+                    observer(team, commands, obs, info, old, points, active)
+                reward = (
+                    shared_reward(
+                        raw, team, old if rank_credit else 0, points if rank_credit else 0, active
+                    )
+                    / scale
+                )
                 ended = torch.as_tensor((term | trunc)[list(team)])
                 keep = active & ~torch.as_tensor(term[list(team)])
                 bootstrap = torch.zeros_like(values)
