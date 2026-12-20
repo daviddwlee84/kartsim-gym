@@ -935,6 +935,26 @@ learning=5
 cost=2
 gate='Freeze all three R15 Sixteen actors and eight added sources. Keep every official start. Require stock replay and no rescue for labels, selecting the lowest eligible seed per road. Require at least two additional roads before training. Exclude the entire 16-road lineage from transfer scoring.'
 
+[ideas.short-road-history]
+title='Compare recent driving history with duplicated current observations at equal width'
+lane='local'
+after=['adaptive-road-loss']
+impact=5
+feasibility=4
+learning=5
+cost=3
+gate='Use the same six verified trajectories, matched R28 draws and three seeds. Compare current plus four-decisions-old observations with current duplicated, identical 164-input initialization and zero extra weights. Never cross trajectory boundaries; pad with the reset state. Require each seed to improve strict R29 development coverage over both duplicate and R28 controls without losing strict source finishes.'
+
+[ideas.peer-order-window]
+title='Check peer ordering across complete matched post-impact windows'
+lane='local'
+after=['peer-order-audit']
+impact=4
+feasibility=5
+learning=4
+cost=3
+gate='Replay the same 12 visible histories without executing counterfactual actions. Reverse peer rows and masks at all 96 post-impact decisions. Verify all original commands and first-step checks; report per-window differences and retain the four misses. Require zero greedy differences in both traffic orders for command invariance, not a race benefit.'
+
 [ideas.adaptive-road-loss]
 title='Reweight six source roads by their running imitation loss at fixed draws'
 lane='local'
@@ -2571,3 +2591,15 @@ id='wall-prior-control'
 result='mixed'
 page='wall-prior-control'
 finding='Four timely warnings, one early alarm and 13 misses. All three target warnings were timely, but only seed 282 finished. Adjusted assistance retained every strict Student finish (15/18 vs 14/18). In 10/18 histories no fixed first-crossing threshold could have warned on time.'
+
+[[evidence]]
+id='adaptive-road-loss'
+result='negative'
+page='adaptive-road-loss'
+finding='Same draws and capacity: strict source finishes improved from 14/18 to 15/18, but development fell from 17/30 to 15/30. Two seeds lost Mine R02 and none gained net development coverage.'
+
+[[evidence]]
+id='peer-order-audit'
+result='pass'
+page='peer-order-audit'
+finding='Reversing all peer rows with their masks preserved the first post-impact command in 7/7 and 5/5 eligible histories. Four starts lacked a qualifying impact. No reversed command was executed and no tactical gain was tested.'
