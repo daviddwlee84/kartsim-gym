@@ -10,7 +10,8 @@ from pathlib import Path
 import numpy as np
 import tyro
 from novel_roads import freeze
-from rescue_signal import EXTRA, RUNS, TRACKS, build, cpu_seconds
+from rescue_signal import RUNS, TRACKS, cpu_seconds
+from rescue_worker import EXTRA, build, dispatch
 
 from kartsim_gym import KARTSIM_COMMIT, runtime
 from kartsim_gym.build import Workspace
@@ -55,18 +56,9 @@ def run(out: Path):
     if source.upstream.commit != KARTSIM_COMMIT or not all(source.is_ready(t) for t in TRACKS):
         raise ValueError("missing training inputs")
     out.mkdir(exist_ok=False)
-    ws = build(source, compiler, out)
+    ws = build(source, compiler, out, TRACKS)
     home = out / "home"
-    home.mkdir()
-    Workspace.for_upstream(compiler.upstream, home).root.symlink_to(
-        ws.root, target_is_directory=True
-    )
-    server = ws.client / "env-server.mjs"
-    training = server.rename(ws.client / "training.mjs")
-    (ws.client / "stock.mjs").symlink_to(source.client / "env-server.mjs")
-    server.write_text(
-        "if (process.argv[6] === 'train') await import('./training.mjs'); else await import('./stock.mjs');\n"
-    )
+    training = dispatch(ws, source, home)
     track = "jurassic_R01"
     plan = {
         "training": file_sha256(training),

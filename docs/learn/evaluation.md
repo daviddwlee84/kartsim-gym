@@ -66,3 +66,13 @@ Compare [standard and rescue-free finish rates](../research/rescue-free.md). Why
 When [four successful interventions share one prefix](../research/pass-feasibility.md), should the unit of analysis be the intervention or the opportunity? Compare that choice with [keeping all starts in a rescue-free coverage audit](../research/rescue-coverage.md).
 
 Compare [counting rescues after steering disruption](../research/recovery-rescues.md) with [charging for them during learning](../research/rescue-signal.md). Which would demonstrate a policy improvement? Why do [two selected passing controls](../research/pass-demonstrations.md) not measure the pass rate?
+
+Choose an endpoint before comparing [rescue costs](../research/rescue-incentive.md). Contrast [observed contact histories](../research/contact-branches.md) with [pre-cut passing geometry](../research/pass-geometry.md): which parts of a trajectory can you use to select a fair comparison?
+
+Why can a [positive control pass](../research/pass-geometry.md) while [both peer conditions fail](../research/peer-substitution.md)? Consider which driver generated the approach and which took over.
+
+Check the [unadapted handoff](../research/handoff-control.md) before attributing an interruption to the opponent encoder. Which kart missed the progress threshold?
+
+How does the [same-base visibility test](../research/same-base-passes.md) avoid switching the underlying driver, and why are the 69 pairs not independent?
+
+In the [non-training rival test](../research/same-base-transfer.md), why require improvement in each slot of each rival rather than only in the pooled count?

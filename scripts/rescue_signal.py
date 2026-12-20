@@ -3,14 +3,14 @@
 from __future__ import annotations
 
 import json
-import shutil
 from hashlib import sha256
 from pathlib import Path
 
 import numpy as np
 import tyro
-from ground_loss import ROOT, RUNS
+from ground_loss import RUNS
 from novel_roads import freeze
+from rescue_worker import EXTRA, build
 from road_vote import cpu_seconds
 
 from kartsim_gym import KARTSIM_COMMIT, EnvConfig, runtime
@@ -20,36 +20,7 @@ from kartsim_gym.manifest import file_sha256
 
 TRACKS = ("village_R01", "beach_R01", "jurassic_R01", "mine_R01")
 SLOTS, STEPS, SEED = 8, 2048, 21100
-EXTRA = 0.375
 LIMIT = 150
-
-
-def build(source, compiler, out):
-    ws = Workspace(source.upstream, out / "workspace", source.node_bin)
-    ws.client.mkdir(parents=True, exist_ok=False)
-    entry = ws.client / "kartsim-gym-rescue-signal.ts"
-    shutil.copyfile(ROOT / "src/kartsim_gym/_js" / entry.name, entry)
-    for name in [
-        "kartenv.ts",
-        "kartrl.ts",
-        "env-server.ts",
-        "kart-profiles.json",
-        "practiceV1-param.xml",
-    ]:
-        (ws.client / name).symlink_to(
-            ((compiler if name.endswith(".ts") else source).client / name).resolve(strict=True)
-        )
-    for t in TRACKS:
-        ws.track_file(t).symlink_to(source.track_file(t).resolve(strict=True))
-        ws.track_info_file(t).symlink_to(source.track_info_file(t).resolve(strict=True))
-    compiler.run(
-        "node",
-        "esbuild-bench.mjs",
-        str(entry),
-        str(ws.client / "env-server.mjs"),
-        cwd=compiler.client,
-    )
-    return ws
 
 
 def tape(seed):
@@ -123,7 +94,7 @@ def run(out: Path):
     if source.upstream.commit != KARTSIM_COMMIT:
         raise ValueError("unexpected checkout")
     out.mkdir(exist_ok=False)
-    ws = build(source, compiler, out)
+    ws = build(source, compiler, out, TRACKS)
     plan = freeze(
         out / "plan.json",
         {

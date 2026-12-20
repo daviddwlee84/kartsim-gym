@@ -6,9 +6,8 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 | ID | State | Score (adjustment) | Lane | Hypothesis or task | Advance only if |
 |---|---|---:|---|---|---|
-| `pass-geometry` | ready | 11.0 (+1) | local | Explain slot asymmetry using pre-cut relative motion on training-only passes | Evaluate a frozen opportunity definition on separate training races and reproduce positive and yield controls in both slots. |
-| `rescue-incentive` | ready | 11.0 (+6) | colab | Test a rescue penalty against unchanged PPO on matched training roads | Verify a training-only rescue signal against simulator counters first. Improve strict coverage across seeds without losing standard coverage or the weakest fold. |
-| `contact-branches` | ready | 10.33 (+2) | local | Check live versus fixed feedback after a matched wall impact, counting rescues on failures too | Confirm actual wall contact and shared histories, retain non-triggers and report rescue-free finishes by donor outcome and kart. |
+| `strict-retention` | ready | 17.0 (+2) | local | Check whether rescue-free gains survive across independent continuation seeds | Use all six frozen exports and original strict rows to separate repeated gains from seed-specific changes; no new track selection or training on evaluation histories. |
+| `pass-interruptions` | ready | 13.0 (+1) | local | Identify who loses progress before a pass and compare against uninterrupted training approaches | On training histories only, independently attribute motion failures by seat and rescue count. Keep all 96-step outcomes and do not optimize the scoring threshold. |
 | `distill` | ready | 4.75 (+0) | colab | Distill complementary teachers into one driver | One deployable student beats the best teacher on new development folds. |
 | `camera` | ready | 4.0 (+0) | colab | Use verified recoveries as camera imitation targets | Keep clean camera finishes and recover under effective perturbations across seeds. |
 | `reserve` | review | 3.0 (+0) | review | Independent review of the final road reserve | Independent layout review and support audit; no silent denominator reductions. |
@@ -19,6 +18,13 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [same-base-transfer](same-base-transfer.md) (negative): The three non-training rivals yielded 60 first approaches. Visible made 1/180 clean passes against 0/180 masked. The only improved cell had more contacts; no cell passed both criteria. Priority: pass-interruptions +1, strict-retention +2.
+- [same-base-passes](same-base-passes.md) (pass): With Eight 142 driving the approach, visible converted 5/69 versus 3/69 masked on 23 histories, with 15 versus 26 contact ticks. Two visible-only passes on a training rival are not evidence of transfer. Priority: same-base-transfer +2.
+- [rescue-incentive](rescue-incentive.md) (negative): Only seed 222 passed. Raising the rescue charge from 2.5 to 10 metres changed strict finishes from 76/177 to 73/177 and standard finishes from 82/177 to 80/177. No assisted finish became rescue-free.
+- [handoff-control](handoff-control.md) (pass): All 22 Expert approaches reproduced. The unadapted base passed in 0/22; 20 interruptions involved only its own route progress. The diagnostic passed, not the driver. Priority: same-base-passes +2.
+- [peer-substitution](peer-substitution.md) (negative): On 22 matched training histories across three seeds both visible and masked achieved 0/66 clean passes, with 107 versus 73 contact ticks. No independent opponent test. Priority: handoff-control +2.
+- [contact-branches](contact-branches.md) (pass): After verified contact and an additional override, live finished 10/31 by deadline versus zero fixed and 23/31 eventually, with no rescue observed. Two fixed tapes were censored; only 3/10 live finishes after failed donors.
+- [pass-geometry](pass-geometry.md) (pass): Pre-cut geometry yielded 5/12 and 4/10 natural clean passes on fresh training histories, with zero matched yield conversions. This calibrates a panel, not a learned peer advantage. Priority: peer-substitution +2.
 - [rescue-signal](rescue-signal.md) (pass): The stock cost is already 2.5 m. All 100 extra charges matched direct counter changes across 65,536 paired JS decisions. Three events changed a PPO update, not yet a coverage result. Priority: rescue-incentive +3.
 - [pass-demonstrations](pass-demonstrations.md) (negative): Two independent slot 0 training histories supplied natural positives and matched negative yields. Slot 1 had no clean pass across 21 eligible cuts; do not substitute drivers yet. Priority: pass-geometry +1.
 - [recovery-rescues](recovery-rescues.md) (pass): All 18 donors and 77 completed live forks reproduced without rescues. Live success was 72/72 with successful donors but 5/18 after failed donors; the 13 live DNFs were not traced. Priority: contact-branches +2.

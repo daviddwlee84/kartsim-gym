@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Paired training and scoring for rescue charges, contact recovery forks and
+  a training-only screen for passing opportunities in both starting slots.
+
 - Audit delayed steering recovery for automatic rescues, verify rescue charges
   in an isolated JS training worker and replay natural passing controls.
 
