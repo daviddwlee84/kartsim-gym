@@ -935,6 +935,17 @@ learning=5
 cost=2
 gate='Freeze all three R15 Sixteen actors and eight added sources. Keep every official start. Require stock replay and no rescue for labels, selecting the lowest eligible seed per road. Require at least two additional roads before training. Exclude the entire 16-road lineage from transfer scoring.'
 
+[ideas.live-wall-trigger]
+title='Predict the first wall approach from live observations instead of a future timestamp'
+lane='local'
+after=['pre-wall-handoffs']
+requires=['student-state-labels']
+impact=5
+feasibility=4
+learning=5
+cost=3
+gate='Exclude Village R03 and the evaluated student seed from detector training. Predict a wall flag in the next 16 decisions with balanced classes and a fixed 0.5 threshold. Trigger only before the first wall, once per race, for eight live teacher decisions. Compare against unmodified and first-flag reactive controls on all 18 starts. Require at least two changed, released, rescue-free target gains versus both controls without losing strict student finishes elsewhere. Report false alarms, missed windows and no-ops.'
+
 [ideas.pre-wall-handoffs]
 title='Test early, bounded teacher intervention before the first Village R03 wall flag'
 lane='local'
@@ -2517,3 +2528,9 @@ id='pre-wall-handoffs'
 result='mixed'
 page='pre-wall-handoffs'
 finding='One of 45 bounded interventions led to a strict finish on Village R03, after three changed commands and 4,016 further student decisions. The first wall flag remained. Two full takeovers finished, but no bounded timing worked across two seeds.'
+
+[[evidence]]
+id='live-wall-trigger'
+result='negative'
+page='live-wall-trigger'
+finding='All 18 first alarms preceded the wall by more than 16 decisions. One target seed finished after predictive assistance, but two Village R04 strict finishes were lost. Unassisted coverage was 14/18 versus 13/18 with predictive assistance.'

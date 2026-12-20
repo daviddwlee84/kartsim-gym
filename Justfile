@@ -213,6 +213,10 @@ stall-penalty *ARGS:
 progress-matched-suffix *ARGS:
     uv run --extra torch python scripts/progress_matched_suffix.py {{ARGS}}
 
+# Trigger short teacher assistance from an online wall-risk score.
+live-wall-trigger *ARGS:
+    uv run --extra torch python scripts/live_wall_trigger.py {{ARGS}}
+
 # Compare bounded teacher interventions before the first recorded wall flag.
 pre-wall-handoffs *ARGS:
     uv run --extra torch python scripts/pre_wall_handoffs.py {{ARGS}}

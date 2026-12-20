@@ -4,6 +4,7 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Live wall warnings:** [all 18 first alarms](research/live-wall-trigger.md) came too early for the 512 ms horizon. Predictive assistance gained one rescue-free finish on `village_R03` but lost two on `village_R04`. The student-only baseline finished strictly in 14/18 starts versus 13/18 with assistance.
 - **Before the first wall flag:** [one of 45 bounded handoffs](research/pre-wall-handoffs.md) led to a rescue-free finish. The student resumed before the flag and drove the remaining 4,016 decisions. No timing worked for two seeds, and the trigger depended on a recorded future event.
 - **Does one teacher command help?** [Replaying 18 student histories](research/teacher-action-forks.md) found one avoided rescue after a wall-flagged disagreement and no new finishes. That student finished 1.984 s faster despite advancing less in the first 3.072 s. The original rescue was 92.8 s after the cut.
 - **Learning from student visits:** [teachers proposed different commands on 34.69% of retained states](research/student-state-labels.md). After [one round of training on student visits](research/student-state-rehearsal.md), strict development finishes were 13/30 versus 14/30 for ordinary rehearsal and 17/30 for the unchanged parent.

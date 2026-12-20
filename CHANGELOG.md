@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Train wall-warning detectors on separate source histories and compare
+  one live predictive handoff with reactive assistance and no intervention.
+
 - Compare bounded teacher interventions before a student's first wall flag
   with immediate responses and sustained takeover on matched histories.
 
