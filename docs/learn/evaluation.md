@@ -115,6 +115,8 @@ The [eight-car spectator replay](../research/pack-replay.md) shows eight finish 
 
 In a [test of holding the lead](../research/lead-defence.md), why is a race without a closing rival neither a defensive win nor a loss? Count the starts, triggered histories and paired continuations separately.
 
+In [the teammate gap control](../research/team-gap-control.md), which inputs still tell a driver where its partner is? Why does setting one number to zero not test the effect of removing all teammate awareness?
+
 Why add the [adaptation-only control](../research/adapt-transfer.md) before attributing a change on other roads to the anchor term? Compare the same seed and direction, not just aggregate totals.
 
 For [anchored students on different roads](../research/anchor-transfer.md), why keep the seed that failed on the training target? What would selecting only the two six-road finishers change about the claim? Distinguish unseen by the model from unseen by the researcher.

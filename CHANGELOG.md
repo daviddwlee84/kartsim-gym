@@ -6,6 +6,11 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Test training-time reflection of six-road demonstrations and isolate the
+  explicit teammate route gap in shared-gauge 2v2 races.
+- Verify source teacher responses after short holds, then compare ordinary
+  and post-release rehearsal at separate evaluation cuts.
+
 - Compare immediate and delayed responses on live approaches to kart contact,
   select a pursuer by solo pace and add an adaptation-only transfer control.
 

@@ -91,6 +91,10 @@ After [first contact with another kart](../research/pack-contact-feedback.md), l
 
 If a [later contact test](../research/mid-race-contact.md) has no qualifying hit for a grid, why is that different from avoiding contact through feedback? Check which commands the kart actually applies before the trigger.
 
+In [matched recovery rehearsal](../research/recovery-rehearsal.md), what if the same hold changes a command for one student only? Why keep the race in the scheduled denominator but separate it from a paired recovery win?
+
+In the [post-hold teacher bank](../research/held-teachers.md), why exclude the eight forced commands and any branch with no effective change? What bias remains if only teachers that finish without rescue supply labels?
+
 On a [live approach to an impact](../research/live-impact-entry.md), how can repeating a command change every input in a hold but leave route gain unchanged? Compare command differences, route gains and impacts separately.
 
 For [sustained forward motion](../research/recovery-settling.md), start a new clock when the hold ends. A kart may already be moving at release. What would a short time to the first qualifying streak tell you if the same kart later stalls? Compare the undisturbed run at the same decision before attributing motion to a correction.
