@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Compare four-decision history with duplicate inputs at matched capacity and
+  check peer row order throughout post-impact command windows.
+
 - Compare adaptive road weighting with the same fixed imitation batches and
   audit post-impact steering and controls under reordered peer observations.
 
