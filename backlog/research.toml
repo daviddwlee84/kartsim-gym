@@ -648,12 +648,52 @@ gate='On separate training races, verify a natural positive in each slot, matche
 [ideas.rescue-incentive]
 title='Test a rescue penalty against unchanged PPO on matched training roads'
 lane='colab'
-requires=['rescue-coverage']
+requires=['rescue-coverage','rescue-signal']
 impact=5
 feasibility=3
 learning=5
 cost=4
 gate='Verify a training-only rescue signal against simulator counters first. Improve strict coverage across seeds without losing standard coverage or the weakest fold.'
+
+[ideas.recovery-rescues]
+title='Check the changing-delay feedback results for simulator rescues'
+lane='local'
+requires=['rescue-free']
+impact=5
+feasibility=4
+learning=5
+cost=3
+gate='Verify matched histories and exact observed rescue counts before claiming unassisted recovery. Keep failed donors separate.'
+
+[ideas.rescue-signal]
+title='Verify incremental rescue cost against direct training counters'
+lane='local'
+requires=['rescue-coverage']
+impact=5
+feasibility=4
+learning=5
+cost=2
+gate='Confirm exact event timing and reward deltas on training roads, with zero changes to dynamics and no inferred reset labels.'
+
+[ideas.contact-branches]
+title='Check live versus fixed feedback after a matched wall impact, counting rescues on failures too'
+lane='local'
+after=['recovery-rescues']
+impact=5
+feasibility=4
+learning=5
+cost=3
+gate='Confirm actual wall contact and shared histories, retain non-triggers and report rescue-free finishes by donor outcome and kart.'
+
+[ideas.pass-geometry]
+title='Explain slot asymmetry using pre-cut relative motion on training-only passes'
+lane='local'
+after=['pass-demonstrations']
+impact=4
+feasibility=4
+learning=4
+cost=2
+gate='Evaluate a frozen opportunity definition on separate training races and reproduce positive and yield controls in both slots.'
 
 [[evidence]]
 id='first'
@@ -1034,4 +1074,25 @@ id='rescue-coverage'
 result='pass'
 page='rescue-coverage'
 finding='All 142 finishes reproduced, but the original direction-count advantage reversed from 68 vs 74 to 64 vs 62 without automatic rescues. Only seed 153 cleared the strict driving rule.'
+adjust={rescue-incentive=3}
+
+[[evidence]]
+id='recovery-rescues'
+result='pass'
+page='recovery-rescues'
+finding='All 18 donors and 77 completed live forks reproduced without rescues. Live success was 72/72 with successful donors but 5/18 after failed donors; the 13 live DNFs were not traced.'
+adjust={contact-branches=2}
+
+[[evidence]]
+id='pass-demonstrations'
+result='negative'
+page='pass-demonstrations'
+finding='Two independent slot 0 training histories supplied natural positives and matched negative yields. Slot 1 had no clean pass across 21 eligible cuts; do not substitute drivers yet.'
+adjust={pass-geometry=1}
+
+[[evidence]]
+id='rescue-signal'
+result='pass'
+page='rescue-signal'
+finding='The stock cost is already 2.5 m. All 100 extra charges matched direct counter changes across 65,536 paired JS decisions. Three events changed a PPO update, not yet a coverage result.'
 adjust={rescue-incentive=3}

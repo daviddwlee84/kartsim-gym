@@ -64,3 +64,5 @@ A [forced-reset ledger](../research/reset-cause.md) shows why a terminal label c
 Compare [standard and rescue-free finish rates](../research/rescue-free.md). Why keep nonfinishers in both denominators? A [training-only passing calibration](../research/calibrate-passes.md) illustrates a separate problem: a test where positive and negative controls tie.
 
 When [four successful interventions share one prefix](../research/pass-feasibility.md), should the unit of analysis be the intervention or the opportunity? Compare that choice with [keeping all starts in a rescue-free coverage audit](../research/rescue-coverage.md).
+
+Compare [counting rescues after steering disruption](../research/recovery-rescues.md) with [charging for them during learning](../research/rescue-signal.md). Which would demonstrate a policy improvement? Why do [two selected passing controls](../research/pass-demonstrations.md) not measure the pass rate?

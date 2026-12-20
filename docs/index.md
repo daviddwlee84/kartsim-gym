@@ -5,6 +5,8 @@
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
 - **Reset causes:** [all five `fell` outcomes in the eight-run China R09 pilot](research/reset-cause.md) came from the third rescue. The three finishers also used rescues. The outcome alone does not identify a physical fall.
+- **Changing-delay recovery:** [all 77 successful live interventions](research/recovery-rescues.md) reproduced without automatic section rescues. That is 72/72 after finishing donors but only 5/18 after failed donors. These are R17 replays, not new trials.
+- **Training controls:** [a higher rescue cost](research/rescue-signal.md) changed the PPO update, not yet a demonstrated coverage gain. [Natural clean passes](research/pass-demonstrations.md) reproduced in two slot 0 races but none in slot 1. The solo driver had no peer input.
 - **Eight vs sixteen training roads:** [the result depends on how finishes are counted](research/rescue-coverage.md). Standard finishes rose from 68/177 to 74/177, but zero-rescue finishes went from 64/177 to 62/177. Only one of three seeds improved under the stricter rule.
 - **Passing feasibility:** [twelve steering interventions](research/pass-feasibility.md) enabled a clean pass from just one of eight training setups. Four successful pulses shared that one prefix; no fixed pulse worked in both starting slots.
 - **Rescue audit:** the [292.112 s China R09 finish](research/rescue-free.md) used one automatic section rescue. On four difficult directions, zero-rescue finishes were 0/24 greedy and 4/192 sampled, versus 1/24 and 7/192 with standard assists.
