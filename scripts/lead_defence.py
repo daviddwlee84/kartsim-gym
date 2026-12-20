@@ -110,19 +110,45 @@ def summarize(histories, rows):
     return {"slots": totals, "pass": all(r["pass"] for r in totals)}
 
 
+def closest_faster(actors):
+    if actors["eight-142"]["sha256"] != BASE or actors["single-141"]["sha256"] != TRAINER:
+        raise ValueError("unexpected Home controls")
+    target = actors["eight-142"]["home_ms"]
+    candidates = [
+        (target - x["home_ms"], name)
+        for name, x in actors.items()
+        if x["sha256"] not in (BASE, TRAINER) and 0 < x["home_ms"] < target
+    ]
+    if not candidates:
+        raise ValueError("no eligible faster rival")
+    return min(candidates)[1]
+
+
 @torch.inference_mode()
-def run(out: Path, expert: bool = False):
+def run(out: Path, expert: bool = False, pace_matched: bool = False):
     torch.set_num_threads(1)
     out = out.resolve()
     if out.parent != RUNS or not out.name.startswith("lead-defence"):
         raise ValueError("use a fresh lead-defence directory")
     ws = prepared_workspace()
     base = exported(INPUTS / "focal.pt", BASE)
-    rival = (
-        solo(checked(RUNS / "r2-state-a-send/init.pt", PARENT)).as_policy(True)
-        if expert
-        else exported(INPUTS / "trainer.pt", TRAINER)
-    )
+    if expert and pace_matched:
+        raise ValueError("choose one rival")
+    selection = {}
+    if pace_matched:
+        from pace_grid import inputs
+
+        actors, paths = inputs(RUNS, file_sha256(ws.track_file(TRACK)))
+        name = closest_faster(actors)
+        selection = {"solo": actors, "selected": name}
+        rival_hash = actors[name]["sha256"]
+        rival = exported(paths[name], rival_hash)
+    elif expert:
+        rival_hash = PARENT
+        rival = solo(checked(RUNS / "r2-state-a-send/init.pt", PARENT)).as_policy(True)
+    else:
+        rival_hash = TRAINER
+        rival = exported(INPUTS / "trainer.pt", TRAINER)
     out.mkdir(exist_ok=False)
     plan = freeze(
         out / "plan.json",
@@ -131,7 +157,8 @@ def run(out: Path, expert: bool = False):
             "track": TRACK,
             "hash": file_sha256(ws.track_file(TRACK)),
             "base": BASE,
-            "rival": PARENT if expert else TRAINER,
+            "rival": rival_hash,
+            **selection,
             "weights": WEIGHTS,
             "reset": RESET,
             "slots": SLOTS,

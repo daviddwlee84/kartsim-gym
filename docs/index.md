@@ -4,6 +4,8 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Does the anchor protect transfer?** [The missing adaptation-only control](research/adapt-transfer.md) finished strictly in 18/30 development runs versus 17/30 for the parent and 13/30 with anchoring. Neither adaptation preserved every parent success.
+- **After a hit in a live race:** [three of eight starts](research/live-impact-entry.md) supplied eligible later impacts. Immediate control beat a 256 ms hold on distance once, tied twice and registered two more impacts. The [closest faster pursuer](research/lead-defence.md) produced no qualifying defensive approach in 32 starts.
 - **The training gain did not transfer:** [testing the same three anchored students on ten other directions](research/anchor-transfer.md) reduced strict finishes from 17/30 to 13/30. One new success came with five losses. The models had not trained on these directions, but the research team had already evaluated them.
 - **Preserving previous skills:** [anchoring adaptation to a frozen parent](research/retention-anchor.md) raised strict finishes from 14/18 to 16/18 on six training roads. Seeds 281 and 283 each finished all six; seed 282 lost a strict finish and still failed the target.
 - **Holding a lead:** [the Home Expert closed in on 17/32 starts](research/lead-defence.md). Visible and Masked commands differed in 29/51 pairs, but neither held a lead. The training opponent produced no qualifying approaches.
