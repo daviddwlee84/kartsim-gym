@@ -213,6 +213,22 @@ stall-penalty *ARGS:
 progress-matched-suffix *ARGS:
     uv run --extra torch python scripts/progress_matched_suffix.py {{ARGS}}
 
+# Train paired students on ordinary and post-release examples.
+recovery-rehearsal *ARGS:
+    uv run --extra torch python scripts/recovery_rehearsal.py {{ARGS}}
+
+# Admit only verified post-hold teacher responses on training roads.
+held-teachers *ARGS:
+    uv run --extra torch python scripts/held_teachers.py {{ARGS}}
+
+# Reflect half the source demonstrations in matched training.
+mirror-imitation *ARGS:
+    uv run --extra torch python scripts/mirror_imitation.py {{ARGS}}
+
+# Remove only the explicit teammate route gap in shared-gauge races.
+team-gap-control *ARGS:
+    uv run --extra torch python scripts/team_gap_control.py {{ARGS}}
+
 # Compare the unanchored R40 students on the same R29 panel.
 adapt-transfer *ARGS:
     uv run --extra torch python scripts/adapt_transfer.py {{ARGS}}

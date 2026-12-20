@@ -4,6 +4,9 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Practising recovery:** [12 verified teacher responses](research/held-teachers.md) supplied 1,152 labels. In [108 student races](research/recovery-rehearsal.md), strict finishes rose from 19 to 20 on 23 matched holds but fell from 15/18 to 13/18 on clean starts. No seed passed both requirements.
+- **Training on reflected examples:** [mirroring half the demonstrations](research/mirror-imitation.md) kept strict source coverage at 14/18 but reduced development coverage from 17/30 to 15/30. This is training-time augmentation, not averaging two predictions at inference.
+- **Does reporting the teammate gap help?** [Twelve shared-gauge 2v2 races](research/team-gap-control.md) gave 48 rescue-free finishes. The explicit gap gained two team points on one grid but lost six on the other, despite fewer field contacts on both.
 - **Does the anchor protect transfer?** [The missing adaptation-only control](research/adapt-transfer.md) finished strictly in 18/30 development runs versus 17/30 for the parent and 13/30 with anchoring. Neither adaptation preserved every parent success.
 - **After a hit in a live race:** [three of eight starts](research/live-impact-entry.md) supplied eligible later impacts. Immediate control beat a 256 ms hold on distance once, tied twice and registered two more impacts. The [closest faster pursuer](research/lead-defence.md) produced no qualifying defensive approach in 32 starts.
 - **The training gain did not transfer:** [testing the same three anchored students on ten other directions](research/anchor-transfer.md) reduced strict finishes from 17/30 to 13/30. One new success came with five losses. The models had not trained on these directions, but the research team had already evaluated them.

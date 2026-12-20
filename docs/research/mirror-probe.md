@@ -129,4 +129,5 @@ probe --recovery runs/reflected-old --out runs/reflected-recovery
 ## Related lessons
 
 - [04 · Evaluation](../learn/evaluation.md)
+- [05 · Imitation and KL](../learn/imitation.md)
 <!-- related-lessons:end -->
