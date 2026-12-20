@@ -245,6 +245,10 @@ retention-anchor *ARGS:
 lead-defence *ARGS:
     uv run --extra torch python scripts/lead_defence.py {{ARGS}}
 
+# Record two new lineups and repeat the live contact comparison.
+impact-orders *ARGS:
+    uv run --extra torch python scripts/impact_orders.py {{ARGS}}
+
 # Compare immediate and held controls after contact on a recorded live approach.
 live-impact-entry *ARGS:
     uv run --extra torch python scripts/live_impact_entry.py {{ARGS}}

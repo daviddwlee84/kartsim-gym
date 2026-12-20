@@ -4,6 +4,8 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Do new neighbours change the result?** [Two new eight-driver orders](research/impact-orders.md) supplied 12 eligible impacts. Immediate feedback gained distance in 5/7 cases in one order but registered four extra impacts. In the other it gained distance in 2/5 cases.
+- **Keep every real label:** [reflection consistency](research/reflection-consistency.md) retained all strict source wins. Development stayed at 17/30 with two gains and two losses. Only one of three seeds passed.
 - **Practising recovery:** [12 verified teacher responses](research/held-teachers.md) supplied 1,152 labels. In [108 student races](research/recovery-rehearsal.md), strict finishes rose from 19 to 20 on 23 matched holds but fell from 15/18 to 13/18 on clean starts. No seed passed both requirements.
 - **Training on reflected examples:** [mirroring half the demonstrations](research/mirror-imitation.md) kept strict source coverage at 14/18 but reduced development coverage from 17/30 to 15/30. This is training-time augmentation, not averaging two predictions at inference.
 - **Does reporting the teammate gap help?** [Twelve shared-gauge 2v2 races](research/team-gap-control.md) gave 48 rescue-free finishes. The explicit gap gained two team points on one grid but lost six on the other, despite fewer field contacts on both.

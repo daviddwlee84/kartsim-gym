@@ -99,19 +99,31 @@ def mirrored_batch(x, y):
     return x, y
 
 
-def fit_pair(x, y, indices, seed, baseline):
+def consistency_loss(net, states, labels):
+    original = net.actor(net.norm(states))
+    mirrored = net.actor(net.norm(torch.from_numpy(reflect(states.numpy()))))
+    return distillation_loss(original, labels) + 0.1 * distillation_loss(
+        mirrored[:, PERM], original.detach()
+    )
+
+
+def fit_pair(x, y, indices, seed, baseline, *, consistency=False, timing=None):
     torch.manual_seed(seed)
     control = Policy(hidden=WIDTH)
     control.update_norm(x)
     student = copy.deepcopy(control)
     for net in (control, student):
+        before = cpu_seconds()
         optimizer = torch.optim.Adam(net.actor.parameters(), lr=LR)
         for idx in indices:
             budget()
             states, labels = x[idx], y[idx]
-            if net is student:
-                states, labels = mirrored_batch(states, labels)
-            loss = distillation_loss(net.actor(net.norm(states)), labels)
+            if net is student and consistency:
+                loss = consistency_loss(net, states, labels)
+            else:
+                if net is student:
+                    states, labels = mirrored_batch(states, labels)
+                loss = distillation_loss(net.actor(net.norm(states)), labels)
             if not torch.isfinite(loss):
                 raise ValueError("nonfinite imitation loss")
             optimizer.zero_grad(set_to_none=True)
@@ -119,6 +131,8 @@ def fit_pair(x, y, indices, seed, baseline):
             optimizer.step()
         if not all(torch.isfinite(t).all() for t in net.state_dict().values()):
             raise ValueError("nonfinite model")
+        if timing is not None:
+            timing["control" if net is control else "student"] = cpu_seconds() - before
         if net is control:
             expected = baseline.state_dict()
             for key, tensor in control.state_dict().items():
@@ -128,14 +142,14 @@ def fit_pair(x, y, indices, seed, baseline):
     return student
 
 
-def decision(rows, sources, tracks, groups):
+def decision(rows, sources, tracks, groups, arm="mirror"):
     transfer.validate_panel(tracks, groups)
     if tuple(sources) != SOURCES or set(sources) & set(tracks):
         raise ValueError("unexpected split")
-    scores = counts(rows, PARENTS + STUDENTS, [*sources, *tracks])
+    scores = counts(rows, PARENTS + tuple(f"{arm}-{s}" for s in SEEDS), [*sources, *tracks])
     pairs = {}
     for seed in SEEDS:
-        control, mirror = [set(scores[f"{a}-{seed}"]["strict"]) for a in ("w256", "mirror")]
+        control, mirror = [set(scores[f"{a}-{seed}"]["strict"]) for a in ("w256", arm)]
 
         def compare(panel, a=control, b=mirror):
             roads = set(panel)
@@ -157,23 +171,25 @@ def decision(rows, sources, tracks, groups):
 
 
 @torch.inference_mode()
-def score(out, hashes, exports):
+def score(out, hashes, exports, students=STUDENTS):
     source = runtime.workspace(auto_setup=False, allow_node_download=False)
     stock = Workspace(source.upstream, RUNS / "fold-screen-a/workspace", source.node_bin)
     ws = build(out, hashes, roads=stock)
     rows = []
-    for name in STUDENTS:
+    for name in students:
         act = load(out / f"{name}.pt", exports[name]).as_policy(True)
         for track in hashes:
             budget()
             row, _ = transfer.drive(out, ws, stock, name, act, track, len(rows))
             rows.append(row)
     logs = (out / transfer.LOG).read_bytes().splitlines()
-    verify_rows(out, rows, logs, STUDENTS, hashes, {})
+    verify_rows(out, rows, logs, students, hashes, {})
     return rows
 
 
-def experiment(out, start):
+def experiment(out, start, consistency=False):
+    arm = "consistent" if consistency else "mirror"
+    students = tuple(f"{arm}-{s}" for s in SEEDS)
     budget()
     bank, sources, tracks, groups, teachers, parents, indices, prior = registration()
     x, y = (torch.cat(parts) for parts in zip(*bank.values(), strict=True))
@@ -197,7 +213,11 @@ def experiment(out, start):
             "lr": LR,
             "updates": UPDATES,
             "per_road": PER_ROAD,
-            "reflect_first": HALF,
+            **(
+                {"consistency_weight": 0.1, "detach": "original", "arm": arm}
+                if consistency
+                else {"reflect_first": HALF}
+            ),
             "perm": PERM,
             "normalization": "original six trajectories only, before reflection",
             "inference": "ordinary greedy actor, no reflection",
@@ -208,18 +228,24 @@ def experiment(out, start):
             "gate": "Every seed: more strict development gains than losses and no paired strict source loss. Strict requires a stock-replayed finish with zero rescues.",
         },
     )
+    timing = {}
     exports = {}
     for seed in SEEDS:
         control = f"w256-{seed}"
         baseline = load(transfer.R28 / f"{control}.pt", parents[control])
-        net = fit_pair(x, y, indices[seed], seed, baseline)
-        path = out / f"mirror-{seed}.pt"
+        timing[seed] = {}
+        net = fit_pair(
+            x, y, indices[seed], seed, baseline, consistency=consistency, timing=timing[seed]
+        )
+        path = out / f"{arm}-{seed}.pt"
         torch.save(net.state_dict(), path)
         exports[path.stem] = file_sha256(path)
     export_hash = freeze(out / "exports.json", exports)
     budget()
-    rows = prior + score(out, {**sources, **tracks}, exports)
-    result = decision(rows, sources, tracks, groups)
+    rows = prior + score(out, {**sources, **tracks}, exports, students)
+    result = decision(rows, sources, tracks, groups, arm)
+    if consistency:
+        result["fit_cpu_s"] = timing
     budget()
     result.update(
         rows=rows,
@@ -233,15 +259,16 @@ def experiment(out, start):
     print(freeze(out / "summary.json", result), result["passed_seeds"], result["cpu_s"])
 
 
-def run(out: Path):
+def run(out: Path, consistency: bool = False):
     start = time.monotonic()
     torch.set_num_threads(1)
     out = out.resolve()
-    if out.parent != RUNS or not out.name.startswith("mirror-imitation-r43"):
-        raise ValueError("use a fresh runs/mirror-imitation-r43* directory")
+    prefix = "reflection-consistency" if consistency else "mirror-imitation-r43"
+    if out.parent != RUNS or not out.name.startswith(prefix):
+        raise ValueError(f"use a fresh runs/{prefix}* directory")
     out.mkdir(exist_ok=False)
     try:
-        experiment(out, start)
+        experiment(out, start, consistency)
     except Exception:
         freeze(out / "error.json", {"error": traceback.format_exc(), "cpu_s": cpu_seconds()})
         raise

@@ -6,7 +6,6 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 | ID | State | Score (adjustment) | Lane | Hypothesis or task | Advance only if |
 |---|---|---:|---|---|---|
-| `reflection-consistency` | ready | 8.33 (+0) | local | Keep every real demonstration and penalize inconsistent mirrored predictions | Match R28 student initialization, optimizer, normalization and real draws across seeds 281–283. Add 0.1 times five-head KL from detached predictions on the original states to steering-remapped predictions on reflected inputs. Report the extra forward/backward cost. Require strict development gains over losses in each seed with no strict training-road loss. No test-time averaging. |
 | `camera-anchor` | ready | 5.67 (+0) | colab | Preserve M1 commands on training-only histories during recovery updates | Use separate training histories, never fit evaluation prefixes. Require strict clean finishes and paired recovery gains on fresh effective interventions. |
 | `team-reward-control` | ready | 5.0 (+0) | colab | Test a team point reward against team progress alone after actual finishes | Match trainable adapters, teammate observations, shared boost, reset order and decision budget across three seeds. Compare team progress with and without point deltas. Require actual ranking events during training in every arm, then higher team points in both grids on frozen evaluation opponents without strict losses or more contacts. Report non-exposures as a training blocker. |
 | `lineage-review-packet` | review | 6.67 (+0) | review | Prepare independent review evidence for the recorded source and inspection history | Require independent attestation of provenance and prior exposure. Mark undocumented history unresolved; do not open reserve layouts or clear the separate reserve gate. |
@@ -18,6 +17,8 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [impact-orders](impact-orders.md) (negative): Two new orders yielded 7 and 5 effective live contacts over four route bands each. Immediate feedback gained distance in 5/7 but added four impacts on one order and lost distance in 3/5 on the other. Neither gate passed.
+- [reflection-consistency](reflection-consistency.md) (mixed): Keeping all real labels and adding reflection consistency preserved every strict source finish. Development stayed at 17/30. Two Moonhill R04 gains came with two losses; only seed 282 passed.
 - [recovery-rehearsal](recovery-rehearsal.md) (mixed): Training on post-release responses gained three and lost two strict finishes over 23 jointly effective holds. Both clean losses were on Village R04. No seed combined net recovery gains with full clean retention.
 - [mirror-imitation](mirror-imitation.md) (negative): Reflecting half the training draws kept strict source coverage at 14/18 and lowered development coverage from 17/30 to 15/30. Two development gains came with four losses. No seed passed.
 - [held-teachers](held-teachers.md) (pass): All six ordinary controls and 12 effective held branches finished without rescue and matched stock replay. All six roads supplied 96 post-release labels per cut. This clears collection only, not student recovery. Priority: recovery-rehearsal +2.

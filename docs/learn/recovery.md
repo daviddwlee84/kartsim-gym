@@ -91,6 +91,8 @@ After [first contact with another kart](../research/pack-contact-feedback.md), l
 
 If a [later contact test](../research/mid-race-contact.md) has no qualifying hit for a grid, why is that different from avoiding contact through feedback? Check which commands the kart actually applies before the trigger.
 
+When [repeating live impacts with new neighbours](../research/impact-orders.md), why freeze the first contact rule and evaluate each order separately? Explain how pooling could hide an order with too few qualifying cases.
+
 In [matched recovery rehearsal](../research/recovery-rehearsal.md), what if the same hold changes a command for one student only? Why keep the race in the scheduled denominator but separate it from a paired recovery win?
 
 In the [post-hold teacher bank](../research/held-teachers.md), why exclude the eight forced commands and any branch with no effective change? What bias remains if only teachers that finish without rescue supply labels?

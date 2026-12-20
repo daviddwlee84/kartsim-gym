@@ -85,6 +85,8 @@ In the [fixed exposure test](../research/matched-target-dose.md), why multiply t
 
 In the [quarter-weight comparison](../research/auxiliary-weight.md), the target road keeps weight 1/6 while each other road goes from 1/6 to 1/24. Why would renormalizing these weights change the question?
 
+In the [mirror consistency test](../research/reflection-consistency.md), what would change if both predictions received a gradient from the consistency term? Does using all original labels also keep compute fixed?
+
 When [reflecting a demonstration](../research/mirror-imitation.md), why swap the teacher’s left and right steering logits as well as the observation? How does this differ from [averaging predictions at inference](../research/mirror-probe.md)?
 
 When [matching a frozen parent](../research/retention-anchor.md), why keep the original parent and an unanchored adaptation as separate controls? Can the anchor preserve a parent's mistakes as well as its skills?

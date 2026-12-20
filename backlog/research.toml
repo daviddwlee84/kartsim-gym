@@ -955,6 +955,16 @@ learning=5
 cost=3
 gate='For three R28 parents compare equal-budget ordinary rehearsal and eight of forty examples per road replaced with verified post-release labels where available. Keep ordinary fallback. Require no paired strict clean loss and more strict gains than losses after fresh holds at 512 and 1024. Keep incomplete and ineffective exposures separate.'
 
+[ideas.impact-orders]
+title='Replicate live impact feedback under two different eight-driver orders'
+lane='local'
+after=['live-impact-entry']
+impact=5
+feasibility=4
+learning=5
+cost=3
+gate='Use stride 3 and stride 5 permutations of the R38 lineup, rotating each through all eight slots. Record and replay all 16 live races. Use the original R42 event and 256 ms hold rules. Require the original four changed cases, two route bands, more progress gains than losses and no extra impacts separately in each order.'
+
 [ideas.reflection-consistency]
 title='Keep every real demonstration and penalize inconsistent mirrored predictions'
 lane='local'
@@ -2233,3 +2243,15 @@ id='recovery-rehearsal'
 result='mixed'
 page='recovery-rehearsal'
 finding='Training on post-release responses gained three and lost two strict finishes over 23 jointly effective holds. Both clean losses were on Village R04. No seed combined net recovery gains with full clean retention.'
+
+[[evidence]]
+id='reflection-consistency'
+result='mixed'
+page='reflection-consistency'
+finding='Keeping all real labels and adding reflection consistency preserved every strict source finish. Development stayed at 17/30. Two Moonhill R04 gains came with two losses; only seed 282 passed.'
+
+[[evidence]]
+id='impact-orders'
+result='negative'
+page='impact-orders'
+finding='Two new orders yielded 7 and 5 effective live contacts over four route bands each. Immediate feedback gained distance in 5/7 but added four impacts on one order and lost distance in 3/5 on the other. Neither gate passed.'
