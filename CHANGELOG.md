@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Audit paired eight- and sixteen-road finish coverage without automatic rescues,
+  and test short steering interventions on training-only passing setups.
+
 - Separate automatic rescues from standard finishes, calibrate clean passing on
   training inputs, and diagnose matched short handoffs after steering disagreement.
 

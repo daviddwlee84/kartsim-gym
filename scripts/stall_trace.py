@@ -109,14 +109,14 @@ def summarize(rows, traces, walls):
     return {"members": members, "drivers": drivers, **groups}
 
 
-def budget():
+def budget(limit=75):
     # Child CPU is accounted for on exit. Leave headroom for one JS process and output.
-    if cpu_seconds() >= 75:
+    if cpu_seconds() >= limit:
         raise RuntimeError("CPU budget exhausted; no partial scoring")
 
 
-def control(ws, track, model, policy):
-    budget()
+def control(ws, track, model, policy, *, start_limit=75):
+    budget(start_limit)
     config = EnvConfig()
     with KRL1Process(ws, track, 1, evaluate.EVAL_SEED, config, mode="eval", engine="js") as proc:
         obs = proc.reset()

@@ -298,6 +298,14 @@ source-scale *ARGS:
 fall-report *ARGS:
     uv run --extra torch python scripts/fall_report.py {{ARGS}}
 
+# Audit automatic rescue counts on all R15 model-held-out directions.
+rescue-coverage *ARGS:
+    uv run --extra torch python scripts/rescue_coverage.py {{ARGS}}
+
+# Test passing feasibility with controls on the training rival only.
+pass-feasibility *ARGS:
+    uv run --extra torch python scripts/pass_feasibility.py {{ARGS}}
+
 # Audit simulator rescues across the registered difficult-road finishes.
 rescue-free *ARGS:
     uv run --extra torch python scripts/rescue_free.py {{ARGS}}

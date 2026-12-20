@@ -635,6 +635,26 @@ learning=5
 cost=3
 gate='Use training-only rivals and fixed scoring; require clean conversions from both slots with a negative control that fails.'
 
+[ideas.pass-demonstrations]
+title='Replay naturally successful passes as positive controls before testing driver substitutions'
+lane='local'
+after=['pass-feasibility']
+impact=5
+feasibility=4
+learning=5
+cost=2
+gate='On separate training races, verify a natural positive in each slot, matched yield negatives and exact prefix recovery. Never use selected positives to estimate pass rates.'
+
+[ideas.rescue-incentive]
+title='Test a rescue penalty against unchanged PPO on matched training roads'
+lane='colab'
+requires=['rescue-coverage']
+impact=5
+feasibility=3
+learning=5
+cost=4
+gate='Verify a training-only rescue signal against simulator counters first. Improve strict coverage across seeds without losing standard coverage or the weakest fold.'
+
 [[evidence]]
 id='first'
 result='pass'
@@ -1001,3 +1021,17 @@ id='vote-trace'
 result='negative'
 page='vote-trace'
 finding='Six matched controls reproduced. An eight-decision handoff changed completion only on Mine R04 and cost the parent its finish. No failed run was rescued.'
+
+[[evidence]]
+id='pass-feasibility'
+result='negative'
+page='pass-feasibility'
+finding='Twelve steering interventions and three controls on eight training windows produced one convertible setup in slot 1 and none in slot 0. Four pulse successes shared the same prefix.'
+adjust={pass-demonstrations=2}
+
+[[evidence]]
+id='rescue-coverage'
+result='pass'
+page='rescue-coverage'
+finding='All 142 finishes reproduced, but the original direction-count advantage reversed from 68 vs 74 to 64 vs 62 without automatic rescues. Only seed 153 cleared the strict driving rule.'
+adjust={rescue-incentive=3}

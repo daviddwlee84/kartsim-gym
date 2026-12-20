@@ -6,8 +6,8 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 | ID | State | Score (adjustment) | Lane | Hypothesis or task | Advance only if |
 |---|---|---:|---|---|---|
-| `rescue-coverage` | ready | 10.33 (+2) | local | Measure zero-rescue coverage across all paired model-held-out directions | Verify each recorded finish with the same actor and physics and report paired strict coverage without removing nonfinishers. |
-| `pass-feasibility` | ready | 8.67 (+2) | local | Check whether the approach window permits a clean lane change before scoring tactics | Use training-only rivals and fixed scoring; require clean conversions from both slots with a negative control that fails. |
+| `pass-demonstrations` | ready | 14.5 (+2) | local | Replay naturally successful passes as positive controls before testing driver substitutions | On separate training races, verify a natural positive in each slot, matched yield negatives and exact prefix recovery. Never use selected positives to estimate pass rates. |
+| `rescue-incentive` | ready | 8.0 (+3) | colab | Test a rescue penalty against unchanged PPO on matched training roads | Verify a training-only rescue signal against simulator counters first. Improve strict coverage across seeds without losing standard coverage or the weakest fold. |
 | `distill` | ready | 4.75 (+0) | colab | Distill complementary teachers into one driver | One deployable student beats the best teacher on new development folds. |
 | `camera` | ready | 4.0 (+0) | colab | Use verified recoveries as camera imitation targets | Keep clean camera finishes and recover under effective perturbations across seeds. |
 | `reserve` | review | 3.0 (+0) | review | Independent review of the final road reserve | Independent layout review and support audit; no silent denominator reductions. |
@@ -18,6 +18,8 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [rescue-coverage](rescue-coverage.md) (pass): All 142 finishes reproduced, but the original direction-count advantage reversed from 68 vs 74 to 64 vs 62 without automatic rescues. Only seed 153 cleared the strict driving rule. Priority: rescue-incentive +3.
+- [pass-feasibility](pass-feasibility.md) (negative): Twelve steering interventions and three controls on eight training windows produced one convertible setup in slot 1 and none in slot 0. Four pulse successes shared the same prefix. Priority: pass-demonstrations +2.
 - [vote-trace](vote-trace.md) (negative): Six matched controls reproduced. An eight-decision handoff changed completion only on Mine R04 and cost the parent its finish. No failed run was rescued.
 - [calibrate-passes](calibrate-passes.md) (negative): On eight windows from one training opponent the original, Expert and yielding controls each made zero clean passes. Do not use this panel to rank strategies. Priority: pass-feasibility +2.
 - [rescue-free](rescue-free.md) (pass): Eight successful recordings reproduced. One greedy and three stochastic finishes used automatic rescues. Only four stochastic finishes were rescue-free; the audit passed, not a driving milestone. Priority: rescue-coverage +2.
