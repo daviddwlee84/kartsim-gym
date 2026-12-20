@@ -6,6 +6,12 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Compare a six-road imitation baseline with a matched update that removes
+  only the auxiliary gradient component opposing the target road.
+- Rotate eight frozen drivers through all starting slots, compare peer visibility
+  on the same grid and verify interrupted recordings against the original policies.
+- Measure sustained forward motion after input holds separately from finish times.
+
 - Record and verify a shared eight-seat Village Highway race and watch it
   in the local 3D spectator with camera switching and the key HUD.
 - Audit paired race-time changes after input holds separately from coverage.

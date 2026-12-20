@@ -84,3 +84,5 @@ In the [single-road comparison](../research/target-only-fit.md), the total budge
 In the [fixed exposure test](../research/matched-target-dose.md), why multiply the mean loss on 40 target examples by 40/240? Compare the target gradients at identical logits, then consider what happens to the optimizer state after one update.
 
 In the [quarter-weight comparison](../research/auxiliary-weight.md), the target road keeps weight 1/6 while each other road goes from 1/6 to 1/24. Why would renormalizing these weights change the question?
+
+[Gradient projection](../research/conflict-projection.md) changes only updates where the other roads oppose the target. If the target gradient is `(1, 0)` and the other roads contribute `(-2, 3)`, what is left after removing the opposing component? Why might Adam still take a different direction from the corrected gradient?
