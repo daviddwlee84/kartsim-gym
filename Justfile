@@ -261,6 +261,10 @@ lead-defence *ARGS:
 exposure-inventory *ARGS:
     uv run --extra torch python scripts/exposure_inventory.py {{ARGS}}
 
+# Train a residual policy after contact and test on separate traffic orders.
+contact-rehearsal *ARGS:
+    uv run --extra torch python scripts/contact_rehearsal.py {{ARGS}}
+
 # Mask the focal driver's peer features only after a live impact.
 contact-peer-control *ARGS:
     uv run --extra torch python scripts/contact_peer_control.py {{ARGS}}

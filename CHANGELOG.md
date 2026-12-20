@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Train a focal residual driver from verified post-contact starts and compare
+  it with fixed-cut PPO and the unchanged parent on separate traffic orders.
+
 - Extend paired team PPO to 64 continuous rounds and verify the original
   midpoint, rank exposure on both grids and same-seed trade-offs.
 

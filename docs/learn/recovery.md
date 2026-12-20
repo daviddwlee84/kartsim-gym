@@ -91,6 +91,8 @@ After [first contact with another kart](../research/pack-contact-feedback.md), l
 
 If a [later contact test](../research/mid-race-contact.md) has no qualifying hit for a grid, why is that different from avoiding contact through feedback? Check which commands the kart actually applies before the trigger.
 
+In [post-contact PPO](../research/contact-rehearsal.md), one learner starts updating after a hit and another at a fixed decision. Which differences besides contact could affect their training? Why compare each with the unchanged parent on the same later hits?
+
 Compare [masking peers after impact](../research/contact-peer-control.md) with holding the previous command for 256 ms. Which comparison holds response time fixed? Why should the same impact not be counted as a new independent case?
 
 When [repeating live impacts with new neighbours](../research/impact-orders.md), why freeze the first contact rule and evaluate each order separately? Explain how pooling could hide an order with too few qualifying cases.
