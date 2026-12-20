@@ -4,6 +4,11 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Steering agreement:** [the ranking reversed with the reference](research/source-agreement.md). Single students missed 4.22% vs 15.60% of Eight 141 steering choices. On the full bank, multi students missed 14.12% vs 21.15% for single, without improving autonomous development coverage.
+- **State distillation:** [single- and multi-teacher students](research/source-distill.md) each finished 15/30 development starts without a rescue. The best student tied the best teacher at 6/10. On the eight source roads the strict counts were 14/24 versus 12/24.
+- **Clean rehearsal:** [replacing half the recovery examples with ordinary Expert driving](research/camera-retention.md) did not preserve the clean M1 finish. Both recipes finished 0/2 clean starts. Four of ten steering windows were no-ops; no side was effective for all five policies.
+- **Camera recovery:** the [state Expert](research/camera-recovery.md) recovered in all three effective training windows without a rescue. Both [camera-only fine-tunes](research/camera-recovery-pilot.md) lost M1’s clean finish and failed all three effective student interventions at a different offset. Keep M1.
+- **Teacher coverage:** [14 replayed demonstrations](research/verified-teachers.md) provided 75,154 decisions on five of the eight training roads. Two teachers each already covered those same five.
 - **Same driver, same road:** [zero-rescue finishes on all three karts](research/kart-consistency.md) rose from 6/45 to 8/45 seed–direction pairs. Both held-out karts stayed at 9/45, and no single actor covered more than 3/15 directions on all three.
 - **Mixed-kart training:** [adding kart 354](research/kart-diversity.md) raised standard finishes on two held-out karts from 30/90 to 32/90, but zero-rescue finishes fell from 26/90 to 25/90. Only seed 242 passed.
 - **Passing milestones:** on [14 fresh training-rival approaches](research/pass-milestones.md), the same 12/42 pairs reached crossing range in both modes. Visible held a lead in 2/42 vs 3/42 masked and passed cleanly in 0/42 vs 1/42.

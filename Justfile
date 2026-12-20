@@ -209,6 +209,30 @@ recovery-ppo *ARGS:
 stall-penalty *ARGS:
     uv run --extra torch python scripts/stall_penalty.py {{ARGS}}
 
+# Audit steering agreement and strict completion on identical teacher states.
+source-agreement *ARGS:
+    uv run --extra torch python scripts/source_agreement.py {{ARGS}}
+
+# Test clean rehearsal against recovery-only updates with held-out perturbations.
+camera-retention *ARGS:
+    uv run --extra torch python scripts/camera_retention.py {{ARGS}}
+
+# Check synchronized recovery demonstrations on training-only perturbations.
+camera-recovery *ARGS:
+    uv run --extra torch python scripts/camera_recovery.py {{ARGS}}
+
+# Fit and test paired students using verified source-road examples only.
+source-distill *ARGS:
+    uv run --extra torch python scripts/source_distill.py {{ARGS}}
+
+# Compare camera-only recovery training with the unmodified M1 reference.
+camera-recovery-pilot *ARGS:
+    uv run --extra torch python scripts/camera_recovery_pilot.py {{ARGS}}
+
+# Collect verified zero-rescue demonstrations on the original eight sources.
+verified-teachers *ARGS:
+    uv run --extra torch python scripts/verified_teachers.py {{ARGS}}
+
 # Compare per-head specialist and mixed teacher targets.
 multi-teacher *ARGS:
     uv run --extra torch python scripts/multi_teacher.py {{ARGS}}

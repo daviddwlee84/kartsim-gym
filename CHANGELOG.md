@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Verify rescue-free demonstrations, compare single- and multi-teacher state
+  imitation and measure camera-only recovery after a held-out steering override.
+
 - Compare practice-only and mixed-kart continuations at matched road exposure,
   verify actual kart identities and separate crossing from sustained leads.
 

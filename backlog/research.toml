@@ -805,6 +805,46 @@ learning=4
 cost=2
 gate='Recount every frozen kart-direction cell, separate strict intersection from union and report paired changes by seed without choosing another checkpoint.'
 
+[ideas.camera-retention]
+title='Compare matched clean rehearsal with recovery-only camera updates'
+lane='colab'
+after=['camera']
+impact=4
+feasibility=4
+learning=5
+cost=3
+gate='Use separate training-only clean examples, equal update budgets and new perturbation offsets. Preserve the frozen clean finish and improve strict effective recovery across seeds.'
+
+[ideas.source-agreement]
+title='Compare action agreement on common demonstrations with autonomous source finishes'
+lane='local'
+after=['distill']
+impact=4
+feasibility=5
+learning=5
+cost=2
+gate='Verify every teacher command, use common states for both arms, and report paired steering disagreement and strict finishes without treating a training fit as transfer.'
+
+[ideas.teacher-gaps]
+title='Check whether independent training-only drivers can supply the three missing source demonstrations'
+lane='local'
+after=['source-agreement']
+impact=5
+feasibility=4
+learning=5
+cost=2
+gate='Freeze the alternate teacher pool and all missing source directions before driving. Verify each complete zero-rescue demonstration with stock replay; never train on evaluation roads.'
+
+[ideas.camera-preservation]
+title='Check whether recovery updates alter M1 actions before any perturbation'
+lane='local'
+after=['camera-retention']
+impact=4
+feasibility=5
+learning=4
+cost=2
+gate='Compare the archived M1 and paired clean commands before the held-out offset. Separate exact action-prefix changes from causal claims and never use evaluation frames for fitting.'
+
 [[evidence]]
 id='first'
 result='pass'
@@ -1300,3 +1340,30 @@ id='kart-consistency'
 result='pass'
 page='kart-consistency'
 finding='All 315 archived starts reconciled. The three-kart strict intersection rose from 6 to 8 of 45 seed-direction cells, the union fell from 19 to 18, and the two held-out kart intersection stayed at 9. This passes the audit, not the training gate.'
+
+[[evidence]]
+id='camera'
+result='negative'
+page='camera-recovery-pilot'
+finding='The state Expert provided 8,862 post-release examples. Both camera-only fine-tunes lost the clean M1 finish and neither recovered in the three effective student windows. Do not promote this update recipe.'
+adjust={camera-retention=2}
+
+[[evidence]]
+id='distill'
+result='negative'
+page='source-distill'
+finding='Single and multi students both finished 15/30 development starts without rescues. The best tied Eight 143 at 6/10. The bank provided alternative trajectories on five roads, not additional successful source roads.'
+adjust={source-agreement=2}
+
+[[evidence]]
+id='source-agreement'
+result='pass'
+page='source-agreement'
+finding='All six students were compared on the same 26,493 common and 75,154 pooled states. The steering agreement ranking reversed with the reference bank, while development coverage tied. The audit passed, not a new driving gate.'
+
+[[evidence]]
+id='camera-retention'
+result='negative'
+page='camera-retention'
+finding='Both recovery-only and half-clean fits lost the clean finish in both seeds. Four of ten interventions were no-ops; there was no common effective side across all policies.'
+adjust={camera-preservation=1}

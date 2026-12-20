@@ -6,8 +6,8 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 | ID | State | Score (adjustment) | Lane | Hypothesis or task | Advance only if |
 |---|---|---:|---|---|---|
-| `distill` | ready | 4.75 (+0) | colab | Distill complementary teachers into one driver | One deployable student beats the best teacher on new development folds. |
-| `camera` | ready | 4.0 (+0) | colab | Use verified recoveries as camera imitation targets | Keep clean camera finishes and recover under effective perturbations across seeds. |
+| `camera-preservation` | ready | 13.0 (+1) | local | Check whether recovery updates alter M1 actions before any perturbation | Compare the archived M1 and paired clean commands before the held-out offset. Separate exact action-prefix changes from causal claims and never use evaluation frames for fitting. |
+| `teacher-gaps` | ready | 12.5 (+0) | local | Check whether independent training-only drivers can supply the three missing source demonstrations | Freeze the alternate teacher pool and all missing source directions before driving. Verify each complete zero-rescue demonstration with stock replay; never train on evaluation roads. |
 | `reserve` | review | 3.0 (+0) | review | Independent review of the final road reserve | Independent layout review and support audit; no silent denominator reductions. |
 | `fork` | needs stall:pass | 12.5 (+0) | local | Trace the earliest loss of control before clustered DNFs | A short intervention rescues a matched prefix in multiple policies. |
 | `scale` | needs updates:pass | 7.67 (+0) | colab | Replicate the winning update recipe on independent seeds | The coverage gain survives three fresh paired training seeds. |
@@ -16,6 +16,10 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [camera-retention](camera-retention.md) (negative): Both recovery-only and half-clean fits lost the clean finish in both seeds. Four of ten interventions were no-ops; there was no common effective side across all policies. Priority: camera-preservation +1.
+- [source-agreement](source-agreement.md) (pass): All six students were compared on the same 26,493 common and 75,154 pooled states. The steering agreement ranking reversed with the reference bank, while development coverage tied. The audit passed, not a new driving gate.
+- [distill](source-distill.md) (negative): Single and multi students both finished 15/30 development starts without rescues. The best tied Eight 143 at 6/10. The bank provided alternative trajectories on five roads, not additional successful source roads. Priority: source-agreement +2.
+- [camera](camera-recovery-pilot.md) (negative): The state Expert provided 8,862 post-release examples. Both camera-only fine-tunes lost the clean M1 finish and neither recovered in the three effective student windows. Do not promote this update recipe. Priority: camera-retention +2.
 - [kart-consistency](kart-consistency.md) (pass): All 315 archived starts reconciled. The three-kart strict intersection rose from 6 to 8 of 45 seed-direction cells, the union fell from 19 to 18, and the two held-out kart intersection stayed at 9. This passes the audit, not the training gate.
 - [kart-diversity](kart-diversity.md) (negative): Mixed training changed held-out strict finishes from 26/90 to 25/90 despite standard finishes rising from 30/90 to 32/90. Kart 83 gained two strict finishes and 1398 lost three. Only seed 242 passed. Priority: kart-consistency +2.
 - [pass-milestones](pass-milestones.md) (negative): On 14 fresh training histories, all 12 crossings were shared in 42 pairs. Visible held a lead twice vs three times masked and converted 0 vs 1 cleanly. No evidence of a visibility advantage.
