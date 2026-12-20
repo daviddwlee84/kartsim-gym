@@ -225,6 +225,10 @@ held-teachers *ARGS:
 mirror-imitation *ARGS:
     uv run --extra torch python scripts/mirror_imitation.py {{ARGS}}
 
+# Extend matched team PPO through both starting grids without resetting Adam.
+balanced-rank-exposure *ARGS:
+    uv run --extra torch python scripts/balanced_rank_exposure.py {{ARGS}}
+
 # Evaluate the frozen short rank-reward pilot against two other opponents.
 team-reward-transfer *ARGS:
     uv run --extra torch python scripts/team_reward_transfer.py {{ARGS}}

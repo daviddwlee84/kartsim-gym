@@ -64,7 +64,20 @@ def shared_reward(raw, team, old_points, new_points, active):
     return active.float() * reward
 
 
-def train(env, base, rival, show, rounds, scale, seed, dest, *, rank_credit=True, observer=None):
+def train(
+    env,
+    base,
+    rival,
+    show,
+    rounds,
+    scale,
+    seed,
+    dest,
+    *,
+    rank_credit=True,
+    observer=None,
+    after_round=None,
+):
     torch.manual_seed(seed)
     model = PackPolicy(base, (MAX_PEERS + (3 if isinstance(env, TeamRaceEnv) else 1), PEER_DIM))
     optimizer = torch.optim.Adam(model.adapter.parameters(), lr=LR, eps=1e-5)
@@ -109,6 +122,8 @@ def train(env, base, rival, show, rounds, scale, seed, dest, *, rank_credit=True
                     _, bootstrap[keep] = model(model.encode(after)[keep])
                 batch.append((x, chosen, logp, values, reward, bootstrap, active, ended))
         logs.append(update(model, optimizer, batch, EPOCHS))
+        if after_round is not None:
+            after_round(len(logs), model.adapter)
     torch.save(model.adapter.state_dict(), dest)
     return model.eval(), {
         "adapter_sha256": file_sha256(dest),

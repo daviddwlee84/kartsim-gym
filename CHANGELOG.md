@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Extend paired team PPO to 64 continuous rounds and verify the original
+  midpoint, rank exposure on both grids and same-seed trade-offs.
+
 - Compare the same frozen team reward policies against two additional rival
   lineages on both starting grids, with replay and completion checks.
 
