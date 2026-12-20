@@ -6,8 +6,8 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 | ID | State | Score (adjustment) | Lane | Hypothesis or task | Advance only if |
 |---|---|---:|---|---|---|
+| `team-reward-control` | ready | 6.0 (+1) | colab | Test a team point reward against team progress alone after actual finishes | Match trainable adapters, teammate observations, shared boost, reset order and decision budget across three seeds. Compare team progress with and without point deltas. Require actual ranking events during training in every arm, then higher team points in both grids on frozen evaluation opponents without strict losses or more contacts. Report non-exposures as a training blocker. |
 | `camera-anchor` | ready | 5.67 (+0) | colab | Preserve M1 commands on training-only histories during recovery updates | Use separate training histories, never fit evaluation prefixes. Require strict clean finishes and paired recovery gains on fresh effective interventions. |
-| `team-reward-control` | ready | 5.0 (+0) | colab | Test a team point reward against team progress alone after actual finishes | Match trainable adapters, teammate observations, shared boost, reset order and decision budget across three seeds. Compare team progress with and without point deltas. Require actual ranking events during training in every arm, then higher team points in both grids on frozen evaluation opponents without strict losses or more contacts. Report non-exposures as a training blocker. |
 | `lineage-review-packet` | review | 6.67 (+0) | review | Prepare independent review evidence for the recorded source and inspection history | Require independent attestation of provenance and prior exposure. Mark undocumented history unresolved; do not open reserve layouts or clear the separate reserve gate. |
 | `reserve` | review | 3.0 (+0) | review | Independent review of the final road reserve | Independent layout review and support audit; no silent denominator reductions. |
 | `fork` | needs stall:pass | 12.5 (+0) | local | Trace the earliest loss of control before clustered DNFs | A short intervention rescues a matched prefix in multiple policies. |
@@ -17,6 +17,7 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [team-reward-pilot](team-reward-pilot.md) (negative): All six training runs reached two rank events on grid A. Against the Home Expert the points bonus changed scores from 44 to 42 on A and 38 to 44 on B, but contacts rose on both. No grid passed. Priority: team-reward-control +1.
 - [contact-peer-control](contact-peer-control.md) (mixed): Masking peers after the same R44 impacts changed every eligible command window. Progress split four better, four worse and four ties with identical focal impact counts. Only order 5 passed.
 - [exposure-inventory](exposure-inventory.md) (pass): The checked records contain 36 prior project IDs plus 59 distinct development directions. Eight 143 trained on eight of the 36. This inventory does not attest to complete history, layout independence or runtime support. Sealed evaluation remains blocked.
 - [impact-orders](impact-orders.md) (negative): Two new orders yielded 7 and 5 effective live contacts over four route bands each. Immediate feedback gained distance in 5/7 but added four impacts on one order and lost distance in 3/5 on the other. Neither gate passed.

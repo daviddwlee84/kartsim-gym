@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Compare shared progress and team rank rewards in matched 2v2 PPO runs,
+  checking actual rank exposure before comparing frozen drivers.
+
 - Assemble a non-certifying exposure inventory from historical records and
   isolate peer visibility at the same live kart impacts.
 

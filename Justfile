@@ -225,6 +225,10 @@ held-teachers *ARGS:
 mirror-imitation *ARGS:
     uv run --extra torch python scripts/mirror_imitation.py {{ARGS}}
 
+# Compare team progress with and without rank credit against the Home Expert.
+team-reward-pilot *ARGS:
+    uv run --extra torch python scripts/team_reward_pilot.py {{ARGS}}
+
 # Remove only the explicit teammate route gap in shared-gauge races.
 team-gap-control *ARGS:
     uv run --extra torch python scripts/team_gap_control.py {{ARGS}}
