@@ -213,6 +213,10 @@ stall-penalty *ARGS:
 progress-matched-suffix *ARGS:
     uv run --extra torch python scripts/progress_matched_suffix.py {{ARGS}}
 
+# Contrast a single teacher action with sustained takeover on the same prefix.
+teacher-action-forks *ARGS:
+    uv run --extra torch python scripts/teacher_action_forks.py {{ARGS}}
+
 # Label verified student-visited source states without a teacher takeover.
 student-state-labels *ARGS:
     uv run --extra torch python scripts/student_state_labels.py {{ARGS}}

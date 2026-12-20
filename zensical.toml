@@ -142,6 +142,7 @@ nav = [
       { "Post-release rehearsal" = "research/recovery-rehearsal.md" },
       { "Labels on student trajectories" = "research/student-state-labels.md" },
       { "Learning from student visits" = "research/student-state-rehearsal.md" },
+      { "One command or a takeover?" = "research/teacher-action-forks.md" },
       { "Adaptation without anchoring" = "research/adapt-transfer.md" },
       { "A rival closing from behind" = "research/lead-defence.md" },
       { "One through eight karts" = "research/grid-sweep.md" },

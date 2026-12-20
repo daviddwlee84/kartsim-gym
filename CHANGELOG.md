@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Compare a single teacher command with sustained takeover at the first
+  disagreement and at a disagreement with wall contact, using matched histories.
+
 - Collect teacher labels on verified student trajectories, including failed
   runs and excluding the first automatic rescue decision and its aftermath.
 - Compare one round of student-state aggregation with ordinary rehearsal
