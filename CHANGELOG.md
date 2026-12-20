@@ -6,6 +6,12 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Audit shared and family-specific gaps across nine frozen drivers without
+  treating a union of successful starts as a single policy.
+
+- Evaluate the three frozen students across all 59 exposed development
+  directions, with per-code, proxy-weighted and weakest-fold coverage.
+
 - Compare strict coverage across two fixed development panels for nine frozen
   drivers and check sensitivity to omitting each fold.
 

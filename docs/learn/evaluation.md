@@ -93,6 +93,10 @@ Why is a [verified training record](../research/scratch-lineage.md) necessary bu
 
 The [slot diagnosis](../research/pass-slot-diagnosis.md) distinguishes finding an opportunity, reaching the other driver and sustaining a lead. Which denominator answers each question?
 
+In the [nine-driver coverage audit](../research/coverage-complement.md), how can a family have more strict finishes but fewer distinct roads covered? Why would choosing a different successful driver after each race overstate deployable performance?
+
+In the [59-direction student evaluation](../research/student-development-coverage.md), why can the raw finish rate differ from the mean over 51 proxy groups? What does the weakest fold reveal that the overall rate hides?
+
 In the [two-panel audit](../research/panel-shift.md), why does omitting fold 1 reverse both PPO comparisons but not the Student comparison? How would you distinguish a change in road mix from a change in model quality?
 
 Compare [the same frozen students outside training](../research/width-transfer.md) with [their source tests](../research/source-width.md). What would an independent sealed benchmark require beyond the proxy checks?

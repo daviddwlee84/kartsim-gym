@@ -1428,6 +1428,27 @@ learning=5
 cost=3
 gate='Freeze training-only matched histories and rival speed changes before scoring. Compare peer-visible and masked responses to the same change with unchanged controls; report spacing, progress, contact and interruptions without inferring intent.'
 
+[ideas.coverage-complement]
+title='Separate shared road failures from reproducible family-specific coverage'
+lane='offline'
+after=['student-development-coverage']
+requires=['rescue-coverage']
+impact=5
+feasibility=5
+learning=5
+cost=1
+gate='Join all 531 verified driver-direction endpoints from R20 and R68. Report all-nine strict misses and both directions of unique coverage separately for the original 20 and remaining 39 roads. On the 39 require at least one Student-only and one PPO-only direction where two or more seeds in the same family finish strictly and no opposing driver does. Do not select a policy by road or count a union as a driver.'
+
+[ideas.student-development-coverage]
+title='Complete the frozen student census on all exposed development directions'
+lane='local'
+after=['panel-shift']
+impact=5
+feasibility=5
+learning=5
+cost=4
+gate='Freeze all 59 exposed directions and 51 revised proxies for R28 width-256 seeds 281–283. Verify and reuse the 60 unmodified R64/R66 starts and run the other 117 once each with stock replay including failures. Report strict and standard coverage, rescues, weakest proxy-weighted fold and per-code results. Require every seed to finish every direction without rescue. No reselection, tuning or sealed layouts.'
+
 [ideas.panel-shift]
 title='Check whether the second-panel coverage drop extends to both frozen PPO families'
 lane='offline'
@@ -2712,3 +2733,15 @@ id='panel-shift'
 result='mixed'
 page='panel-shift'
 finding='Eight and Sixteen strict totals fell from 13/30 to 8/30 and 9/30 respectively. Omitting fold 1 reversed both comparisons (7 to 8 and 8 to 9 of 24). Neither passed the robustness check. The Student drop persisted after omitting any single fold.'
+
+[[evidence]]
+id='student-development-coverage'
+result='negative'
+page='student-development-coverage'
+finding='The three frozen students finished 74/177 starts, 66 without rescue. All three finished strictly on 16/59 development directions and none did on 33/59. No strict finishes occurred on the four code-5 or code-6 directions.'
+
+[[evidence]]
+id='coverage-complement'
+result='negative'
+page='coverage-complement'
+finding='No driver finished strictly on 23/59 directions. On the remaining 39, two PPO-only directions repeated within a family but none was Student-only. Mine R02 was Student-only on the earlier 20 and cannot satisfy the two-way test.'
