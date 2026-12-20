@@ -71,6 +71,8 @@ In the [common-state audit](../research/source-agreement.md), the student rankin
 
 In the [target fit audit](../research/gap-fit.md), all three pairs reduced KL but none finished the target. Which states would you need to observe to test whether the student can correct its own mistakes?
 
+In the [extra-practice comparison](../research/expanded-dose.md), both students keep the same 240 draws. What fraction of the 300-example loss do these draws occupy? Why compare against 60 extra original examples instead of the earlier 240-example model?
+
 In the [six-road versus ten-road test](../research/expanded-student.md), count how many draws each original road loses. Why would a gain on an added road answer a different question from a gain on the ten development directions?
 
 In the [expanded teacher bank](../research/expanded-teachers.md), why are roads that the student has never practised still excluded from transfer scoring? Compare the teacher's training history with the student's direct examples.
