@@ -4,6 +4,8 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Feedback replicated:** [both remaining students](research/feedback-replication.md) finished 3/9 changed holds without rescue by the original deadline versus 0/9 for frozen commands. Each reached 5/9 eventually. Three frozen tapes ended before termination. These are the same ten development directions, not a sealed test.
+- **When the rival slowed:** [Visible lost one fewer qualifying follow per slot](research/following-response.md) than Masked, but both ended at 3/9 in each slot. The relative gate passed because Visible started lower, not because it followed more after the intervention.
 - **Feedback beyond training:** [holding the last command for 256 ms](research/transfer-feedback.md) changed inputs on six of ten development directions. Live feedback finished 2/6 without rescue by the original deadline versus 0/6 on frozen commands. Both gains came from one fold. Three holds changed nothing and one start ended too early.
 - **Matching recovery examples by progress:** [keeping the same 500 m bands](research/progress-matched-suffix.md) restored 3,669 missing early draws for seed 282. Both arms still scored 0/3 strict on `village_R03`; other-road coverage was 15/15 versus 14/15.
 - **Following across rivals:** [the same weights with and without peer inputs](research/transfer-following.md) qualified in 48/180 and 46/180 windows. Only four pairs differed. Two of six rival/slot cells passed the following test; none passed the clean-pass test. This is not evidence of cooperation.

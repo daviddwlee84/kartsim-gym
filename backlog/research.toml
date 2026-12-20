@@ -944,6 +944,16 @@ learning=4
 cost=3
 gate='Use one synchronized eight-seat race with contact and slipstream enabled. Verify seat identity, clocks, retirements, finish order, times, contacts and draft counters before claiming 3D playback. Do not merge solo tapes as evidence of interactions or publish recordings.'
 
+[ideas.feedback-duration]
+title='Check which recovery gains survive a longer input hold'
+lane='local'
+requires=['feedback-replication']
+impact=5
+feasibility=4
+learning=5
+cost=3
+gate='Use the same ten development directions and all three frozen narrow students. Fix a 16-decision hold at 400 before scoring. Compare strict live-only and frozen-only wins at the donor deadline, retain censored tapes and report the intersection of effective cases across durations.'
+
 [ideas.feedback-replication]
 title='Repeat the input hold on both remaining pre-registered narrow students'
 lane='local'
@@ -953,6 +963,16 @@ feasibility=5
 learning=5
 cost=3
 gate='Keep the ten directions, decision 400, eight held commands and the common donor horizon. Require a live-only strict gain with no frozen-only gain per remaining seed; report changed, no-op, short and censored cases separately.'
+
+[ideas.absolute-following]
+title='Check absolute following gains on disjoint training-rival histories'
+lane='local'
+after=['following-response']
+impact=4
+feasibility=4
+learning=5
+cost=3
+gate='Exclude R35 prefixes before scoring. Keep unchanged controls and the same rival intervention. Require more Visible follows in the pulse arm and a positive paired change contrast in both slots without extra contacts or interruptions. Retain no-ops and missing trials.'
 
 [ideas.following-response]
 title='Separate response to rival speed changes from static proximity'
@@ -1880,3 +1900,17 @@ result='mixed'
 page='transfer-feedback'
 finding='Live feedback finished strictly in 2/6 changed holds versus 0/6 frozen by the same deadline. Both gains came from one fold and two other original strict finishes were lost. No additional eventual live finish.'
 adjust={feedback-replication=2}
+
+[[evidence]]
+id='following-response'
+result='mixed'
+page='following-response'
+finding='The relative response gate passed in both slots but both modes followed in 3/9 pulse windows per slot. Visible began one lower in each slot. No absolute advantage or evidence of cooperation.'
+adjust={absolute-following=2}
+
+[[evidence]]
+id='feedback-replication'
+result='pass'
+page='feedback-replication'
+finding='Each new seed gained three strict live-only finishes in nine changed holds, with no frozen-only gains. Each reached five strict finishes eventually. Three exhausted tapes do not count as terminal failures. The ten roads are development directions.'
+adjust={feedback-duration=2}

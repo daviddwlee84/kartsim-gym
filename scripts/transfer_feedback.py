@@ -30,7 +30,9 @@ OFFSET, RELEASE = 400, 408
 LIMIT = 320
 
 
-def inputs():
+def inputs(model=MODEL):
+    if model not in (MODEL, "w256-282", "w256-283"):
+        raise ValueError("unregistered transfer actor")
     folder = RUNS / "width-transfer-r29-retry"
     report = json.loads(checked(folder / "summary.json", ARCHIVE))
     plan = json.loads(checked(folder / "plan.json", report["plan_sha256"]))
@@ -64,16 +66,16 @@ def inputs():
     logs = checked(folder / "workspace/webclone/KartSim-src/client/counts.jsonl", COUNTERS)
     references = {}
     for row, line in zip(report["rows"], logs.splitlines(), strict=True):
-        if row["model"] != MODEL:
+        if row["model"] != model:
             continue
         track = row["track"]
         counter = json.loads(line)
         if len(check_counter(counter, 0, row["steps"])) != row["rescues"]:
             raise ValueError("R29 counter mismatch")
         if row["outcome"] == "finished":
-            checked(folder / f"{MODEL}-{track}.json", row["tape_sha256"])
+            checked(folder / f"{model}-{track}.json", row["tape_sha256"])
         references[track] = row, counter
-    blob = checked(root / f"{MODEL}.pt", models[MODEL])
+    blob = checked(root / f"{model}.pt", models[model])
     net = Policy(hidden=256).eval()
     net.load_state_dict(torch.load(io.BytesIO(blob), map_location="cpu", weights_only=True))
     if not all(torch.isfinite(t).all() for t in net.state_dict().values()):
@@ -181,9 +183,9 @@ def summarize(rows, tracks):
     return result
 
 
-def budget():
+def budget(limit=LIMIT):
     # os.times includes child CPU after wait(); leave room for a full single race and exit.
-    if cpu_seconds() >= LIMIT - 25:
+    if cpu_seconds() >= limit - 25:
         raise TimeoutError("CPU guard: no partial score")
 
 
@@ -195,28 +197,33 @@ def run(out: Path):
     out = out.resolve()
     if out.parent != RUNS or not out.name.startswith("transfer-feedback"):
         raise ValueError("use a fresh runs/transfer-feedback* directory")
-    stock, source, references, act = inputs()
+    page = ROOT / "docs/research/transfer-feedback.md"
+    run_model(out, MODEL, page.read_text().partition("\n## Results")[0].rstrip(), LIMIT, started)
+
+
+@torch.inference_mode()
+def run_model(out, model, protocol, limit, started):
+    stock, source, references, act = inputs(model)
     tracks = source["tracks"]
     out.mkdir(exist_ok=False)
     ws = probe(out, tracks, stock)
-    page = ROOT / "docs/research/transfer-feedback.md"
     plan = freeze(
         out / "plan.json",
         {
-            "protocol": page.read_text().partition("\n## Results")[0].rstrip(),
+            "protocol": protocol,
             "script": file_sha256(Path(__file__)),
             "pin": KARTSIM_COMMIT,
             "stock": file_sha256(stock.client / "env-server.mjs"),
             "probe": file_sha256(ws.client / "env-server.mjs"),
             "archive": ARCHIVE,
             "counters": COUNTERS,
-            "model": MODEL,
-            "actor": source["models"][MODEL],
+            "model": model,
+            "actor": source["models"][model],
             "tracks": tracks,
             "reset": 999,
             "kart": 0,
             "hold": [OFFSET, RELEASE],
-            "cpu_limit": LIMIT,
+            "cpu_limit": limit,
         },
     )
     print("frozen", plan, flush=True)
@@ -225,7 +232,7 @@ def run(out: Path):
 
     def trial(track, name, tape=(), policy=None):
         nonlocal races
-        budget()
+        budget(limit)
         end = len(tape) if policy is None else 0
         with KRL1Process(
             ws,
@@ -252,7 +259,7 @@ def run(out: Path):
             race, out / f"{track}-{name}.json", track=track, config=EnvConfig()
         )
         if race.finished:
-            budget()
+            budget(limit)
             with KRL1Process(
                 stock, track, 1, 999, EnvConfig(), mode="eval", engine="js", log_dir=out / "logs"
             ) as proc:
@@ -291,7 +298,7 @@ def run(out: Path):
         rows.append(row)
         print(track, row["status"], cpu_seconds(), flush=True)
     scores = summarize(rows, tracks)
-    budget()
+    budget(limit)
     digest = freeze(
         out / "summary.json",
         {
@@ -303,6 +310,7 @@ def run(out: Path):
         },
     )
     print(digest, scores)
+    return digest
 
 
 if __name__ == "__main__":

@@ -213,6 +213,14 @@ stall-penalty *ARGS:
 progress-matched-suffix *ARGS:
     uv run --extra torch python scripts/progress_matched_suffix.py {{ARGS}}
 
+# Replicate the held-input comparison across the remaining frozen seeds.
+feedback-replication *ARGS:
+    uv run --extra torch python scripts/feedback_replication.py {{ARGS}}
+
+# Measure responses to a rival speed intervention on training-only approaches.
+following-response *ARGS:
+    uv run --extra torch python scripts/following_response.py {{ARGS}}
+
 # Compare live and time-indexed controls after an input hold outside training.
 transfer-feedback *ARGS:
     uv run --extra torch python scripts/transfer_feedback.py {{ARGS}}

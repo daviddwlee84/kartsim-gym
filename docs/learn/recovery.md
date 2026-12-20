@@ -80,3 +80,5 @@ Contrast [acting before a reset](../research/desert-approach.md) with [acting af
 The [same student](../research/student-recovery-coverage.md) can yield a failed early handoff and a successful later one. Why is elapsed time not a measure of recoverability?
 
 In the [input-hold comparison](../research/transfer-feedback.md), why compare live control and recorded commands at the same deadline before counting later finishes?
+
+In the [held-input replication](../research/feedback-replication.md), why separate a driver that finishes late from a frozen action sequence that ends before the simulator terminates?
