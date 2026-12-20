@@ -48,13 +48,11 @@ own observations and can affect one another through contact and slipstream.
 They can share weights without sharing actions. This is distinct from overlaying
 independent time trials with `render --versus`.
 
-KartSim's local training panel has an eight-kart viewer and can combine KSV
-files. Combining solo KSVs does not reconstruct a policy's reactions to other
-cars. The gym's grid evaluation records results, not a ready-to-watch 3D
-recording of that shared world. A future local replay bridge should capture
-all eight drivers on one clock and check their finish order, times, contact and
-draft counters against the source race before adding camera switching or an
-input HUD. This is a proposal, not an available export command.
+Use [the local 3D spectator](pack-replay.md) to follow any of the eight
+cars, seek through the race and inspect the selected driver's keys. The
+`just pack-replay` recipe records all eight inputs on one clock and verifies
+the shared race before `just pack-watch` opens the local player. Combining
+independent solo KSVs does not reconstruct these interactions.
 
 ## Does a rival observation change the action?
 

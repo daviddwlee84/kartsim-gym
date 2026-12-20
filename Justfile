@@ -213,6 +213,18 @@ stall-penalty *ARGS:
 progress-matched-suffix *ARGS:
     uv run --extra torch python scripts/progress_matched_suffix.py {{ARGS}}
 
+# Record and verify a single shared eight-seat race offline.
+pack-replay *ARGS:
+    uv run --extra torch python scripts/pack_replay.py {{ARGS}}
+
+# Watch a verified shared-world recording on loopback only.
+pack-watch *ARGS:
+    uv run --extra torch python scripts/pack_watch.py {{ARGS}}
+
+# Compare finish times only on verified paired zero-rescue finishes.
+recovery-time-cost *ARGS:
+    uv run --extra torch python scripts/recovery_time_cost.py {{ARGS}}
+
 # Compare 256 and 512 ms input holds on the frozen development panel.
 feedback-duration *ARGS:
     uv run --extra torch python scripts/feedback_duration.py {{ARGS}}

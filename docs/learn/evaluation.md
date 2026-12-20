@@ -110,3 +110,5 @@ In the [following comparison](../research/transfer-following.md), why can two dr
 In the [rival speed comparison](../research/following-response.md), what do the unmodified controls tell us that simply measuring time behind another kart cannot?
 
 Why require both an [absolute advantage on new approaches](../research/absolute-following.md) and a larger change relative to each mode’s unmodified run?
+
+The [eight-car spectator replay](../research/pack-replay.md) shows eight finish times. Why does it still represent only one shared race, and why would combining solo recordings not reproduce it?

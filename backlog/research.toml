@@ -935,6 +935,26 @@ learning=5
 cost=3
 gate='Freeze training-only rival and delay grid before driving. Require a replayed clean pass in both slots on distinct histories before training adapters; report all non-triggers and interruptions.'
 
+[ideas.pack-mixed-grid]
+title='Compare mixed frozen drivers on a synchronized eight-seat grid'
+lane='local'
+requires=['pack-replay']
+impact=4
+feasibility=4
+learning=5
+cost=3
+gate='Freeze checkpoint lineage and a seat rotation before driving. Verify shared clocks, retirements and command replays. Report paired rank, completion and contacts by controller without interpreting slot differences as tactics.'
+
+[ideas.recovery-settling]
+title='Measure post-hold motion recovery separately from total race time'
+lane='local'
+after=['recovery-time-cost']
+impact=5
+feasibility=4
+learning=5
+cost=3
+gate='Freeze a sustained motion criterion before replaying both hold durations. Match donor and live controls and report time to criterion including censored failures, never substitute finish-time differences.'
+
 [ideas.pack-replay]
 title='Verify a local eight-car spectator replay from one shared Village Highway race'
 lane='local'
@@ -1937,3 +1957,17 @@ result='mixed'
 page='feedback-duration'
 finding='Across the same 24 changed pairs, 512 ms reduced on-time strict live finishes from eight to four while eventual strict finishes stayed at twelve. Only seeds 282 and 283 passed. Two longer frozen tapes were censored.'
 adjust={recovery-time-cost=1}
+
+[[evidence]]
+id='pack-replay'
+result='pass'
+page='pack-replay'
+finding='One eight-seat race reproduced all synchronized commands, 261 contact ticks, 67 draft bursts and eight rescue-free finishes. The local 3D spectator switched seats and sought through the finish. This is not evidence of tactical learning.'
+adjust={pack-mixed-grid=1}
+
+[[evidence]]
+id='recovery-time-cost'
+result='pass'
+page='recovery-time-cost'
+finding='Eleven of 24 matched cases finished strictly at both hold durations. The median finish-time difference was +0.432 s and the mean +1.187 s. These are not settling times or estimates for all cases.'
+adjust={recovery-settling=2}
