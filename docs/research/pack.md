@@ -40,6 +40,22 @@ seats finished 8/8 without contact or slipstream (102.640–104.448 s), then
 8/8 with both on (102.528–106.992 s; 261 pair-contact ticks, 67 draft bursts,
 zero rescues). These are two grids, not sixteen independent seeds.
 
+## Can I watch all eight drivers together?
+
+The [eight-seat grid](grid-sweep.md) is a real shared simulation on Village
+Highway (`village_R01`). Cars start in different positions, react to their
+own observations and can affect one another through contact and slipstream.
+They can share weights without sharing actions. This is distinct from overlaying
+independent time trials with `render --versus`.
+
+KartSim's local training panel has an eight-kart viewer and can combine KSV
+files. Combining solo KSVs does not reconstruct a policy's reactions to other
+cars. The gym's grid evaluation records results, not a ready-to-watch 3D
+recording of that shared world. A future local replay bridge should capture
+all eight drivers on one clock and check their finish order, times, contact and
+draft counters against the source race before adding camera switching or an
+input HUD. This is a proposal, not an available export command.
+
 ## Does a rival observation change the action?
 
 The first smoke used seed 1 and two 128-decision rounds: 2,048 active samples,

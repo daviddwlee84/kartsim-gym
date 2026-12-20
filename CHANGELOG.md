@@ -6,6 +6,11 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Audit actual source-road progress coverage and explain the distinction
+  between eight-car simulation and combined time-trial playback.
+- Compare autonomous students after matched rehearsal or recovery imitation
+  and examine event timing in paired cross-rival approaches.
+
 - Verify teacher takeover labels on student-driven histories and separate
   first interruptions by driver on the frozen cross-rival panel.
 - Test partial auxiliary gradients at fixed target exposure and add a

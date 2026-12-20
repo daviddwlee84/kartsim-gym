@@ -4,6 +4,10 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Eight AI drivers on Village Highway:** [what is simulated and what can be watched](research/pack.md#can-i-watch-all-eight-drivers-together). The eight-car Expert grid finished in 102.528–106.992 s with collisions and slipstream enabled. The shared-world 3D export is not yet available.
+- **Missing early examples:** [replaying the exact training draws](research/suffix-coverage.md) found no target examples below 2,000 m for the 282 suffix arm, versus 3,669 for ordinary rehearsal. Equal sample counts did not mean equal coverage.
+- **Contact and low progress:** [replaying 180 matched approaches](research/transfer-motion-timing.md) showed no new contact in 93 of 116 Visible and 93 of 118 Masked interrupted branches. Timing does not establish cause.
+- **Driving after recovery imitation:** [replacing the ordinary target examples with other students’ recovery suffixes](research/suffix-imitation.md) produced one assisted target finish. Strict target finishes stayed at 0/3 in both arms, while the other five roads fell from 15/15 to 13/15. No teacher took over during evaluation.
 - **Teacher takeover:** [Sixteen 151 finished 3/12 student-driven prefixes](research/student-recovery-coverage.md) without rescue, yielding 7,642 verified suffix examples. The three students still finished 0/3 on their own.
 - **Who slowed first?** [Among 180 transfer pairs](research/transfer-interruptions.md), the rival first crossed the low-progress threshold in 69/116 Visible and 70/118 Masked interruptions. The first flag does not identify who caused the slowdown.
 - **Holding a lead across rivals:** [replaying 180 pairs](research/transfer-lead.md) recovered nine held leads with peer inputs and eight without. Six in each mode included a motion interruption. Only one versus zero remained uninterrupted and contact-free. No rival/slot cell passed the original gate.

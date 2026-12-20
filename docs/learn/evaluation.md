@@ -102,3 +102,5 @@ In the [cross-rival contact analysis](../research/peer-contact-tail.md), why lea
 In the [transfer replay](../research/transfer-lead.md), why must the original branch outcomes be reproduced before interpreting held lead separately from crossing and contact?
 
 When [a rival triggers the first interruption](../research/transfer-interruptions.md), which additional observations would distinguish a voluntary slowdown from forced contact?
+
+In the [transfer timing replay](../research/transfer-motion-timing.md), can contact and low progress recorded in the same decision be ordered? What would establish causation rather than timing?

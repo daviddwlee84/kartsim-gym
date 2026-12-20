@@ -209,6 +209,18 @@ recovery-ppo *ARGS:
 stall-penalty *ARGS:
     uv run --extra torch python scripts/stall_penalty.py {{ARGS}}
 
+# Reconstruct the progress distribution of the exact R33 target draws.
+suffix-coverage *ARGS:
+    uv run --extra torch python scripts/suffix_coverage.py {{ARGS}}
+
+# Compare peer-student recovery suffixes with ordinary source rehearsal.
+suffix-imitation *ARGS:
+    uv run --extra torch python scripts/suffix_imitation.py {{ARGS}}
+
+# Order motion, contact and crossing events on the frozen transfer histories.
+transfer-motion-timing *ARGS:
+    uv run --extra torch python scripts/transfer_motion_timing.py {{ARGS}}
+
 # Check teacher recovery from frozen student-driven prefixes on one training road.
 student-recovery-coverage *ARGS:
     uv run --extra torch python scripts/student_recovery_coverage.py {{ARGS}}
