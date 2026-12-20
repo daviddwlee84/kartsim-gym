@@ -935,6 +935,16 @@ learning=5
 cost=2
 gate='Freeze all three R15 Sixteen actors and eight added sources. Keep every official start. Require stock replay and no rescue for labels, selecting the lowest eligible seed per road. Require at least two additional roads before training. Exclude the entire 16-road lineage from transfer scoring.'
 
+[ideas.peer-order-driving]
+title='Drive reversed peer observations after the same impacts instead of querying only'
+lane='local'
+after=['peer-order-window']
+impact=5
+feasibility=5
+learning=5
+cost=2
+gate='Reproduce all 12 R45 Visible controls and four misses. For 96 decisions after impact, reverse peer rows with masks on live focal observations only, holding all seven other command streams fixed. Match first divergences to R61b and replay every branch. Require nearest-first to gain more than it loses in route progress beyond a 0.1 m tie band in each order with no added focal impacts, retirements or rescues; retain all no-ops.'
+
 [ideas.short-road-history]
 title='Compare recent driving history with duplicated current observations at equal width'
 lane='local'
@@ -2603,3 +2613,15 @@ id='peer-order-audit'
 result='pass'
 page='peer-order-audit'
 finding='Reversing all peer rows with their masks preserved the first post-impact command in 7/7 and 5/5 eligible histories. Four starts lacked a qualifying impact. No reversed command was executed and no tactical gain was tested.'
+
+[[evidence]]
+id='peer-order-window'
+result='negative'
+page='peer-order-window'
+finding='Reversing peer rows changed 27/672 and 13/480 commands across 7/7 and 3/5 matched windows. All first decisions agreed. These are counterfactual queries on the same visible trajectories, not tactical outcomes.'
+
+[[evidence]]
+id='short-road-history'
+result='negative'
+page='short-road-history'
+finding='Four-decision history tied duplicate inputs at 16/30 strict development finishes versus 17/30 for the original student. Only seed 283 beat Duplicate, and none beat both controls. History retained the same 14/18 strict source finishes as Original.'

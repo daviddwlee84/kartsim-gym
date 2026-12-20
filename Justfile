@@ -213,6 +213,14 @@ stall-penalty *ARGS:
 progress-matched-suffix *ARGS:
     uv run --extra torch python scripts/progress_matched_suffix.py {{ARGS}}
 
+# Compare four-decision history with duplicate inputs and the R28 baseline.
+short-road-history *ARGS:
+    uv run --extra torch python scripts/short_road_history.py {{ARGS}}
+
+# Reverse the visible peer rows throughout each matched post-impact window.
+peer-order-window *ARGS:
+    uv run --extra torch python scripts/peer_order_window.py {{ARGS}}
+
 # Adapt road weights without changing the R28 training draws.
 adaptive-road-loss *ARGS:
     uv run --extra torch python scripts/adaptive_road_loss.py {{ARGS}}

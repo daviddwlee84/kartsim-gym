@@ -4,6 +4,8 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Generalist memory:** [adding a snapshot from 128 ms earlier](research/short-road-history.md) tied duplicated current inputs at 16/30 strict development finishes, below the 82-input baseline at 17/30. No seed beat both controls.
+- **Peer order over time:** [reversing peer rows for 96 decisions](research/peer-order-window.md) changed 40 of 1,152 commands across 10 of 12 matched windows, despite identical first commands. Only the original commands were executed, so race outcomes were not compared.
 - **Generalist training:** [weighting roads by past imitation loss](research/adaptive-road-loss.md) raised strict source finishes from 14/18 to 15/18 but reduced strict development finishes from 17/30 to 15/30. Two seeds lost `mine_R02`.
 - **After kart contact:** [reversing peer rows](research/peer-order-audit.md) left the first greedy command unchanged in 12/12 matched states. Four starts had no qualifying hit. This does not establish a tactical benefit.
 - **When warning earlier helps:** [adjusting the warning odds](research/wall-prior-control.md) gave four timely alarms, one early alarm and 13 misses. Assisted strict finishes rose to 15/18 versus 14/18 unassisted. All three `village_R03` alarms were timely, but only the same single student finished.

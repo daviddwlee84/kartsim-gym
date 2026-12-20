@@ -71,6 +71,8 @@ In the [common-state audit](../research/source-agreement.md), the student rankin
 
 In the [target fit audit](../research/gap-fit.md), all three pairs reduced KL but none finished the target. Which states would you need to observe to test whether the student can correct its own mistakes?
 
+In the [short history comparison](../research/short-road-history.md), why pair observations before drawing random batches? What could leak between roads if the lag were applied after joining trajectories?
+
 In [adaptive road weighting](../research/adaptive-road-loss.md), why use the previous batch's loss history to set the next weights? If a road receives a larger weight, does that mean the student saw more examples from it?
 
 In the [shared gate encoder test](../research/shared-gate-encoder.md), each design adds 220 parameters. How many hidden activations does each compute for the five gates? Why can the full policy still distinguish the nearest gate from the farthest one?
