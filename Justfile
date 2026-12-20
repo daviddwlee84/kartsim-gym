@@ -217,6 +217,10 @@ progress-matched-suffix *ARGS:
 short-road-history *ARGS:
     uv run --extra torch python scripts/short_road_history.py {{ARGS}}
 
+# Drive the focal kart with reversed peer rows after matched impacts.
+peer-order-driving *ARGS:
+    uv run --extra torch python scripts/peer_order_driving.py {{ARGS}}
+
 # Reverse the visible peer rows throughout each matched post-impact window.
 peer-order-window *ARGS:
     uv run --extra torch python scripts/peer_order_window.py {{ARGS}}

@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Drive both peer orders after matched kart impacts and compare route progress
+  and further impact ticks under fixed traffic commands.
+
 - Compare four-decision history with duplicate inputs at matched capacity and
   check peer row order throughout post-impact command windows.
 
