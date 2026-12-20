@@ -112,3 +112,5 @@ In the [rival speed comparison](../research/following-response.md), what do the 
 Why require both an [absolute advantage on new approaches](../research/absolute-following.md) and a larger change relative to each mode’s unmodified run?
 
 The [eight-car spectator replay](../research/pack-replay.md) shows eight finish times. Why does it still represent only one shared race, and why would combining solo recordings not reproduce it?
+
+In the [mixed grid](../research/pack-mixed-grid.md), compare the same starting slot with and without peer information. Can a driver finish faster but rank lower? Check both finish counts before comparing mean ranks: a DNF drops out of the mean. A contact between two other karts also changes the race total without touching the driver you are scoring.

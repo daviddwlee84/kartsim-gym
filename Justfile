@@ -213,6 +213,18 @@ stall-penalty *ARGS:
 progress-matched-suffix *ARGS:
     uv run --extra torch python scripts/progress_matched_suffix.py {{ARGS}}
 
+# Project conflicting auxiliary gradients in the matched six-road comparison.
+conflict-projection *ARGS:
+    uv run --extra torch python scripts/conflict_projection.py {{ARGS}}
+
+# Rotate frozen drivers through every seat in a shared eight-kart race.
+pack-mixed-grid *ARGS:
+    uv run --extra torch python scripts/pack_mixed_grid.py {{ARGS}}
+
+# Measure sustained motion after input holds using the frozen race archives.
+recovery-settling *ARGS:
+    uv run --extra torch python scripts/recovery_settling.py {{ARGS}}
+
 # Record and verify a single shared eight-seat race offline.
 pack-replay *ARGS:
     uv run --extra torch python scripts/pack_replay.py {{ARGS}}

@@ -86,3 +86,5 @@ In the [held-input replication](../research/feedback-replication.md), why separa
 When [the hold doubles from 256 to 512 ms](../research/feedback-duration.md), why compare the same changed student–road pairs as well as the full panel?
 
 In the [paired time audit](../research/recovery-time-cost.md), why do only 11 of 24 matched cases contribute a finish-time difference? How could measuring only those races hide a loss of coverage?
+
+For [sustained forward motion](../research/recovery-settling.md), start a new clock when the hold ends. A kart may already be moving at release. What would a short time to the first qualifying streak tell you if the same kart later stalls? Compare the undisturbed run at the same decision before attributing motion to a correction.

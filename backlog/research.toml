@@ -935,6 +935,26 @@ learning=5
 cost=3
 gate='Freeze training-only rival and delay grid before driving. Require a replayed clean pass in both slots on distinct histories before training adapters; report all non-triggers and interruptions.'
 
+[ideas.retention-anchor]
+title='Protect the mixed student on other roads during target adaptation'
+lane='local'
+after=['conflict-projection']
+impact=5
+feasibility=4
+learning=5
+cost=3
+gate='Start both arms from the same verified R28 mixed actor for seeds 281–283. Match 256 Adam updates at 0.0001, with 40 target teacher draws and 200 auxiliary training draws. Compare target-only adaptation with the same target term plus KL to the frozen parent on the auxiliary draws, both losses normalized by 240. Require each anchored student to gain a strict target finish over its parent, retain all parent strict roads and lose no strict finish versus adaptation alone. No evaluation states or new roads.'
+
+[ideas.conflict-projection]
+title='Remove only the component of auxiliary gradients opposing Village R03'
+lane='local'
+after=['auxiliary-weight','progress-matched-suffix']
+impact=5
+feasibility=4
+learning=5
+cost=3
+gate='Reproduce the mixed 256-wide controls for seeds 281–283. Match normalization, 40 target and 200 auxiliary draws per step and 1024 Adam updates. Project the summed auxiliary actor gradient off the target only on negative dot products before Adam. Count conflicts and require a strict autonomous target gain with no paired strict source loss in every seed. No new roads or tuning after scoring.'
+
 [ideas.pack-mixed-grid]
 title='Compare mixed frozen drivers on a synchronized eight-seat grid'
 lane='local'
@@ -1971,3 +1991,22 @@ result='pass'
 page='recovery-time-cost'
 finding='Eleven of 24 matched cases finished strictly at both hold durations. The median finish-time difference was +0.432 s and the mean +1.187 s. These are not settling times or estimates for all cases.'
 adjust={recovery-settling=2}
+
+[[evidence]]
+id='recovery-settling'
+result='pass'
+page='recovery-settling'
+finding='All 72 tapes replayed. Both live durations reached sustained progress in 24/24 cases, yet only 12/24 finished strictly at each duration. Five longer holds delayed confirmation, 19 tied at the 512 ms floor and one long-boundary donor was censored. Do not use this as a recovery gate.'
+
+[[evidence]]
+id='pack-mixed-grid'
+result='pass'
+page='pack-mixed-grid'
+finding='All 16 mixed races replayed and all 128 starts finished without rescue. Visible ranked better once and worse once, with six ties and 4/8 wins in each mode. Adapter impacts rose from 344 to 473. The replay and rotation checks passed, not a tactical advantage.'
+
+[[evidence]]
+id='conflict-projection'
+result='mixed'
+page='conflict-projection'
+finding='Projection improved target KL in all three pairs. Seed 281 gained a strict Village R03 finish in 121.712 s but lost Desert R02. Six-road strict coverage stayed at 14/18. No pair passed the full gate.'
+adjust={retention-anchor=2}

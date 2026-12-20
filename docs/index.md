@@ -4,6 +4,9 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **One new finish, one lost road:** [projecting conflicting gradients](research/conflict-projection.md) let one of three students finish `village_R03` without rescue in 121.712 s. It lost `desert_R02`. Strict coverage stayed at 14/18 across six training roads; no seed passed the full test.
+- **Eight different AI drivers:** [16 shared races on Village Highway](research/pack-mixed-grid.md) produced 128 rescue-free finishes. The adapter chose different actions with peer information on every grid but won 4/8 races in each mode. Its impact count rose from 344 to 473.
+- **Forward motion is not recovery:** [all 24 model–road pairs](research/recovery-settling.md) sustained forward progress at both hold durations, but only 12/24 finished without rescue at each duration. The longer hold delayed confirmation in five pairs; the other 19 tied at the first measurable window (512 ms).
 - **Watch eight AI drivers on Village Highway:** [record and watch a local 3D replay](research/pack-replay.md) from a single shared race. All eight finished without rescue in 102.528–106.992 s, with 261 pair-contact ticks and 67 draft bursts. Switch cars and inspect their inputs.
 - **Time cost of longer input holds:** [11 of 24 matched cases](research/recovery-time-cost.md) finished strictly at both durations. The median race took 0.432 s longer at 512 ms than at 256 ms. This does not measure the time to regain control.
 
