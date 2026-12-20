@@ -6,6 +6,12 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Compare strict coverage across two fixed development panels for nine frozen
+  drivers and check sensitivity to omitting each fold.
+
+- Replicate both first-wall interventions on a second development panel,
+  sharing one live control per start and checking both sets of road proxies.
+
 - Compare immediate student control with a 256 ms command hold or masking
   only the wall flag on ten development directions, without teacher assistance.
 

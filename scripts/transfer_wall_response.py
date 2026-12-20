@@ -193,6 +193,50 @@ def check_mask(actor, cut, packets, tape, commands):
         raise ValueError("mask no-op drift")
 
 
+class ReplayLedger:
+    """Record one counter and one verified stock replay for each completed race."""
+
+    def __init__(self, out, tracks, stock, limit):
+        self.out, self.stock, self.limit = out, stock, limit
+        self.ws = build(out, tracks, roads=stock)
+        self.races = 0
+
+    def drive(self, track, model, actor, arm):
+        row, packets = control(self.ws, track, model, actor, start_limit=self.limit - 15)
+        self.races += 1
+        lines = (self.out / LOG).read_bytes().splitlines()
+        if len(lines) != self.races:
+            raise ValueError("missing or duplicate counter")
+        counter = json.loads(lines[-1])
+        events = check_counter(counter, 0, row["decisions"])
+        tape = [a for a, _, _ in packets[1:]]
+        replay(self.stock, track, tape, row)
+        path = self.out / f"{model}-{track}-{arm}.json"
+        row.update(events=events, tape_sha256=freeze(path, tape))
+        return row, packets, tape, counter
+
+    def branch(self, item, tape, policy, alternative):
+        cut = item["cut"]
+        if item["status"] != "ready" or cut is None or cut <= 0:
+            raise ValueError("missing wall cut")
+        if alternative not in ("held", "masked"):
+            raise ValueError("unknown comparison arm")
+        actor = MaskWall(policy) if alternative == "masked" else Hold(tape[:cut], policy)
+        branch, packets, commands, _ = self.drive(item["track"], item["model"], actor, alternative)
+        branch["prefix"] = prefix(packets, cut)
+        stop = min(cut + HOLD, len(commands))
+        result = {**item, alternative: branch}
+        if isinstance(actor, MaskWall):
+            check_mask(actor, cut, packets, tape, commands)
+            result.update(flags=actor.flags, changes=actor.changes)
+        elif commands[cut:stop] != [tape[cut - 1]] * (stop - cut):
+            raise ValueError("hold mismatch")
+        result["status"] = compare(item["live"], branch, cut)
+        if result["status"] == "changed" and commands[cut:stop] == tape[cut:stop]:
+            raise ValueError("divergence only after release")
+        return result
+
+
 @torch.inference_mode()
 def run(out: Path, mask_wall: bool = False):
     start = time.monotonic()
@@ -232,27 +276,11 @@ def run(out: Path, mask_wall: bool = False):
             "gate": f"Per seed: at least four changed pairs, more live-only than {alternative}-only strict finishes and no extra live rescue events. Retain all scheduled starts.",
         },
     )
-    ws = build(out, tracks, roads=stock)
-    races = 0
-
-    def drive(track, model, actor, arm):
-        nonlocal races
-        row, packets = control(ws, track, model, actor, start_limit=LIMIT - 15)
-        races += 1
-        lines = (out / LOG).read_bytes().splitlines()
-        if len(lines) != races:
-            raise ValueError("missing or duplicate counter")
-        counter = json.loads(lines[-1])
-        events = check_counter(counter, 0, row["decisions"])
-        tape = [a for a, _, _ in packets[1:]]
-        replay(stock, track, tape, row)
-        row.update(events=events, tape_sha256=freeze(out / f"{model}-{track}-{arm}.json", tape))
-        return row, packets, tape, counter
-
+    ledger = ReplayLedger(out, tracks, stock, LIMIT)
     rows = []
     for model, track in product(MODELS, tracks):
         _, _, refs, policy = panels[model]
-        live, history, tape, counter = drive(track, model, policy, "live")
+        live, history, tape, counter = ledger.drive(track, model, policy, "live")
         check_original(live, tape, counter, refs[track])
         cut, status = select(history, live["events"])
         item = {"model": model, "track": track, "cut": cut, "status": status, "live": live}
@@ -267,22 +295,7 @@ def run(out: Path, mask_wall: bool = False):
             ):
                 raise ValueError("R64 live control drift")
         if status == "ready":
-            if cut is None or cut <= 0:
-                raise ValueError("missing wall cut")
-            actor = MaskWall(policy) if mask_wall else Hold(tape[:cut], policy)
-            branch, packets, commands, _ = drive(track, model, actor, alternative)
-            branch["prefix"] = prefix(packets, cut)
-            stop = min(cut + HOLD, len(commands))
-            if isinstance(actor, MaskWall):
-                check_mask(actor, cut, packets, tape, commands)
-                item.update(flags=actor.flags, changes=actor.changes)
-            elif commands[cut:stop] != [tape[cut - 1]] * (stop - cut):
-                raise ValueError("hold mismatch")
-            status = compare(live, branch, cut)
-            if status == "changed" and commands[cut:stop] == tape[cut:stop]:
-                raise ValueError("divergence only after release")
-            item["status"] = status
-            item[alternative] = branch
+            item = ledger.branch(item, tape, policy, alternative)
         rows.append(item)
     result = summarize(rows, tracks, alternative=alternative)
     cpu = cpu_seconds()
@@ -295,7 +308,7 @@ def run(out: Path, mask_wall: bool = False):
                 "plan_sha256": plan,
                 "counters_sha256": file_sha256(out / LOG),
                 "rows": rows,
-                "races": races,
+                "races": ledger.races,
                 **result,
                 "cpu_s": cpu,
                 "wall_s": time.monotonic() - start,

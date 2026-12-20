@@ -369,6 +369,14 @@ feedback-replication *ARGS:
 following-response *ARGS:
     uv run --extra torch python scripts/following_response.py {{ARGS}}
 
+# Compare archived strict finishes across both frozen development panels.
+panel-shift *ARGS:
+    uv run --extra torch python scripts/panel_shift.py {{ARGS}}
+
+# Replicate both wall interventions on ten other development directions.
+wall-response-replication *ARGS:
+    uv run --extra torch python scripts/wall_response_replication.py {{ARGS}}
+
 # Mask only the first eight decisions of wall-contact feedback, never the controls.
 wall-flag-ablation *ARGS:
     uv run --extra torch python scripts/transfer_wall_response.py --mask-wall {{ARGS}}

@@ -17,6 +17,8 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [panel-shift](panel-shift.md) (mixed): Eight and Sixteen strict totals fell from 13/30 to 8/30 and 9/30 respectively. Omitting fold 1 reversed both comparisons (7 to 8 and 8 to 9 of 24). Neither passed the robustness check. The Student drop persisted after omitting any single fold.
+- [wall-response-replication](wall-response-replication.md) (negative): The same students finished strictly on 6/30 second-panel starts versus 17/30 on the first. Live beat Held on strict finishes in one of 25 changed pairs but that seed used more rescues. No strict result changed in 13 Masked pairs. No seed passed either contrast.
 - [wall-flag-ablation](wall-flag-ablation.md) (mixed): Hiding only wall_contact changed 22/28 eligible starts. Live had 12 strict finishes versus 10 Masked on changed pairs, but 13 rescue events versus 12. Only 281 passed; 282 had more Live rescues and 283 tied on strict finishes.
 - [transfer-wall-response](transfer-wall-response.md) (mixed): Immediate control yielded 14/27 strict finishes versus 12/27 with a 256 ms post-wall hold. Three pairs favored immediate control and one favored the hold. Seeds 281 and 282 passed; 283 tied. Two starts lacked a wall flag and one hold changed no command.
 - [peer-first-action](peer-first-action.md) (negative): A single divergent command reproduced sustained reversal on focal impact ticks in 12/12 windows but on progress class in only 10/12, including two no-ops. Order 3 slot 7 and order 5 slot 3 both became ties against nearest-first. Neither order passed.

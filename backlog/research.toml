@@ -1428,6 +1428,27 @@ learning=5
 cost=3
 gate='Freeze training-only matched histories and rival speed changes before scoring. Compare peer-visible and masked responses to the same change with unchanged controls; report spacing, progress, contact and interruptions without inferring intent.'
 
+[ideas.panel-shift]
+title='Check whether the second-panel coverage drop extends to both frozen PPO families'
+lane='offline'
+after=['wall-response-replication']
+requires=['rescue-coverage']
+impact=5
+feasibility=5
+learning=5
+cost=1
+gate='Use the two frozen ten-direction panels without reselection. Reconcile all R15 scores with R20 finish counters and compare both Eight and Sixteen seeds 151–153. A shared drop requires lower aggregate strict coverage on panel two in both PPO families, a drop in at least two seeds per family, and lower strict coverage in each family after omitting any one fold. Show ordinary finishes and all per-road counts. Student results motivated the audit and cannot count as confirmation. No claims of intrinsic difficulty or sealed evaluation.'
+
+[ideas.wall-response-replication]
+title='Replicate first-wall timing and feature tests on a second development panel'
+lane='local'
+after=['transfer-wall-response','wall-flag-ablation']
+impact=5
+feasibility=5
+learning=5
+cost=3
+gate='Freeze two more directions per fold by the R29 hash order among the same 59 exposed directions, excluding the 16 training roads and R29 panel by ID, bytes and original/revised proxies. Use all three frozen R28 width-256 students. Share one Live control per start across eight-step Held and Masked comparisons. For each contrast and seed require at least four changed pairs, more strict Live-only than alternative-only finishes and no additional Live rescue events on changed pairs. Require both contrasts to pass independently. Replay every run; keep no-ops, short, missed and assisted cases. No sealed layouts.'
+
 [ideas.wall-flag-ablation]
 title='Isolate the wall flag from other live feedback on development roads'
 lane='local'
@@ -2679,3 +2700,15 @@ id='wall-flag-ablation'
 result='mixed'
 page='wall-flag-ablation'
 finding='Hiding only wall_contact changed 22/28 eligible starts. Live had 12 strict finishes versus 10 Masked on changed pairs, but 13 rescue events versus 12. Only 281 passed; 282 had more Live rescues and 283 tied on strict finishes.'
+
+[[evidence]]
+id='wall-response-replication'
+result='negative'
+page='wall-response-replication'
+finding='The same students finished strictly on 6/30 second-panel starts versus 17/30 on the first. Live beat Held on strict finishes in one of 25 changed pairs but that seed used more rescues. No strict result changed in 13 Masked pairs. No seed passed either contrast.'
+
+[[evidence]]
+id='panel-shift'
+result='mixed'
+page='panel-shift'
+finding='Eight and Sixteen strict totals fell from 13/30 to 8/30 and 9/30 respectively. Omitting fold 1 reversed both comparisons (7 to 8 and 8 to 9 of 24). Neither passed the robustness check. The Student drop persisted after omitting any single fold.'
