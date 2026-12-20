@@ -213,6 +213,14 @@ stall-penalty *ARGS:
 progress-matched-suffix *ARGS:
     uv run --extra torch python scripts/progress_matched_suffix.py {{ARGS}}
 
+# Adapt road weights without changing the R28 training draws.
+adaptive-road-loss *ARGS:
+    uv run --extra torch python scripts/adaptive_road_loss.py {{ARGS}}
+
+# Audit post-impact action sensitivity to peer row order.
+peer-order-audit *ARGS:
+    uv run --extra torch python scripts/peer_order_audit.py {{ARGS}}
+
 # Adjust R58 warning odds using training prevalence, not evaluation outcomes.
 wall-prior-control *ARGS:
     uv run --extra torch python scripts/wall_prior_control.py {{ARGS}}

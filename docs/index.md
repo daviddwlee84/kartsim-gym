@@ -4,6 +4,8 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Generalist training:** [weighting roads by past imitation loss](research/adaptive-road-loss.md) raised strict source finishes from 14/18 to 15/18 but reduced strict development finishes from 17/30 to 15/30. Two seeds lost `mine_R02`.
+- **After kart contact:** [reversing peer rows](research/peer-order-audit.md) left the first greedy command unchanged in 12/12 matched states. Four starts had no qualifying hit. This does not establish a tactical benefit.
 - **When warning earlier helps:** [adjusting the warning odds](research/wall-prior-control.md) gave four timely alarms, one early alarm and 13 misses. Assisted strict finishes rose to 15/18 versus 14/18 unassisted. All three `village_R03` alarms were timely, but only the same single student finished.
 - **Live wall warnings:** [all 18 first alarms](research/live-wall-trigger.md) came too early for the 512 ms horizon. Predictive assistance gained one rescue-free finish on `village_R03` but lost two on `village_R04`. The student-only baseline finished strictly in 14/18 starts versus 13/18 with assistance.
 - **Before the first wall flag:** [one of 45 bounded handoffs](research/pre-wall-handoffs.md) led to a rescue-free finish. The student resumed before the flag and drove the remaining 4,016 decisions. No timing worked for two seeds, and the trigger depended on a recorded future event.

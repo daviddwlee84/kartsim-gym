@@ -99,6 +99,8 @@ If a [later contact test](../research/mid-race-contact.md) has no qualifying hit
 
 In [post-contact PPO](../research/contact-rehearsal.md), one learner starts updating after a hit and another at a fixed decision. Which differences besides contact could affect their training? Why compare each with the unchanged parent on the same later hits?
 
+In the [peer order audit](../research/peer-order-audit.md), why must each presence mask move with its peer row? Can an unchanged command on the first decision rule out later differences in a race?
+
 Compare [masking peers after impact](../research/contact-peer-control.md) with holding the previous command for 256 ms. Which comparison holds response time fixed? Why should the same impact not be counted as a new independent case?
 
 When [repeating live impacts with new neighbours](../research/impact-orders.md), why freeze the first contact rule and evaluate each order separately? Explain how pooling could hide an order with too few qualifying cases.

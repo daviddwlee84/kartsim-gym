@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Compare adaptive road weighting with the same fixed imitation batches and
+  audit post-impact steering and controls under reordered peer observations.
+
 - Adjust frozen wall-warning scores using training prevalence and check
   whether a fixed first-crossing threshold could warn in time.
 
