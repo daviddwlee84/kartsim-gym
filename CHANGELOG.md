@@ -6,6 +6,8 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Verify teacher takeover labels on student-driven histories and separate
+  first interruptions by driver on the frozen cross-rival panel.
 - Test partial auxiliary gradients at fixed target exposure and add a
   replay check for held lead across transfer rivals.
 

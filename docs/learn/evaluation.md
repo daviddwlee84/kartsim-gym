@@ -100,3 +100,5 @@ In [paired rival visibility](../research/pass-spacing.md), how do you separate h
 In the [cross-rival contact analysis](../research/peer-contact-tail.md), why leave out all seeds from the same approach together? Compare the number of branches with contact to the total number of contact ticks.
 
 In the [transfer replay](../research/transfer-lead.md), why must the original branch outcomes be reproduced before interpreting held lead separately from crossing and contact?
+
+When [a rival triggers the first interruption](../research/transfer-interruptions.md), which additional observations would distinguish a voluntary slowdown from forced contact?

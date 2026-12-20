@@ -76,3 +76,5 @@ In the [Desert rescue audit](../research/desert-resets.md), what can the termina
 In the [Desert re-entry experiment](../research/desert-reentry.md), why must a finish after the first reset still be counted as assisted?
 
 Contrast [acting before a reset](../research/desert-approach.md) with [acting after it](../research/desert-reentry.md). Which protocol can still yield a zero-rescue finish?
+
+The [same student](../research/student-recovery-coverage.md) can yield a failed early handoff and a successful later one. Why is elapsed time not a measure of recoverability?

@@ -209,6 +209,14 @@ recovery-ppo *ARGS:
 stall-penalty *ARGS:
     uv run --extra torch python scripts/stall_penalty.py {{ARGS}}
 
+# Check teacher recovery from frozen student-driven prefixes on one training road.
+student-recovery-coverage *ARGS:
+    uv run --extra torch python scripts/student_recovery_coverage.py {{ARGS}}
+
+# Attribute interruptions in the archived cross-rival replay.
+transfer-interruptions *ARGS:
+    uv run --extra torch python scripts/transfer_interruptions.py {{ARGS}}
+
 # Compare the original mixed policy against quarter-weight auxiliary gradients.
 auxiliary-weight *ARGS:
     uv run --extra torch python scripts/auxiliary_weight.py {{ARGS}}

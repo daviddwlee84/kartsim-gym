@@ -935,6 +935,26 @@ learning=5
 cost=3
 gate='Freeze training-only rival and delay grid before driving. Require a replayed clean pass in both slots on distinct histories before training adapters; report all non-triggers and interruptions.'
 
+[ideas.suffix-imitation]
+title='Test verified teacher suffixes against ordinary target rehearsal'
+lane='local'
+requires=['student-recovery-coverage']
+impact=5
+feasibility=5
+learning=5
+cost=2
+gate='Pair each frozen R31 student with itself. Match the update count and other-road draws. Replace only the target block with verified suffix examples from the other two students. Require a strict target gain and no lost strict source finishes in each pair. No handoff at evaluation.'
+
+[ideas.transfer-motion-timing]
+title='Locate the first low-progress event relative to contact and crossing'
+lane='local'
+after=['transfer-interruptions']
+impact=4
+feasibility=3
+learning=4
+cost=4
+gate='Match the original 180 transfer pairs and first interruption flags before ordering contact, crossing and low progress. Retain ties and missing events. Do not infer causality from timing alone.'
+
 [ideas.student-recovery-coverage]
 title='Test whether the source teacher can recover from student-driven states'
 lane='local'
@@ -1739,3 +1759,16 @@ result='negative'
 page='transfer-lead'
 finding='All 60 prefixes and 360 branch scores reproduced. Visible and Masked held leads in 9 and 8 of 180 windows, six interrupted in each mode. Clean passes were 1 vs 0; no rival/slot cell passed.'
 adjust={transfer-interruptions=1}
+
+[[evidence]]
+id='student-recovery-coverage'
+result='pass'
+page='student-recovery-coverage'
+finding='All original controls and 12 prefixes matched. Three teacher suffixes supplied 7,642 verified examples. The autonomous students still finished 0/3. Only the data admission gate passed.'
+adjust={suffix-imitation=3}
+
+[[evidence]]
+id='transfer-interruptions'
+result='pass'
+page='transfer-interruptions'
+finding='All 180 transfer pairs were reconciled. First interruption categories agreed in 175 pairs. Rival-first flags were most frequent overall, not in every cell. The original transfer gate remains negative.'

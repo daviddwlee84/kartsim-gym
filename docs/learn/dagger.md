@@ -65,3 +65,5 @@ Original method: Ross, Gordon and Bagnell,
 [A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning](https://proceedings.mlr.press/v15/ross11a.html) (2011).
 
 **Case study:** [What if we switch drivers in blocks rather than flipping a coin every step?](../research/camera-finish.md)
+
+In the [teacher takeover audit](../research/student-recovery-coverage.md), why exclude student commands and failed teacher suffixes? What bias does that exclusion introduce?
