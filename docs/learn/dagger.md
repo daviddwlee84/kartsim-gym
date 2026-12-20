@@ -66,6 +66,10 @@ Original method: Ross, Gordon and Bagnell,
 
 **Case study:** [What if we switch drivers in blocks rather than flipping a coin every step?](../research/camera-finish.md)
 
+In [one round of student-state rehearsal](../research/student-state-rehearsal.md), why compare against both ordinary rehearsal and the unmodified parent? Which comparison isolates the choice of states, and which tells you whether to replace the original driver?
+
+In the [student-state collection](../research/student-state-labels.md), the student drives even when the teacher would choose a different action. Why include failed runs but exclude the first rescue decision? What evidence would you still need before calling the teacher's action a correction?
+
 In the [teacher takeover audit](../research/student-recovery-coverage.md), why exclude student commands and failed teacher suffixes? What bias does that exclusion introduce?
 
 In the [suffix imitation experiment](../research/suffix-imitation.md), why exclude each student’s own recovery trajectory, and what selection bias remains even after that exclusion?

@@ -935,6 +935,26 @@ learning=5
 cost=2
 gate='Freeze all three R15 Sixteen actors and eight added sources. Keep every official start. Require stock replay and no rescue for labels, selecting the lowest eligible seed per road. Require at least two additional roads before training. Exclude the entire 16-road lineage from transfer scoring.'
 
+[ideas.student-state-labels]
+title='Query source teachers on the actual states visited by each R28 student'
+lane='local'
+after=['shared-gate-encoder']
+impact=5
+feasibility=5
+learning=5
+cost=2
+gate='Verify all 18 original source runs, including failures, against parent controls and stock replay. Query the original teacher only on pre-action states before the first rescue decision. Require nonempty verified labels for every student and road, never use development trajectories or count a query as a recovery.'
+
+[ideas.student-state-rehearsal]
+title='Compare one round of student-state aggregation with matched ordinary rehearsal'
+lane='local'
+requires=['student-state-labels']
+impact=5
+feasibility=4
+learning=5
+cost=3
+gate='Fork R28 seeds 281–283 and reproduce the R43 ordinary models. Match 256 Adam updates and 40 draws per road, replacing eight with teacher labels on the same parent’s own source states. Freeze all six models before scoring. Require net strict gains on R29 development roads in every seed and no paired strict source losses against ordinary rehearsal. Report the original parent separately.'
+
 [ideas.shared-gate-encoder]
 title='Share a residual gate encoder across all five upcoming gates'
 lane='local'
@@ -2451,3 +2471,16 @@ id='shared-gate-encoder'
 result='negative'
 page='shared-gate-encoder'
 finding='Shared and Separate reached 13/30 and 14/30 strict development finishes, below the original 17/30. Only seed 283 passed against Separate. Neither encoder passed against Original for any seed.'
+
+[[evidence]]
+id='student-state-labels'
+result='pass'
+page='student-state-labels'
+finding='All 18 R28 source trajectories replayed, including three failed starts. Teachers disagreed with the student on 30,123 of 86,837 retained states before rescue. This verifies collection, not correction quality.'
+adjust={student-state-rehearsal=2}
+
+[[evidence]]
+id='student-state-rehearsal'
+result='negative'
+page='student-state-rehearsal'
+finding='Visited achieved 13/30 strict development finishes versus 14/30 for Ordinary and 17/30 for the parent. Both updated arms finished the same 15/18 training starts strictly. Only seed 281 beat Ordinary, and neither update passed against the parent in any seed.'
