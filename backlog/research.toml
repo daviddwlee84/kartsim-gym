@@ -935,6 +935,16 @@ learning=5
 cost=2
 gate='Freeze all three R15 Sixteen actors and eight added sources. Keep every official start. Require stock replay and no rescue for labels, selecting the lowest eligible seed per road. Require at least two additional roads before training. Exclude the entire 16-road lineage from transfer scoring.'
 
+[ideas.shared-gate-encoder]
+title='Share a residual gate encoder across all five upcoming gates'
+lane='local'
+after=['gate-appendix']
+impact=5
+feasibility=4
+learning=5
+cost=3
+gate='Keep the same normalized 82 inputs and R28 draws. Match 220 extra actor parameters, initial predictions and seeds 281–283. Compare one shared 20-unit gate residual against five independent four-unit residuals. Require net strict development gains and no paired strict source losses in each seed, and report the unchanged R28 baseline separately.'
+
 [ideas.gate-appendix]
 title='Keep all car-frame inputs and append adjacent gate directions'
 lane='local'
@@ -2435,3 +2445,9 @@ id='gate-appendix'
 result='negative'
 page='gate-appendix'
 finding='Both 90-input arms finished 14/30 development starts strictly, below the original 17/30. Adjacent gained Desert R04 but lost Mine R02 versus Duplicate, and lost a strict Forest R05 training finish. No seed passed.'
+
+[[evidence]]
+id='shared-gate-encoder'
+result='negative'
+page='shared-gate-encoder'
+finding='Shared and Separate reached 13/30 and 14/30 strict development finishes, below the original 17/30. Only seed 283 passed against Separate. Neither encoder passed against Original for any seed.'

@@ -174,13 +174,14 @@ def decision(rows, sources, tracks, groups, arm="mirror", *, control_arm="w256")
 
 
 @torch.inference_mode()
-def score(out, hashes, exports, students=STUDENTS, *, transform=None):
+def score(out, hashes, exports, students=STUDENTS, *, transform=None, loader=None):
+    load_model = load if loader is None else loader
     source = runtime.workspace(auto_setup=False, allow_node_download=False)
     stock = Workspace(source.upstream, RUNS / "fold-screen-a/workspace", source.node_bin)
     ws = build(out, hashes, roads=stock)
     rows = []
     for name in students:
-        policy = load(out / f"{name}.pt", exports[name]).as_policy(True)
+        policy = load_model(out / f"{name}.pt", exports[name]).as_policy(True)
 
         def act(obs, policy=policy):
             return policy(obs if transform is None else transform(obs))

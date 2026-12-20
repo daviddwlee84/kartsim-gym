@@ -4,6 +4,7 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Should gates share an encoder?** [Two ways to allocate 220 extra parameters](research/shared-gate-encoder.md) reached 13/30 strict development finishes with shared weights and 14/30 with separate weights. The original model scored 17/30. Only seed 283 improved against Separate, not against Original.
 - **Keeping all 82 inputs:** [adding eight relative gate directions or eight duplicate values](research/gate-appendix.md) gave the same 14/30 rescue-free development finishes in both 90-input models. The original 82-input model scored 17/30. No seed passed the paired test.
 - **Reading the next turn:** [expressing each gate direction relative to the previous one](research/gate-turns.md) raised strict training finishes from 14/18 to 15/18 but reduced development finishes without rescue from 17/30 to 14/30. No seed passed both checks.
 - **Keeping every original draw:** [adding 60 examples from four more roads](research/expanded-dose.md) instead of 60 more from the original six raised strict development finishes from 13/30 to 15/30, but rescue events rose from 10 to 18. Only seed 283 gained coverage while preserving every original strict finish.
