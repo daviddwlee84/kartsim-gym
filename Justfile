@@ -425,6 +425,10 @@ gap-fit *ARGS:
 gap-student *ARGS:
     uv run --extra torch python scripts/gap_student.py {{ARGS}}
 
+# Compare additional rehearsal with additional roads while keeping all R28 draws.
+expanded-dose *ARGS:
+    uv run --extra torch python scripts/expanded_dose.py {{ARGS}}
+
 # Test increased student road diversity at the original six-road draw budget.
 expanded-student *ARGS:
     uv run --extra torch python scripts/expanded_student.py {{ARGS}}

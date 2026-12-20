@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Keep every original draw while comparing extra six-road practice with
+  four additional roads at the same 300-example batch size.
+
 - Verify demonstrations from three Sixteen teachers on eight additional
   training roads and compare six-road and ten-road students at equal draw
   budgets, keeping retention, acquisition and transfer separate.

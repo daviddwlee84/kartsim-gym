@@ -142,14 +142,17 @@ def fit_pair(x, y, indices, seed, baseline, *, consistency=False, timing=None):
     return student
 
 
-def decision(rows, sources, tracks, groups, arm="mirror"):
+def decision(rows, sources, tracks, groups, arm="mirror", *, control_arm="w256"):
     transfer.validate_panel(tracks, groups)
     if tuple(sources) != SOURCES or set(sources) & set(tracks):
         raise ValueError("unexpected split")
-    scores = counts(rows, PARENTS + tuple(f"{arm}-{s}" for s in SEEDS), [*sources, *tracks])
+    if control_arm == arm:
+        raise ValueError("control and treatment must differ")
+    names = tuple(f"{a}-{s}" for a in (control_arm, arm) for s in SEEDS)
+    scores = counts(rows, names, [*sources, *tracks])
     pairs = {}
     for seed in SEEDS:
-        control, mirror = [set(scores[f"{a}-{seed}"]["strict"]) for a in ("w256", arm)]
+        control, mirror = [set(scores[f"{a}-{seed}"]["strict"]) for a in (control_arm, arm)]
 
         def compare(panel, a=control, b=mirror):
             roads = set(panel)

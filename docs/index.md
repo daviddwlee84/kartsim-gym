@@ -4,6 +4,7 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Keeping every original draw:** [adding 60 examples from four more roads](research/expanded-dose.md) instead of 60 more from the original six raised strict development finishes from 13/30 to 15/30, but rescue events rose from 10 to 18. Only seed 283 gained coverage while preserving every original strict finish.
 - **More practice roads, less transfer:** [four new demonstration roads](research/expanded-teachers.md) supplied 19,871 examples. With the same total training draws, [ten-road students](research/expanded-student.md) improved from 3/12 to 8/12 strict finishes on the additions but fell from 17/30 to 12/30 on development roads. All three seeds lost coverage there.
 - **Training after kart contact:** [six PPO fits on eight shared races](research/contact-rehearsal.md) were tested on 12 later impacts in two different traffic orders. Only one seed–order combination beat both controls, and one of its gains over the parent was just 1.71 mm. No seed passed both orders.
 - **Longer team training:** [all six fits reached rank events on both grids](research/balanced-rank-exposure.md). Adding the points bonus reduced learner scores from 190 to 180 and raised field contact ticks from 2,055 to 2,348. None of the four opponent–grid comparisons passed.

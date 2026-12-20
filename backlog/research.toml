@@ -2397,3 +2397,9 @@ result='negative'
 page='expanded-student'
 finding='At a fixed 240 draws per update, four added roads improved from 3/12 to 8/12 strict finishes. Original source coverage fell from 14/18 to 13/18 and development coverage from 17/30 to 12/30. All three seeds lost development finishes and none gained one.'
 adjust={expanded-dose=2}
+
+[[evidence]]
+id='expanded-dose'
+result='mixed'
+page='expanded-dose'
+finding='With all 240 original draws retained, using 60 extra draws from four new roads rather than the original six raised strict development finishes from 13/30 to 15/30. Rescue events rose from 10 to 18. Only seed 283 passed both transfer and retention.'
