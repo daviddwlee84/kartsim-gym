@@ -4,6 +4,10 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Beyond the training roads:** [the six frozen students](research/width-transfer.md) finished 18/30 development starts at each width. Without rescues the counts were 17/30 at 256 and 16/30 at 512. Only one pair improved without a loss. These ten directions are not a sealed test.
+- **Before a Desert reset:** [all 12 steering interventions](research/desert-approach.md) changed the trajectory, but none cleared 2,850 m before a rescue. A later reset did not necessarily mean more progress.
+- **Single-road imitation:** [two of three specialists](research/target-only-fit.md) finished `village_R03` without rescue versus none of three mixed students. The specialists saw six times as many target draws. This is a training road, not transfer.
+- **Opponent visibility:** [the same 69 training-rival pairs](research/pass-spacing.md) yielded five clean passes with peer inputs and three without. Both crossed 39 times. Visible had fewer contact ticks but more branches with a contact.
 - **Does more capacity help?** [Widening the state student from 256 to 512](research/source-width.md) lowered imitation loss in every pair. Strict finishes rose from 14/18 to 15/18 on six training roads. Neither width finished `village_R03`; only one pair passed the gate.
 - **After a rescue:** [all 12 steering interventions](research/desert-reentry.md) brought the next rescue forward by 1–69 physics ticks. None got beyond 2,850 m. This is an external control, not learned recovery.
 - **Passing distance:** [all seven approaches held a lead](research/pass-slot-diagnosis.md). Four missed only the 8 m physical crossing requirement. The original result remains three clean passes, all from one slot.

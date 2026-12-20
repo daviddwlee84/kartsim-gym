@@ -75,5 +75,6 @@ just source-width --out runs/source-width-local
 <!-- related-lessons:begin -->
 ## Related lessons
 
+- [04 · Evaluation](../learn/evaluation.md)
 - [05 · Imitation and KL](../learn/imitation.md)
 <!-- related-lessons:end -->

@@ -78,3 +78,5 @@ When [two teachers disagree](../research/teacher-disagreement.md), a single chan
 The [opening swaps](../research/button-window.md) changed commands without changing the finish time. Why is matching a button press at every step different from matching a driving outcome?
 
 The [six-source width comparison](../research/source-width.md) holds the training examples fixed. How do parameter count, optimizer updates and CPU time differ as notions of budget?
+
+In the [single-road comparison](../research/target-only-fit.md), the total budget stays constant but the target gets more updates per example. Why does this limit what we can conclude about interference?
