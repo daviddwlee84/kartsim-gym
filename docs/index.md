@@ -4,6 +4,9 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Same driver, same road:** [zero-rescue finishes on all three karts](research/kart-consistency.md) rose from 6/45 to 8/45 seed–direction pairs. Both held-out karts stayed at 9/45, and no single actor covered more than 3/15 directions on all three.
+- **Mixed-kart training:** [adding kart 354](research/kart-diversity.md) raised standard finishes on two held-out karts from 30/90 to 32/90, but zero-rescue finishes fell from 26/90 to 25/90. Only seed 242 passed.
+- **Passing milestones:** on [14 fresh training-rival approaches](research/pass-milestones.md), the same 12/42 pairs reached crossing range in both modes. Visible held a lead in 2/42 vs 3/42 masked and passed cleanly in 0/42 vs 1/42.
 - **Kart transfer:** [higher-cost drivers on China R04 reverse](research/strict-stability.md) finished 9/9 without rescues. On each new kart, two of three control drivers also finished. None of the three selected roads retained a repeated paired effect on both new karts.
 - **Passing screen:** [projecting a lead from closing speed](research/pass-gap.md) missed all four training histories with clean adapter passes. Keep the full opportunity grid rather than selecting by this prediction.
 - **Repeatability:** [higher rescue costs](research/strict-retention.md) increased the all-three-seed strict finish set from 17 to 21 directions, but shrank the union from 33 to 29. Only `china_R04_rvs` improved in every pair.

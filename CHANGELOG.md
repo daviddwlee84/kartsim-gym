@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Compare practice-only and mixed-kart continuations at matched road exposure,
+  verify actual kart identities and separate crossing from sustained leads.
+
 - Recheck recurring strict finish changes on two more karts and compare pre-action
   passing predictions with crossing and sustained-lead failures.
 
