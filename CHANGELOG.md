@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Compare immediate and delayed responses on live approaches to kart contact,
+  select a pursuer by solo pace and add an adaptation-only transfer control.
+
 - Compare live and taped commands after kart contact with the same traffic
   inputs, including collision-free controls at matched decisions and an
   optional later trigger after a clear interval.

@@ -59,16 +59,32 @@ reproduced all starts, paired commands, packet digests and scores. The first
 Expert summary SHA256 was
 `b5ce51f77ab400c275bdbe8799a6bf5e82f6176e29f53a9987df7689cbb44144`.
 
+## Closest faster scratch driver: no qualifying approaches
+
+A separate R42 test chose a rival by verified solo pace **before** looking
+at the new histories. Exclude the focal Eight 142 and its training opponent
+Single 141. Among faster scratch candidates choose the smallest time gap.
+Eight 143 ran 143.008 s versus 144.960 s for Eight 142, a difference of
+1.952 s. No trigger occurred in either slot over all 32 starts, each of which
+ran for 512 decisions. Matching whole-race pace does not ensure that a rival
+closes quickly in a short opening window. Do not infer a defensive win.
+
+The run used 12.58 CPU seconds including children. It requires the six
+local actor and score archives from the [mixed grid](pack-mixed-grid.md).
+Summary SHA256:
+`e7b186030953ae02c6f9a80a16c17042e50d5c6166a338e063e363ab53b3acbb`.
+
 ## Reproduce offline
 
 Requires the R17 adapters, the frozen Eight 142 and Single 141 exports,
 the prepared Home workspace and, for the second study, the original Home
-Expert checkpoint. Both studies freeze the plan before driving and cap CPU
+Expert checkpoint. All studies freeze the plan before driving and cap CPU
 at 240 seconds per run including children. Use fresh directories.
 
 ```bash
 just lead-defence --out runs/lead-defence-local
 just lead-defence --expert --out runs/lead-defence-expert-local
+just lead-defence --pace-matched --out runs/lead-defence-pace-local
 just test tests/test_lead_defence.py
 ```
 

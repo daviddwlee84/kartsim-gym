@@ -45,6 +45,30 @@ def test_lead_cannot_be_regained_or_assisted(study):
         study.score(frame(), future[1:])
 
 
+def test_pace_uses_only_eligible_faster_rivals(study):
+    actors = {
+        "eight-142": {"sha256": study.BASE, "home_ms": 100},
+        "single-141": {"sha256": study.TRAINER, "home_ms": 99},
+        "tied": {"sha256": "other", "home_ms": 100},
+    }
+    with pytest.raises(ValueError, match="no eligible"):
+        study.closest_faster(actors)
+    actors.update(fast={"sha256": "fast", "home_ms": 85}, near={"sha256": "near", "home_ms": 96})
+    assert study.closest_faster(actors) == "near"
+
+
+def test_pace_archive_if_present(study):
+    root = study.RUNS / "lead-defence-pace-r42"
+    if not (root / "summary.json").is_file():
+        pytest.skip("requires R42 defence comparison")
+    result = json.loads((root / "summary.json").read_bytes())
+    plan = json.loads(study.checked(root / "plan.json", result["plan_sha256"]).read_bytes())
+    assert plan["selected"] == study.closest_faster(plan["solo"]) == "eight-143"
+    assert plan["rival"] == plan["solo"][plan["selected"]]["sha256"]
+    assert all(h["steps"] == 512 and h["status"] == "miss" for h in result["histories"])
+    assert study.summarize(result["histories"], result["rows"])["slots"] == result["slots"]
+
+
 def test_misses_cannot_pass(study):
     histories = [
         {"slot": s, "delay": d, "status": "miss"} for s in study.SLOTS for d in study.DELAYS
