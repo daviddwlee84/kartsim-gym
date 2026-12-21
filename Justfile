@@ -405,6 +405,14 @@ ice-stall-trace *ARGS:
 shared-dnf-clusters *ARGS:
     uv run --extra torch python scripts/shared_dnf_clusters.py {{ARGS}}
 
+# Test both sides of the assisted conversion clock.
+assisted-timing *ARGS:
+    uv run --extra torch python scripts/assisted_timing.py {{ARGS}}
+
+# Search for unassisted demonstrations before known rescue events.
+assisted-conversion *ARGS:
+    uv run --extra torch python scripts/assisted_conversion.py {{ARGS}}
+
 # Compare equal-sized teacher portfolios from verified development endpoints.
 third-teacher-value *ARGS:
     uv run --extra torch python scripts/third_teacher_value.py {{ARGS}}

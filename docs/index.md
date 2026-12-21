@@ -4,6 +4,8 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **How precise must the intervention be?** [Shifting Back by 256 ms](research/assisted-timing.md) preserved both rescue-free demonstrations when early but only `china_R01` when late. The late `china_R09` run still finished, with assistance.
+- **Two new rescue-free demonstrations:** [briefly applying Back](research/assisted-conversion.md) converted assisted finishes on `china_R01` and `china_R09`, but three other starts ended in falls. The timing used a future rescue from the control race, not a live detector.
 - **Do stable commands win more races?** [Deep Sets across three grid sizes](research/set-grid-transfer.md) changed no commands under either reversal over 52,213 decisions. Compared with Flat it placed higher five times, lower nine times and tied twice. Both focal drivers finished 16/16 without rescue.
 - **Who adds coverage as a third teacher?** [Adding one more driver](research/third-teacher-value.md) to an Eight and a Sixteen added 2.22 directions on average for PPO versus 1.33 for Student on 39 development directions. This is a demonstration pool, not one driver.
 - **Fewer rescues or shorter races?** [Counting only shared race time](research/ray-common-clock.md) reversed the result: Ray used 24 rescues versus 20 for Live. The apparent ten-event saving came from unequal time after one driver stopped.
