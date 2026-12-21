@@ -39,6 +39,8 @@ Choosing a checkpoint after inspecting a track makes it development data. Keep r
 
 Test [the same weights on one to eight seats](../research/grid-sweep.md) without treating correlated drivers as independent races.
 
+In the [rival lift experiment](../research/grid-rival-lift.md), why compare the effect of a throttle change twice, with and without rival measurements? Could an apparent response after contact be explained by the focal kart's own motion?
+
 Why can [clearing the peer mask](../research/grid-visibility.md) and [keeping presence but hiding measurements](../research/grid-presence.md) give different answers? What can a set encoder still infer from valid zero rows?
 
 In the [route-order audit](../research/grid-position-change.md), how can a driver gain more places without contact while the field records more contacts? Why are 164 pair records not 164 independent races?

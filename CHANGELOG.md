@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Test the response to a rival lifting off the throttle under full and
+  count-only visibility, and check the cost of waiting for a second wall flag.
+
 - Compare peer visibility with both blank masks and presence-only inputs
   after identical openings in three-, five- and eight-kart races.
 

@@ -1438,6 +1438,26 @@ learning=5
 cost=3
 gate='Freeze training-only matched histories and rival speed changes before scoring. Compare peer-visible and masked responses to the same change with unchanged controls; report spacing, progress, contact and interruptions without inferring intent.'
 
+[ideas.rival-lift-logits]
+title='Test pre-impact action scores below the greedy decision boundary'
+lane='local'
+after=['grid-rival-lift']
+impact=4
+feasibility=5
+learning=5
+cost=2
+gate='Replay the fixed R93 approaches without retraining. Before any impact, hold ego state and peer count fixed and swap only measured peer rows across normal and lift branches. Compare centered per-head logits and greedy margins, including a Presence null. Require reproducible measurement sensitivity at each size, not a claim of tactical gain.'
+
+[ideas.first-contact-abstention]
+title='Test an abstention rule on the original first-contact state without delaying steering'
+lane='local'
+after=['steering-abstention']
+impact=5
+feasibility=4
+learning=5
+cost=2
+gate='Use all 51 R88 starts and keep the first contact decision fixed. Predeclare a single local geometry rule before accessing new features. Reuse the verified Right or Live branch with no later trigger. Require all 48 clean finishes and all three conversions. No tuning on the observed outcomes.'
+
 [ideas.grid-rival-lift]
 title='Check whether a slowing rival changes focal commands before contact'
 lane='local'
@@ -3142,3 +3162,15 @@ id='grid-presence'
 result='negative'
 page='grid-presence'
 finding='With the peer count preserved and measurements zeroed the five-kart control gained cleanly seven times versus six for full visibility. No size passed the complete comparison. Equal strict totals hid a different failed seat.'
+
+[[evidence]]
+id='grid-rival-lift'
+result='negative'
+page='grid-rival-lift'
+finding='Of 16 Set starts, 14 had eligible geometry and 13 slowed in both visibility modes. No focal command changed before impact. All three later changes also occurred under Presence.'
+
+[[evidence]]
+id='steering-abstention'
+result='negative'
+page='steering-abstention'
+finding='Waiting for consecutive wall flags retained 46/48 clean finishes but converted 0/3 village_R14 starts. It avoided the three R88 regressions and introduced two others. All original conversions had only isolated contact flags.'
