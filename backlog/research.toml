@@ -1428,6 +1428,16 @@ learning=5
 cost=3
 gate='Freeze training-only matched histories and rival speed changes before scoring. Compare peer-visible and masked responses to the same change with unchanged controls; report spacing, progress, contact and interruptions without inferring intent.'
 
+[ideas.set-grid-transfer]
+title='Test the four-seat Flat and Deep Sets adapters in three, five and eight kart races'
+lane='local'
+after=['peer-order-driving']
+impact=5
+feasibility=5
+learning=5
+cost=3
+gate='Freeze the seed-41 four-seat adapters and original expert parent. Rotate the focal kart through every slot at 3, 5 and 8 starters against live copies of that expert, reset 999, Home, collisions and slipstream on, catchup off. Replay all 32 races. Require Set to improve rank more often than it loses in each grid size without increasing focal impact ticks or field contact ticks or losing any strict seat finishes. Separately require invariant Set commands under valid-row and full-row reversal with masks on the same focal observations. Do not count invariance as a tactical gain.'
+
 [ideas.ray-common-clock]
 title='Separate shared-clock rescues from events after the other driver stopped'
 lane='offline'
@@ -1518,6 +1528,17 @@ feasibility=5
 learning=5
 cost=1
 gate='Use all 18 R69 directions with no finish of any kind, not the five assisted-only directions. Reconcile all 162 endpoints against the archived R15 and R68 records. Require at least one closed 20 m terminal progress window with two or more seeds from each of Eight, Sixteen and Student and the same terminal outcome. Report 5 and 50 m sensitivity without using it for qualification. A cluster only nominates a trace audit, not a common failure cause.'
+
+[ideas.third-teacher-value]
+title='Compare Student and PPO additions to a fixed pair of teachers'
+lane='offline'
+after=['coverage-complement']
+requires=['rescue-coverage']
+impact=5
+feasibility=5
+learning=5
+cost=1
+gate='Verify all 531 R69 endpoints. For each of nine Eight × Sixteen seed pairs compare the mean strict union gain from adding each of three Students versus each of the four remaining PPO drivers. On the 39 remaining development directions require at least one extra direction on average for Student, positive differences for at least six pairs and positive mean difference after omitting each fold. Report the original 20 separately. This is a coverage ceiling, not a deployed driver or a distillation result.'
 
 [ideas.coverage-complement]
 title='Separate shared road failures from reproducible family-specific coverage'
@@ -2890,3 +2911,15 @@ id='ray-common-clock'
 result='negative'
 page='ray-common-clock'
 finding='Ray used 24 rescues versus 20 Live over 334,860 matched ticks per arm. Unmatched tails added 9 versus 23, reversing the full-race comparison to 33 versus 43. Neither panel nor any seed had fewer Ray rescues on the common clock.'
+
+[[evidence]]
+id='set-grid-transfer'
+result='mixed'
+page='set-grid-transfer'
+finding='Set changed no commands under either reversal across 52,213 decisions. It ranked higher in five pairs, lower in nine and tied in two. Field contacts increased at every grid size and the equal 97/98 strict seat totals hid a lost finish.'
+
+[[evidence]]
+id='third-teacher-value'
+result='negative'
+page='third-teacher-value'
+finding='Across the remaining 39 development directions a Student added 1.33 strict directions on average versus 2.22 for another PPO. Only one of nine base pairs favored Student and all five fold omissions favored PPO. This is a union, not a single driver.'

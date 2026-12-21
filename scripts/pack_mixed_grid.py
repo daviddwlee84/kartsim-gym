@@ -86,7 +86,7 @@ def drive(env, controller=None, tape=None):
     if controller is None and tape is None:
         raise ValueError("provide a controller or tape")
     obs, info = env.reset(seed=999)
-    done = np.zeros(SEATS, dtype=bool)
+    done = np.zeros_like(obs["active"], dtype=bool)
     audit(obs, done, done)
     history = hashlib.sha256(packet(obs, info))
     commands = []

@@ -17,6 +17,8 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [third-teacher-value](third-teacher-value.md) (negative): Across the remaining 39 development directions a Student added 1.33 strict directions on average versus 2.22 for another PPO. Only one of nine base pairs favored Student and all five fold omissions favored PPO. This is a union, not a single driver.
+- [set-grid-transfer](set-grid-transfer.md) (mixed): Set changed no commands under either reversal across 52,213 decisions. It ranked higher in five pairs, lower in nine and tied in two. Field contacts increased at every grid size and the equal 97/98 strict seat totals hid a lost finish.
 - [ray-common-clock](ray-common-clock.md) (negative): Ray used 24 rescues versus 20 Live over 334,860 matched ticks per arm. Unmatched tails added 9 versus 23, reversing the full-race comparison to 33 versus 43. Neither panel nor any seed had fewer Ray rescues on the common clock.
 - [ray-retention](ray-retention.md) (mixed): Strict coverage rose from 21/60 to 22/60. All four gains were on panel one and all three losses were seed 153. Only 151 and 152 passed. All seven pairs with fewer Ray rescues ended in an earlier Ray DNF.
 - [live-approach](live-approach.md) (mixed): The live center ray retained the sole fixed Back clearance on Eight 151. All nine triggered, but two students spent their pulse at 17.285 m. No other driver cleared unassisted on time and none of the 27 runs finished.
