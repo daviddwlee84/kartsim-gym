@@ -409,6 +409,10 @@ ice-stall-trace *ARGS:
 shared-dnf-clusters *ARGS:
     uv run --extra torch python scripts/shared_dnf_clusters.py {{ARGS}}
 
+# Decide once at first contact using local ray clearance.
+first-contact-abstention *ARGS:
+    uv run --extra torch python scripts/first_contact_abstention.py {{ARGS}}
+
 # Delay the Right pulse until two consecutive pre-action wall contacts.
 steering-abstention *ARGS:
     uv run --extra torch python scripts/steering_abstention.py {{ARGS}}
@@ -1079,6 +1083,10 @@ support-audit *ARGS:
 # Compare personal and team boost in solo time trials.
 solo-boost *ARGS:
     uv run --extra torch python scripts/solo_boost.py {{ARGS}}
+
+# Swap rival measurements at fixed ego states before contact.
+rival-lift-logits *ARGS:
+    uv run --extra torch python scripts/rival_lift_logits.py {{ARGS}}
 
 # Cross rival throttle lift with focal visibility at the first approach.
 grid-rival-lift *ARGS:

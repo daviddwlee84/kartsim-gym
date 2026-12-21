@@ -79,6 +79,8 @@ Contrast [acting before a reset](../research/desert-approach.md) with [acting af
 
 The [same student](../research/student-recovery-coverage.md) can yield a failed early handoff and a successful later one. Why is elapsed time not a measure of recoverability?
 
+Compare the [first-contact clearance rule](../research/first-contact-abstention.md) with waiting for a second contact. How can two rules retain 46 of 48 clean finishes yet lose different starts and preserve different recoveries?
+
 In the [two-contact comparison](../research/steering-abstention.md), why did waiting fix three regressions but also prevent all three successful interventions? Does a brief contact necessarily mean that no correction is needed?
 
 In the [Right retention test](../research/steering-retention.md), why separate the three original conversions from the 48 clean starts? What do missed triggers and unchanged commands tell you about the intervention?
