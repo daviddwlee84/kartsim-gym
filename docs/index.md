@@ -4,6 +4,8 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Does turning the other way protect finishes?** [Left versus Right at first contact](research/contact-direction-control.md) spared the three clean starts lost by Right but lost five others. Left converted one of the three original failures; Right converted all three. Neither fixed turn is a safe default.
+- **Why did acceleration stay unchanged?** [The frozen solo actor](research/rival-margin-source.md) supplied more than half the acceleration margin at 184/184 pre-impact offsets, with Forward always selected. The full adapter did change the solo steering choice at 15 offsets.
 - **Scores moved, actions did not.** [Swapping rival measurements](research/rival-lift-logits.md) changed all five action heads in all 13 approaches, but no greedy choice changed across 184 pre-impact offsets. The acceleration margin was much larger than the score change.
 - **Steer toward more room?** [Choosing Right by first-contact clearance](research/first-contact-abstention.md) kept 46/48 clean finishes and 2/3 recoveries. This was better than waiting on recoveries, but still lost two clean starts.
 - **Does the driver respond when a rival coasts?** [Changing the rival's throttle](research/grid-rival-lift.md) produced no pre-impact command changes on 13 eligible approaches. The three later changes also occurred with rival measurements hidden.

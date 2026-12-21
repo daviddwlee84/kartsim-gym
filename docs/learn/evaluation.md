@@ -39,6 +39,8 @@ Choosing a checkpoint after inspecting a track makes it development data. Keep r
 
 Test [the same weights on one to eight seats](../research/grid-sweep.md) without treating correlated drivers as independent races.
 
+When [decomposing the winning margin](../research/rival-margin-source.md), why must all components use the same two actions? How can the solo contribution exceed 100%?
+
 In the [pre-impact logit probe](../research/rival-lift-logits.md), why subtract each head's mean before comparing scores? Does a measurable change in a score mean the selected command will change?
 
 In the [rival lift experiment](../research/grid-rival-lift.md), why compare the effect of a throttle change twice, with and without rival measurements? Could an apparent response after contact be explained by the focal kart's own motion?

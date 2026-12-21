@@ -1438,6 +1438,16 @@ learning=5
 cost=3
 gate='Freeze training-only matched histories and rival speed changes before scoring. Compare peer-visible and masked responses to the same change with unchanged controls; report spacing, progress, contact and interruptions without inferring intent.'
 
+[ideas.rival-residual-scale]
+title='Compare scaling the entire adapter with scaling only rival measurements'
+lane='offline'
+after=['rival-margin-source']
+impact=5
+feasibility=5
+learning=5
+cost=1
+gate='Use the frozen R96/R97 normal and lift score vectors. Test 1x, 2x, 4x and 8x separately for full residual and measurement-only scaling. Verify exact baseline choices and recompute all head winners. Require one common scale and mode to induce a lift-specific acceleration response in two or more slots at every size with no normal acceleration switches. Report other head changes and explicitly exclude driving claims.'
+
 [ideas.rival-margin-source]
 title='Separate the frozen solo margin from the learned peer residual'
 lane='local'
@@ -1447,6 +1457,16 @@ feasibility=5
 learning=5
 cost=2
 gate='Use the full R96 pre-impact sample. Freeze the winning and runner-up actions from each factual head and decompose their signed score gap into solo, count-only correction and measurement correction. Verify reconstruction and report every head by size. Require the solo contribution to exceed half of the combined acceleration gap on at least 90% of offsets at each size before prioritizing a residual-scale study. Do not claim tactical benefit.'
+
+[ideas.contact-direction-transfer]
+title='Test a first-contact selector using training labels from separate road groups'
+lane='offline'
+after=['contact-direction-control','wall-steering']
+impact=5
+feasibility=4
+learning=5
+cost=2
+gate='Use the fixed R87 paired steering gains to train a selector without any R98 proxy, including both directions of village_R14. Audit overlap first. Freeze features, regularization and abstention before scoring the R95 contact states on R98. Require all 48 clean starts and 3 conversions. Do not use hindsight to choose an action or impute missing gain labels.'
 
 [ideas.contact-direction-control]
 title='Compare first-contact Left, Right and Live on the same retention panel'
@@ -3206,3 +3226,15 @@ id='rival-lift-logits'
 result='pass'
 page='rival-lift-logits'
 finding='Exchanging peer measurements changed centered scores in all five heads across all 13 approaches. Presence deltas were exactly zero. No greedy choice flipped across 184 pre-impact offsets. Only the measurement sensitivity test passed.'
+
+[[evidence]]
+id='rival-margin-source'
+result='pass'
+page='rival-margin-source'
+finding='The frozen actor contributed more than half the acceleration margin on both branches at all 184 offsets. Acceleration always selected Forward, but the adapter changed steering relative to solo at 15 offsets. This supports a scale diagnostic, not a tactical claim.'
+
+[[evidence]]
+id='contact-direction-control'
+result='mixed'
+page='contact-direction-control'
+finding='Left avoided all three clean losses under Right but lost five other clean starts. It retained 43/48 and converted 1/3. Live plus Right already covered every start in hindsight; no online selector was tested.'
