@@ -17,6 +17,8 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [wall-advantage](wall-advantage.md) (negative): Grouped ridge chose Back eight times, six without comparable outcomes. Across 44 complete windows the selector gained 0.297 m relative to Live, but only seed 281 improved. Neither available action supplied a finish.
+- [wall-counterfactual](wall-counterfactual.md) (negative): No strict conversions in 54 Student pairs on 18 shared failures. Of 44 comparable windows eight gained progress; Back lost 21.02 m on average. Four windows ended short and six had assistance.
 - [warning-clock-swap](warning-clock-swap.md) (negative): The original alerts yielded two strict finishes, tied five alternatives and beat 18. Reusing decision 28 on every start also converted both targets but turned an assisted finish into a fall.
 - [rescue-warning](rescue-warning.md) (mixed): Both target starts converted, but every China warning came at least 3,406 decisions early. All nine strict Beach controls triggered and still finished without rescue. This does not establish pre-rescue prediction.
 - [assisted-timing](assisted-timing.md) (mixed): Only Sixteen 152 on china_R01 retained its strict finish at all three timings. Student 281 on china_R09 finished unassisted early and at center, but the late finish needed rescue. No other start converted.

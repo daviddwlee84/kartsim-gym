@@ -405,6 +405,14 @@ ice-stall-trace *ARGS:
 shared-dnf-clusters *ARGS:
     uv run --extra torch python scripts/shared_dnf_clusters.py {{ARGS}}
 
+# Estimate first-contact intervention advantage outside each road proxy.
+wall-advantage *ARGS:
+    uv run --extra torch python scripts/wall_advantage.py {{ARGS}}
+
+# Measure paired progress and finish outcomes from first wall contact.
+wall-counterfactual *ARGS:
+    uv run --extra torch python scripts/wall_counterfactual.py {{ARGS}}
+
 # Exchange first warning times between the four China starts.
 warning-clock-swap *ARGS:
     uv run --extra torch python scripts/warning_clock_swap.py {{ARGS}}

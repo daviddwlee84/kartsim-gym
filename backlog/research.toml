@@ -1529,6 +1529,27 @@ learning=5
 cost=1
 gate='Use all 18 R69 directions with no finish of any kind, not the five assisted-only directions. Reconcile all 162 endpoints against the archived R15 and R68 records. Require at least one closed 20 m terminal progress window with two or more seeds from each of Eight, Sixteen and Student and the same terminal outcome. Report 5 and 50 m sensitivity without using it for qualification. A cluster only nominates a trace audit, not a common failure cause.'
 
+[ideas.wall-advantage]
+title='Predict the paired progress advantage of Back at first contact'
+lane='offline'
+after=['wall-counterfactual']
+impact=5
+feasibility=5
+learning=5
+cost=1
+gate='Use R85 only. Exclude each entire R68 proxy including reverse directions from fitting. On eligible training pairs standardize the 58 R58 features, clip z to +/-8, fit ridge on progress gain with unpenalized intercept and lambda equal to training count (sum loss). Choose Back iff prediction >0 on all starts before scoring. On complete windows require positive realized mean over Live overall and for each seed, also above always Back overall. Report all selected censored cases, full outcomes and the hindsight ceiling. No threshold tuning.'
+
+[ideas.wall-counterfactual]
+title='Compare a first-wall Back pulse with uninterrupted Student control on shared failures'
+lane='local'
+after=['shared-dnf-clusters','warning-clock-swap']
+requires=['rescue-coverage']
+impact=5
+feasibility=5
+learning=5
+cost=3
+gate='Use all three R68 Students across the 18 R70 directions without any finish. Reproduce 54 Live controls and stock replay both arms on every start. On first pre-action wall contact apply Back for 16 decisions then return control. Save pre-action state and mean paired progress difference at offsets 81 through 96 only after actual edits and full unassisted windows. Keep misses, no-ops, short and assisted outcomes. Require changed and released strict finishes on at least two distinct directions.'
+
 [ideas.warning-clock-swap]
 title='Swap first alerts across the four China starts to test timing specificity'
 lane='local'
@@ -2991,3 +3012,15 @@ id='warning-clock-swap'
 result='negative'
 page='warning-clock-swap'
 finding='The original alerts yielded two strict finishes, tied five alternatives and beat 18. Reusing decision 28 on every start also converted both targets but turned an assisted finish into a fall.'
+
+[[evidence]]
+id='wall-counterfactual'
+result='negative'
+page='wall-counterfactual'
+finding='No strict conversions in 54 Student pairs on 18 shared failures. Of 44 comparable windows eight gained progress; Back lost 21.02 m on average. Four windows ended short and six had assistance.'
+
+[[evidence]]
+id='wall-advantage'
+result='negative'
+page='wall-advantage'
+finding='Grouped ridge chose Back eight times, six without comparable outcomes. Across 44 complete windows the selector gained 0.297 m relative to Live, but only seed 281 improved. Neither available action supplied a finish.'

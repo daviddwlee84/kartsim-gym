@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Compare Back with live control at first wall contact, then test a grouped
+  regression model for selecting the higher-progress branch.
+
 - Fit an observation-only rescue warning and compare its first alerts with
   all one-to-one timing assignments on the same four starts.
 
