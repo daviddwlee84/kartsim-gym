@@ -1438,6 +1438,46 @@ learning=5
 cost=3
 gate='Freeze training-only matched histories and rival speed changes before scoring. Compare peer-visible and masked responses to the same change with unchanged controls; report spacing, progress, contact and interruptions without inferring intent.'
 
+[ideas.grid-rival-lift]
+title='Check whether a slowing rival changes focal commands before contact'
+lane='local'
+after=['grid-presence']
+impact=5
+feasibility=4
+learning=5
+cost=3
+gate='Fix one first eligible approach per R79 Set start from pre-action geometry only. Fork rival lift versus unchanged rival and focal Visible versus Presence from identical states. Require a response before any new impact and improved spacing without increased impacts or lost strict finishes across grid sizes. Count missing approaches and no-ops.'
+
+[ideas.steering-abstention]
+title='Compare recovery with abstaining when a wall hit is brief'
+lane='local'
+after=['steering-retention']
+impact=5
+feasibility=4
+learning=5
+cost=3
+gate='Freeze a two-consecutive-contact rule before comparing any new branches. Keep the R88 paired starts and eight-decision Right command. Require all 48 clean finishes and all three original conversions, including misses and no-ops. Do not select thresholds by road.'
+
+[ideas.grid-presence]
+title='Separate peer measurements from presence in the same 16 Deep Sets starts'
+lane='local'
+after=['grid-visibility']
+impact=5
+feasibility=5
+learning=5
+cost=3
+gate='Use the same 16 R91 starts and identical openings. From decision 128 zero only the focal peer feature rows but keep their presence mask and count. Reproduce the original visible runs, replay all presence-only races and apply the unchanged R91 gate at each size. Compare against archived masked results descriptively, without pooling starts.'
+
+[ideas.grid-visibility]
+title='Isolate Deep Sets peer visibility after identical race openings'
+lane='local'
+after=['grid-position-change']
+impact=5
+feasibility=5
+learning=5
+cost=3
+gate='Keep all 16 R79 Set starts, expert rivals and reset 999. Match the first 128 commands, then mask only the focal peer input. Verify the original visible races and replay all masked races. Score R89 reversals entirely after the cut. At each size Visible must win more paired slots on clean gain counts than it loses, with no more clean losses, focal impacts or field contact ticks after the cut and no lost strict seats.'
+
 [ideas.grid-position-change]
 title='Check sustained contact-free route order changes in matched R79 grids'
 lane='offline'
@@ -3090,3 +3130,15 @@ id='steering-retention'
 result='negative'
 page='steering-retention'
 finding='Right reproduced all three village_R14 conversions but retained only 45/48 previously clean starts. Each seed lost one finish to noProgress. Of the controls, 26 changed commands, 12 never triggered and 10 made no direct edit.'
+
+[[evidence]]
+id='grid-visibility'
+result='mixed'
+page='grid-visibility'
+finding='In five-kart races Visible gained cleanly six times versus one for Masked after the identical opening, but incurred 17 more focal impacts. No size passed the complete test; the eight-kart grid lost one strict rival finish.'
+
+[[evidence]]
+id='grid-presence'
+result='negative'
+page='grid-presence'
+finding='With the peer count preserved and measurements zeroed the five-kart control gained cleanly seven times versus six for full visibility. No size passed the complete comparison. Equal strict totals hid a different failed seat.'

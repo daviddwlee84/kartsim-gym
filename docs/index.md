@@ -4,6 +4,7 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Can the driver use rival geometry?** In five-kart races [full visibility versus a blank mask](research/grid-visibility.md) yielded six clean gains versus one. [Keeping presence but hiding measurements](research/grid-presence.md) yielded seven. These controls do not establish deliberate passing.
 - **Does the Right rule preserve existing finishes?** [45 of 48 clean starts survived](research/steering-retention.md). All three `village_R14` conversions reproduced, but each seed lost a different clean finish. The default driver is unchanged.
 - **Unseen-road review:** the [unsigned evidence worksheet](research/exposure-inventory.md#unsigned-evidence-worksheet) reproduces the 95 recorded exposure IDs. All four independent checks remain open. No sealed directions were evaluated.
 - **Gaining places without kart contact:** [164 focal/rival comparisons](research/grid-position-change.md) showed more clean gains for Set in five-kart races but fewer in three- and eight-kart races. Field contacts were higher at all three sizes.

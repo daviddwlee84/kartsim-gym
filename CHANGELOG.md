@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Compare peer visibility with both blank masks and presence-only inputs
+  after identical openings in three-, five- and eight-kart races.
+
 - Prepare an unsigned evidence worksheet for independent exposure review
   without opening reserved roads or granting evaluation approval.
 

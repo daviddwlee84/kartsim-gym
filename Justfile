@@ -1076,6 +1076,14 @@ support-audit *ARGS:
 solo-boost *ARGS:
     uv run --extra torch python scripts/solo_boost.py {{ARGS}}
 
+# Keep opponent presence but hide measurements from the focal adapter.
+grid-presence *ARGS:
+    uv run --extra torch python scripts/grid_visibility.py --presence {{ARGS}}
+
+# Isolate opponent visibility in the same Deep Sets driver after the opening.
+grid-visibility *ARGS:
+    uv run --extra torch python scripts/grid_visibility.py {{ARGS}}
+
 # Audit sustained route-order changes in the recorded R79 grids.
 grid-position-change *ARGS:
     uv run --extra torch python scripts/grid_position_change.py {{ARGS}}
