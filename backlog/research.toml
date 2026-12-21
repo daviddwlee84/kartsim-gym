@@ -1438,6 +1438,26 @@ learning=5
 cost=3
 gate='Freeze training-only matched histories and rival speed changes before scoring. Compare peer-visible and masked responses to the same change with unchanged controls; report spacing, progress, contact and interruptions without inferring intent.'
 
+[ideas.rival-margin-source]
+title='Separate the frozen solo margin from the learned peer residual'
+lane='local'
+after=['rival-lift-logits']
+impact=5
+feasibility=5
+learning=5
+cost=2
+gate='Use the full R96 pre-impact sample. Freeze the winning and runner-up actions from each factual head and decompose their signed score gap into solo, count-only correction and measurement correction. Verify reconstruction and report every head by size. Require the solo contribution to exceed half of the combined acceleration gap on at least 90% of offsets at each size before prioritizing a residual-scale study. Do not claim tactical benefit.'
+
+[ideas.contact-direction-control]
+title='Compare first-contact Left, Right and Live on the same retention panel'
+lane='local'
+after=['first-contact-abstention']
+impact=5
+feasibility=4
+learning=5
+cost=3
+gate='Keep all 51 R88 starts. Add the fixed eight-decision Left pulse at the original first contact, with stock verification and no road-specific trigger. Compare its strict losses and conversions against Right and Live and count starts where only Left works. Keep misses and no-ops; report hindsight coverage separately from any policy.'
+
 [ideas.rival-lift-logits]
 title='Test pre-impact action scores below the greedy decision boundary'
 lane='local'
@@ -1446,7 +1466,7 @@ impact=4
 feasibility=5
 learning=5
 cost=2
-gate='Replay the fixed R93 approaches without retraining. Before any impact, hold ego state and peer count fixed and swap only measured peer rows across normal and lift branches. Compare centered per-head logits and greedy margins, including a Presence null. Require reproducible measurement sensitivity at each size, not a claim of tactical gain.'
+gate='Replay the fixed R93 approaches without retraining. Before any impact, hold ego state and peer count fixed and swap only measured peer rows across normal and lift branches. Compare centered per-head logits and greedy margins, including a Presence null. Require reproducible measurement sensitivity at each size, not a claim of tactical gain. On the 13 R93 slowing cases require one common head with max absolute centered logit change > 0.00001 on both ego anchors at the same step in at least two slots per size, and exact zero Presence deltas. Use offsets 1 through 15 until either paired kart has a new impact or rescue in either Visible branch.'
 
 [ideas.first-contact-abstention]
 title='Test an abstention rule on the original first-contact state without delaying steering'
@@ -1456,7 +1476,7 @@ impact=5
 feasibility=4
 learning=5
 cost=2
-gate='Use all 51 R88 starts and keep the first contact decision fixed. Predeclare a single local geometry rule before accessing new features. Reuse the verified Right or Live branch with no later trigger. Require all 48 clean finishes and all three conversions. No tuning on the observed outcomes.'
+gate='Use all 51 R88 starts and keep the first contact decision fixed. Predeclare a single local geometry rule before accessing new features. Reuse the verified Right or Live branch with no later trigger. Require all 48 clean finishes and all three conversions. No tuning on the observed outcomes. Choose Right only if the summed non-drop ray distances at +12, +25, +40 degrees exceed those at -12, -25, -40. Drop rays contribute zero; ties abstain.'
 
 [ideas.grid-rival-lift]
 title='Check whether a slowing rival changes focal commands before contact'
@@ -3174,3 +3194,15 @@ id='steering-abstention'
 result='negative'
 page='steering-abstention'
 finding='Waiting for consecutive wall flags retained 46/48 clean finishes but converted 0/3 village_R14 starts. It avoided the three R88 regressions and introduced two others. All original conversions had only isolated contact flags.'
+
+[[evidence]]
+id='first-contact-abstention'
+result='negative'
+page='first-contact-abstention'
+finding='Choosing Right by local clearance retained 46/48 clean finishes and 2/3 village_R14 conversions. The third conversion required Right despite zero summed right clearance after drop masking.'
+
+[[evidence]]
+id='rival-lift-logits'
+result='pass'
+page='rival-lift-logits'
+finding='Exchanging peer measurements changed centered scores in all five heads across all 13 approaches. Presence deltas were exactly zero. No greedy choice flipped across 184 pre-impact offsets. Only the measurement sensitivity test passed.'

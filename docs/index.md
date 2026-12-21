@@ -4,6 +4,8 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Scores moved, actions did not.** [Swapping rival measurements](research/rival-lift-logits.md) changed all five action heads in all 13 approaches, but no greedy choice changed across 184 pre-impact offsets. The acceleration margin was much larger than the score change.
+- **Steer toward more room?** [Choosing Right by first-contact clearance](research/first-contact-abstention.md) kept 46/48 clean finishes and 2/3 recoveries. This was better than waiting on recoveries, but still lost two clean starts.
 - **Does the driver respond when a rival coasts?** [Changing the rival's throttle](research/grid-rival-lift.md) produced no pre-impact command changes on 13 eligible approaches. The three later changes also occurred with rival measurements hidden.
 - **Does waiting protect previous finishes?** [Two consecutive wall flags](research/steering-abstention.md) retained 46/48 clean starts but missed all three `village_R14` recoveries. Brief contact alone cannot tell us when to abstain.
 - **Can the driver use rival geometry?** In five-kart races [full visibility versus a blank mask](research/grid-visibility.md) yielded six clean gains versus one. [Keeping presence but hiding measurements](research/grid-presence.md) yielded seven. These controls do not establish deliberate passing.

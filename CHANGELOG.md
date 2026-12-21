@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Compare first-contact steering with geometry-based abstention, and
+  measure pre-impact action scores with rival measurements exchanged.
+
 - Test the response to a rival lifting off the throttle under full and
   count-only visibility, and check the cost of waiting for a second wall flag.
 
