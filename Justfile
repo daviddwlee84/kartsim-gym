@@ -405,6 +405,14 @@ ice-stall-trace *ARGS:
 shared-dnf-clusters *ARGS:
     uv run --extra torch python scripts/shared_dnf_clusters.py {{ARGS}}
 
+# Exchange first warning times between the four China starts.
+warning-clock-swap *ARGS:
+    uv run --extra torch python scripts/warning_clock_swap.py {{ARGS}}
+
+# Fit a warning on other roads and trigger Back from live observations only.
+rescue-warning *ARGS:
+    uv run --extra torch python scripts/rescue_warning.py {{ARGS}}
+
 # Test both sides of the assisted conversion clock.
 assisted-timing *ARGS:
     uv run --extra torch python scripts/assisted_timing.py {{ARGS}}

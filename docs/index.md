@@ -4,6 +4,7 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Did the driver predict trouble?** [A learned warning](research/rescue-warning.md) converted both China targets but fired thousands of decisions early and on all nine clean controls. [Swapping the clocks](research/warning-clock-swap.md) produced five other assignments with the same two rescue-free finishes.
 - **How precise must the intervention be?** [Shifting Back by 256 ms](research/assisted-timing.md) preserved both rescue-free demonstrations when early but only `china_R01` when late. The late `china_R09` run still finished, with assistance.
 - **Two new rescue-free demonstrations:** [briefly applying Back](research/assisted-conversion.md) converted assisted finishes on `china_R01` and `china_R09`, but three other starts ended in falls. The timing used a future rescue from the control race, not a live detector.
 - **Do stable commands win more races?** [Deep Sets across three grid sizes](research/set-grid-transfer.md) changed no commands under either reversal over 52,213 decisions. Compared with Flat it placed higher five times, lower nine times and tied twice. Both focal drivers finished 16/16 without rescue.

@@ -1529,6 +1529,28 @@ learning=5
 cost=1
 gate='Use all 18 R69 directions with no finish of any kind, not the five assisted-only directions. Reconcile all 162 endpoints against the archived R15 and R68 records. Require at least one closed 20 m terminal progress window with two or more seeds from each of Eight, Sixteen and Student and the same terminal outcome. Report 5 and 50 m sensitivity without using it for qualification. A cluster only nominates a trace audit, not a common failure cause.'
 
+[ideas.warning-clock-swap]
+title='Swap first alerts across the four China starts to test timing specificity'
+lane='local'
+after=['rescue-warning']
+requires=['rescue-coverage']
+impact=5
+feasibility=5
+learning=5
+cost=2
+gate='Cross all four R83 alert times with all four China starts. Reproduce Live and the original warning branches exactly, replay all 20 races, and score every one-to-one assignment of the four clocks. Require the original assignment to beat all 23 alternatives on changed, released rescue-free finishes; report ties and losses without inferring intent or tuning.'
+
+[ideas.rescue-warning]
+title='Can an observation-only warning recover both oracle demonstrations?'
+lane='local'
+after=['assisted-timing']
+requires=['rescue-coverage']
+impact=5
+feasibility=5
+learning=5
+cost=3
+gate='Use only six R81 non-China Live traces for training. Label pre-action frames 88 through 104 decisions before the first rescue decision positive; earlier and later pre-rescue frames negative. R58 features and MLP, seed 8301, 256 balanced Adam updates, first two consecutive scores >=0.5 trigger one Back pulse for 16 decisions. Replay all 32 runs. Require changed and released strict finishes on both original China winners, no alert or lost strict finish on nine beach_R04 controls. Report first alerts for all four China starts relative to the target window. No tuning.'
+
 [ideas.assisted-timing]
 title='Check whether both rescue-free Back demonstrations survive timing shifts'
 lane='local'
@@ -2957,3 +2979,15 @@ id='assisted-timing'
 result='mixed'
 page='assisted-timing'
 finding='Only Sixteen 152 on china_R01 retained its strict finish at all three timings. Student 281 on china_R09 finished unassisted early and at center, but the late finish needed rescue. No other start converted.'
+
+[[evidence]]
+id='rescue-warning'
+result='mixed'
+page='rescue-warning'
+finding='Both target starts converted, but every China warning came at least 3,406 decisions early. All nine strict Beach controls triggered and still finished without rescue. This does not establish pre-rescue prediction.'
+
+[[evidence]]
+id='warning-clock-swap'
+result='negative'
+page='warning-clock-swap'
+finding='The original alerts yielded two strict finishes, tied five alternatives and beat 18. Reusing decision 28 on every start also converted both targets but turned an assisted finish into a fall.'
