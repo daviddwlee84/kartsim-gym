@@ -79,6 +79,8 @@ Contrast [acting before a reset](../research/desert-approach.md) with [acting af
 
 The [same student](../research/student-recovery-coverage.md) can yield a failed early handoff and a successful later one. Why is elapsed time not a measure of recoverability?
 
+In the [paired wall experiment](../research/wall-counterfactual.md), why compare actions from the same first-contact state? The [advantage model](../research/wall-advantage.md) chose eight interventions, but six lacked a valid label. How does that limit the meaning of the positive average?
+
 The [learned warning](../research/rescue-warning.md) converted both targets, but missed both warning windows. How does [exchanging first alerts](../research/warning-clock-swap.md) test whether the timing was useful? Why is a clean road needed as well?
 
 In the [timing check](../research/assisted-timing.md), why prefer the slower early `china_R09` finish to the faster late finish? What does a 256 ms shift test that an exact replay cannot?
