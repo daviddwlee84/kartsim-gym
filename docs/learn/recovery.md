@@ -79,6 +79,8 @@ Contrast [acting before a reset](../research/desert-approach.md) with [acting af
 
 The [same student](../research/student-recovery-coverage.md) can yield a failed early handoff and a successful later one. Why is elapsed time not a measure of recoverability?
 
+The [learned warning](../research/rescue-warning.md) converted both targets, but missed both warning windows. How does [exchanging first alerts](../research/warning-clock-swap.md) test whether the timing was useful? Why is a clean road needed as well?
+
 In the [timing check](../research/assisted-timing.md), why prefer the slower early `china_R09` finish to the faster late finish? What does a 256 ms shift test that an exact replay cannot?
 
 In the [assisted finish search](../research/assisted-conversion.md), what does a rescue-free replay prove? Which piece of information would be missing if the driver had to decide when to intervene live?

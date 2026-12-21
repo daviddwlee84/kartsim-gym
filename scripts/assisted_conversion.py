@@ -50,21 +50,8 @@ def inputs():
         file_sha256(ws.track_file(t)) != sha for t, sha in tracks.items()
     ):
         raise ValueError("road mismatch")
-    refs = {}
-    for r in read(coverage.ROOT / "summary.json", coverage.R68)["rows"]:
-        key = ("student-" + r["model"].split("-")[1], r["track"])
-        if key in pairs:
-            refs[key] = {**r, "rescues": len(r["events"])}
-    root = RUNS / "rescue-coverage-r20-recount"
-    ledger = read(root / "summary.json", shift.R20)
-    for seed in shift.SEEDS:
-        entries = read(root / f"seed-{seed}.json", ledger["ledger_sha256"][str(seed)])["rows"]
-        for r in entries:
-            key = (f"{shift.ARMS[r['model']]}-{seed}", r["track"])
-            if key in pairs:
-                path = RUNS / f"r15-score/seed-{seed}/{r['track']}-{r['model']}.json"
-                refs[key] = {**r, "actions": read(path, r["verified_actions_sha256"])["actions"]}
-    if set(refs) != set(pairs) or any(r["rescues"] <= 0 for r in refs.values()):
+    refs = references(pairs)
+    if any(r["rescues"] <= 0 for r in refs.values()):
         raise ValueError("missing assisted reference")
     plan = {
         "pin": KARTSIM_COMMIT,
@@ -85,14 +72,36 @@ def inputs():
     return ws, actors, plan, refs
 
 
-def check_control(row, tape, ref):
+def references(pairs):
+    coverage = teachers.coverage
+    shift = coverage.shift
+    refs = {}
+    for r in read(coverage.ROOT / "summary.json", coverage.R68)["rows"]:
+        key = ("student-" + r["model"].split("-")[1], r["track"])
+        if key in pairs:
+            refs[key] = {**r, "rescues": len(r["events"])}
+    root = RUNS / "rescue-coverage-r20-recount"
+    ledger = read(root / "summary.json", shift.R20)
+    for seed in shift.SEEDS:
+        entries = read(root / f"seed-{seed}.json", ledger["ledger_sha256"][str(seed)])["rows"]
+        for r in entries:
+            key = (f"{shift.ARMS[r['model']]}-{seed}", r["track"])
+            if key in pairs:
+                path = RUNS / f"r15-score/seed-{seed}/{r['track']}-{r['model']}.json"
+                refs[key] = {**r, "actions": read(path, r["verified_actions_sha256"])["actions"]}
+    if set(refs) != set(pairs):
+        raise ValueError("missing finish reference")
+    return refs
+
+
+def check_control(row, tape, ref, *, assisted=True):
     if (
         any(
             row[k] != ref[k]
             for k in ("track", "outcome", "decisions", "seconds", "progress_m", "status")
         )
         or row["outcome"] != "finished"
-        or not row["events"]
+        or bool(row["events"]) != assisted
         or len(row["events"]) != ref["rescues"]
     ):
         raise ValueError("assisted control mismatch")

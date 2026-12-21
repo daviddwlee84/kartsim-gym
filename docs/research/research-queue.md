@@ -17,6 +17,8 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [warning-clock-swap](warning-clock-swap.md) (negative): The original alerts yielded two strict finishes, tied five alternatives and beat 18. Reusing decision 28 on every start also converted both targets but turned an assisted finish into a fall.
+- [rescue-warning](rescue-warning.md) (mixed): Both target starts converted, but every China warning came at least 3,406 decisions early. All nine strict Beach controls triggered and still finished without rescue. This does not establish pre-rescue prediction.
 - [assisted-timing](assisted-timing.md) (mixed): Only Sixteen 152 on china_R01 retained its strict finish at all three timings. Student 281 on china_R09 finished unassisted early and at center, but the late finish needed rescue. No other start converted.
 - [assisted-conversion](assisted-conversion.md) (pass): Oracle-timed Back produced strict full races on china_R01 and china_R09 but converted three assisted finishes to falls. Neutral only converted china_R01. The demonstration search passed, not an autonomous trigger.
 - [third-teacher-value](third-teacher-value.md) (negative): Across the remaining 39 development directions a Student added 1.33 strict directions on average versus 2.22 for another PPO. Only one of nine base pairs favored Student and all five fold omissions favored PPO. This is a union, not a single driver.

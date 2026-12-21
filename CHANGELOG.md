@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Fit an observation-only rescue warning and compare its first alerts with
+  all one-to-one timing assignments on the same four starts.
+
 - Search for rescue-free demonstrations on five assisted-only roads with
   short acceleration overrides timed from the original control runs, then
   test whether both successes survive a 256 ms shift in either direction.
