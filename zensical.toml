@@ -199,6 +199,7 @@ nav = [
       { "Exchanging warning clocks" = "research/warning-clock-swap.md" },
       { "First-contact Back versus Live" = "research/wall-counterfactual.md" },
       { "Choosing Back by predicted gain" = "research/wall-advantage.md" },
+      { "Steering after first contact" = "research/wall-steering.md" },
       { "Shared terminal clusters" = "research/shared-dnf-clusters.md" },
       { "Ice reverse first stalls" = "research/ice-stall-trace.md" },
       { "Ice reverse section 3" = "research/ice-section-stall.md" },

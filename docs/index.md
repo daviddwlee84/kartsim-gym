@@ -4,6 +4,7 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Three rescue-free finishes on `village_R14`:** [Right for 256 ms at first wall contact](research/wall-steering.md) worked for all three Students, but not on the other 17 directions. One winner lost short-term progress; another had no complete comparison window.
 - **Should the driver back up after a wall hit?** [First-contact Back](research/wall-counterfactual.md) lost 21.02 m on average over 44 comparable windows. [Selecting by predicted gain](research/wall-advantage.md) gained 0.30 m over Live, but only one seed improved and neither action produced a finish on any of the 54 starts.
 - **Did the driver predict trouble?** [A learned warning](research/rescue-warning.md) converted both China targets but fired thousands of decisions early and on all nine clean controls. [Swapping the clocks](research/warning-clock-swap.md) produced five other assignments with the same two rescue-free finishes.
 - **How precise must the intervention be?** [Shifting Back by 256 ms](research/assisted-timing.md) preserved both rescue-free demonstrations when early but only `china_R01` when late. The late `china_R09` run still finished, with assistance.
