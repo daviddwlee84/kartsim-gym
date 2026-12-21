@@ -1529,6 +1529,17 @@ learning=5
 cost=1
 gate='Use all 18 R69 directions with no finish of any kind, not the five assisted-only directions. Reconcile all 162 endpoints against the archived R15 and R68 records. Require at least one closed 20 m terminal progress window with two or more seeds from each of Eight, Sixteen and Student and the same terminal outcome. Report 5 and 50 m sensitivity without using it for qualification. A cluster only nominates a trace audit, not a common failure cause.'
 
+[ideas.wall-steering]
+title='Expand the first-contact action library with short steering overrides'
+lane='local'
+after=['wall-advantage']
+requires=['rescue-coverage']
+impact=5
+feasibility=5
+learning=5
+cost=3
+gate='Reuse all 54 R85 starts. At first wall contact override only steering left or right for eight decisions. Verify identical pre-contact commands, progress, events and contact observation, replay all 108 new branches. Require changed, released strict finishes on two distinct directions across the library. Compare local progress at offsets 81–96 on shared complete unassisted windows only. Include no-ops and all failures. Best available action is a hindsight ceiling, not a controller.'
+
 [ideas.wall-advantage]
 title='Predict the paired progress advantage of Back at first contact'
 lane='offline'
@@ -3024,3 +3035,20 @@ id='wall-advantage'
 result='negative'
 page='wall-advantage'
 finding='Grouped ridge chose Back eight times, six without comparable outcomes. Across 44 complete windows the selector gained 0.297 m relative to Live, but only seed 281 improved. Neither available action supplied a finish.'
+
+[[evidence]]
+id='wall-steering'
+result='mixed'
+page='wall-steering'
+finding='Right at first wall contact converted all three Student starts on village_R14. Left also converted seed 282 there. No other direction converted. Two of the three Right successes lacked a positive local label.'
+
+[ideas.steering-retention]
+title='Check whether the fixed first-contact Right rule preserves clean Student finishes'
+lane='local'
+after=['wall-steering']
+requires=['rescue-coverage']
+impact=5
+feasibility=5
+learning=5
+cost=3
+gate='Keep the eight-decision R87 Right rule unchanged. Reproduce the three village_R14 conversions and test all 16 R68 directions with three strict Students. Require all 48 clean starts to stay strict. Replay both arms and report changes, misses, no-ops and finish times. This is retention, not unseen-road validation.'

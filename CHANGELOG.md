@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Test steering-only overrides from verified first wall contacts, reporting
+  full finishes separately from short-term progress on common windows.
+
 - Compare Back with live control at first wall contact, then test a grouped
   regression model for selecting the higher-progress branch.
 

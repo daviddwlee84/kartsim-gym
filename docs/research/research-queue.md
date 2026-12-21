@@ -6,6 +6,7 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 | ID | State | Score (adjustment) | Lane | Hypothesis or task | Advance only if |
 |---|---|---:|---|---|---|
+| `steering-retention` | ready | 10.0 (+0) | local | Check whether the fixed first-contact Right rule preserves clean Student finishes | Keep the eight-decision R87 Right rule unchanged. Reproduce the three village_R14 conversions and test all 16 R68 directions with three strict Students. Require all 48 clean starts to stay strict. Replay both arms and report changes, misses, no-ops and finish times. This is retention, not unseen-road validation. |
 | `team-reward-control` | ready | 6.0 (+1) | colab | Test a team point reward against team progress alone after actual finishes | Match trainable adapters, teammate observations, shared boost, reset order and decision budget across three seeds. Compare team progress with and without point deltas. Require actual ranking events during training in every arm, then higher team points in both grids on frozen evaluation opponents without strict losses or more contacts. Report non-exposures as a training blocker. |
 | `camera-anchor` | ready | 5.67 (+0) | colab | Preserve M1 commands on training-only histories during recovery updates | Use separate training histories, never fit evaluation prefixes. Require strict clean finishes and paired recovery gains on fresh effective interventions. |
 | `lineage-review-packet` | review | 6.67 (+0) | review | Prepare independent review evidence for the recorded source and inspection history | Require independent attestation of provenance and prior exposure. Mark undocumented history unresolved; do not open reserve layouts or clear the separate reserve gate. |
@@ -17,6 +18,7 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [wall-steering](wall-steering.md) (mixed): Right at first wall contact converted all three Student starts on village_R14. Left also converted seed 282 there. No other direction converted. Two of the three Right successes lacked a positive local label.
 - [wall-advantage](wall-advantage.md) (negative): Grouped ridge chose Back eight times, six without comparable outcomes. Across 44 complete windows the selector gained 0.297 m relative to Live, but only seed 281 improved. Neither available action supplied a finish.
 - [wall-counterfactual](wall-counterfactual.md) (negative): No strict conversions in 54 Student pairs on 18 shared failures. Of 44 comparable windows eight gained progress; Back lost 21.02 m on average. Four windows ended short and six had assistance.
 - [warning-clock-swap](warning-clock-swap.md) (negative): The original alerts yielded two strict finishes, tied five alternatives and beat 18. Reusing decision 28 on every start also converted both targets but turned an assisted finish into a fall.

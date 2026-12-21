@@ -405,6 +405,10 @@ ice-stall-trace *ARGS:
 shared-dnf-clusters *ARGS:
     uv run --extra torch python scripts/shared_dnf_clusters.py {{ARGS}}
 
+# Test left and right steering from the same first wall contacts.
+wall-steering *ARGS:
+    uv run --extra torch python scripts/wall_steering.py {{ARGS}}
+
 # Estimate first-contact intervention advantage outside each road proxy.
 wall-advantage *ARGS:
     uv run --extra torch python scripts/wall_advantage.py {{ARGS}}
