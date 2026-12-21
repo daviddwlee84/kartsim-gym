@@ -6,6 +6,9 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Attribute the pre-impact action margin to the solo actor and Set adapter,
+  and compare matched Left, Right and Live branches at first wall contact.
+
 - Compare first-contact steering with geometry-based abstention, and
   measure pre-impact action scores with rival measurements exchanged.
 
