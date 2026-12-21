@@ -239,6 +239,16 @@ learning=5
 cost=2
 gate='Freeze both R44 orders and all 16 starts. At every previously eligible cut compare immediate Visible and Masked commands on the same prefix with identical traffic commands. Require at least four changed windows across two bands, more route gains than losses, no extra aggregate focal impacts and no rescue or retirement in either order.'
 
+[ideas.exposure-worksheet]
+title='Prepare an explicitly non-certifying worksheet for independent review'
+lane='offline'
+after=['exposure-inventory']
+impact=5
+feasibility=5
+learning=3
+cost=1
+gate='Rebuild the R45 inventory from historical evidence and match every entry and source digest. Export a private worksheet listing all four unresolved checks with empty evidence fields. Reject any review claim or approval. No reserve reads, policy selection, certification or change to the independent gates.'
+
 [ideas.lineage-review-packet]
 title='Prepare independent review evidence for the recorded source and inspection history'
 lane='review'
@@ -1427,6 +1437,16 @@ feasibility=4
 learning=5
 cost=3
 gate='Freeze training-only matched histories and rival speed changes before scoring. Compare peer-visible and masked responses to the same change with unchanged controls; report spacing, progress, contact and interruptions without inferring intent.'
+
+[ideas.grid-position-change]
+title='Check sustained contact-free route order changes in matched R79 grids'
+lane='offline'
+after=['set-grid-transfer']
+impact=4
+feasibility=5
+learning=5
+cost=1
+gate='Verify all 32 R79 races. For each focal/rival pair take only the first reversal of a sustained route gap (at least 5 m for 16 active decisions on each side). Require zero hits and rescues for both from the last prior hold through confirmation. Count gains and losses separately. In every grid size Set must gain cleanly against more rivals in more paired starting slots than it trails Flat, with no more clean losses or field contact ticks. This is a route-order proxy, not evidence of intent.'
 
 [ideas.set-grid-transfer]
 title='Test the four-seat Flat and Deep Sets adapters in three, five and eight kart races'
@@ -3042,6 +3062,18 @@ result='mixed'
 page='wall-steering'
 finding='Right at first wall contact converted all three Student starts on village_R14. Left also converted seed 282 there. No other direction converted. Two of the three Right successes lacked a positive local label.'
 
+[[evidence]]
+id='grid-position-change'
+result='mixed'
+page='grid-position-change'
+finding='Among 164 focal/rival pairs, Set recorded 13 clean gains against 12 for Flat but also eight clean losses versus five. Only five-kart grids favored Set on paired clean gains, with more field contacts. This is not evidence of deliberate passing.'
+
+[[evidence]]
+id='exposure-worksheet'
+result='pass'
+page='exposure-inventory'
+finding='The unsigned worksheet matched all 95 R45 entries. Four independent checks remain unresolved; the worksheet grants no certification or sealed access.'
+
 [ideas.steering-retention]
 title='Check whether the fixed first-contact Right rule preserves clean Student finishes'
 lane='local'
@@ -3052,3 +3084,9 @@ feasibility=5
 learning=5
 cost=3
 gate='Keep the eight-decision R87 Right rule unchanged. Reproduce the three village_R14 conversions and test all 16 R68 directions with three strict Students. Require all 48 clean starts to stay strict. Replay both arms and report changes, misses, no-ops and finish times. This is retention, not unseen-road validation.'
+
+[[evidence]]
+id='steering-retention'
+result='negative'
+page='steering-retention'
+finding='Right reproduced all three village_R14 conversions but retained only 45/48 previously clean starts. Each seed lost one finish to noProgress. Of the controls, 26 changed commands, 12 never triggered and 10 made no direct edit.'

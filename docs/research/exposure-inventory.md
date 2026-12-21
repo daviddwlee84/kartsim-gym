@@ -41,6 +41,26 @@ This inventory has no approval path. Its `independent_attestation` is null
 and `sealed_authorized` is false. It cannot clear the separate review gates
 or select Eight 143 as a final model.
 
+## Unsigned evidence worksheet
+
+R90 rebuilds this historical R45 inventory and checks every entry, the R14
+row ledger and the recorded evidence digests before producing a private
+`worksheet.json`. It indexes the existing 95 IDs and includes four unresolved
+questions with blank evidence and review dates. It does not inspect new
+layouts or update the historical inventory to claim exhaustive coverage.
+
+```bash
+just exposure-worksheet --out runs/exposure-worksheet-local
+just test tests/test_exposure_worksheet.py tests/test_exposure_inventory.py
+```
+
+The worksheet is a starting point, not a sign-off. Keep the original blank
+copy and record the independent review separately. The generator rejects
+pre-filled certification, sets `independent_attestation` to null and always
+sets `sealed_authorized` to false. Neither the lineage review nor the reserve
+review is cleared. The local rebuild took 1.11 CPU seconds. Summary SHA256:
+`8e1d6f953acca5ba68a7d73347a4a1dbdad0cad90557641a948c544ec4d15c3e`.
+
 ## Reproduce offline
 
 Use the existing first-visit registration, development fold plan, R14 paired

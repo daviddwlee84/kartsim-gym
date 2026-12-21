@@ -39,6 +39,8 @@ Choosing a checkpoint after inspecting a track makes it development data. Keep r
 
 Test [the same weights on one to eight seats](../research/grid-sweep.md) without treating correlated drivers as independent races.
 
+In the [route-order audit](../research/grid-position-change.md), how can a driver gain more places without contact while the field records more contacts? Why are 164 pair records not 164 independent races?
+
 In the [three-, five- and eight-kart comparison](../research/set-grid-transfer.md), what stays fixed when reversing the peer rows? What can change once a different adapter actually controls the focal kart?
 
 Compare a [fixed inventory](../research/coverage-registry.md) with a [peer-permutation test](../research/set-opponents.md): which changes the population, and which changes the same observation?
