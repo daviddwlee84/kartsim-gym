@@ -17,6 +17,8 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [assisted-timing](assisted-timing.md) (mixed): Only Sixteen 152 on china_R01 retained its strict finish at all three timings. Student 281 on china_R09 finished unassisted early and at center, but the late finish needed rescue. No other start converted.
+- [assisted-conversion](assisted-conversion.md) (pass): Oracle-timed Back produced strict full races on china_R01 and china_R09 but converted three assisted finishes to falls. Neutral only converted china_R01. The demonstration search passed, not an autonomous trigger.
 - [third-teacher-value](third-teacher-value.md) (negative): Across the remaining 39 development directions a Student added 1.33 strict directions on average versus 2.22 for another PPO. Only one of nine base pairs favored Student and all five fold omissions favored PPO. This is a union, not a single driver.
 - [set-grid-transfer](set-grid-transfer.md) (mixed): Set changed no commands under either reversal across 52,213 decisions. It ranked higher in five pairs, lower in nine and tied in two. Field contacts increased at every grid size and the equal 97/98 strict seat totals hid a lost finish.
 - [ray-common-clock](ray-common-clock.md) (negative): Ray used 24 rescues versus 20 Live over 334,860 matched ticks per arm. Unmatched tails added 9 versus 23, reversing the full-race comparison to 33 versus 43. Neither panel nor any seed had fewer Ray rescues on the common clock.

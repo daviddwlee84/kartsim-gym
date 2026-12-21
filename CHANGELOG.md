@@ -6,6 +6,10 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Search for rescue-free demonstrations on five assisted-only roads with
+  short acceleration overrides timed from the original control runs, then
+  test whether both successes survive a 256 ms shift in either direction.
+
 - Compare the extra rescue-free directions covered by a third teacher
   across all nine fixed pairs of PPO drivers.
 
