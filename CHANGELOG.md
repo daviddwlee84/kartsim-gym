@@ -6,6 +6,15 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Prepare an unsigned evidence worksheet for independent exposure review
+  without opening reserved roads or granting evaluation approval.
+
+- Check the fixed first-contact Right rule against all previously clean
+  Student starts and the three original conversions.
+
+- Audit the first sustained route-order reversal per rival on recorded
+  three-, five- and eight-kart grids, including contact and rescue history.
+
 - Test steering-only overrides from verified first wall contacts, reporting
   full finishes separately from short-term progress on common windows.
 

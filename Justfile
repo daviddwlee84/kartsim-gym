@@ -305,6 +305,10 @@ retention-anchor *ARGS:
 lead-defence *ARGS:
     uv run --extra torch python scripts/lead_defence.py {{ARGS}}
 
+# Prepare a private evidence worksheet without granting review approval.
+exposure-worksheet *ARGS:
+    uv run --extra torch python scripts/exposure_worksheet.py {{ARGS}}
+
 # Assemble a non-certifying inventory from historical development records.
 exposure-inventory *ARGS:
     uv run --extra torch python scripts/exposure_inventory.py {{ARGS}}
@@ -404,6 +408,10 @@ ice-stall-trace *ARGS:
 # Locate cross-family endpoint clusters on the R69 roads with no finishes.
 shared-dnf-clusters *ARGS:
     uv run --extra torch python scripts/shared_dnf_clusters.py {{ARGS}}
+
+# Reproduce the Right conversions and test all previously clean Student roads.
+steering-retention *ARGS:
+    uv run --extra torch python scripts/steering_retention.py {{ARGS}}
 
 # Test left and right steering from the same first wall contacts.
 wall-steering *ARGS:
@@ -1067,6 +1075,10 @@ support-audit *ARGS:
 # Compare personal and team boost in solo time trials.
 solo-boost *ARGS:
     uv run --extra torch python scripts/solo_boost.py {{ARGS}}
+
+# Audit sustained route-order changes in the recorded R79 grids.
+grid-position-change *ARGS:
+    uv run --extra torch python scripts/grid_position_change.py {{ARGS}}
 
 # Test frozen four-seat adapters at three unseen grid sizes.
 set-grid-transfer *ARGS:
