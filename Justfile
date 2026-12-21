@@ -405,6 +405,10 @@ ice-stall-trace *ARGS:
 shared-dnf-clusters *ARGS:
     uv run --extra torch python scripts/shared_dnf_clusters.py {{ARGS}}
 
+# Compare equal-sized teacher portfolios from verified development endpoints.
+third-teacher-value *ARGS:
+    uv run --extra torch python scripts/third_teacher_value.py {{ARGS}}
+
 # Identify shared and family-specific gaps on all exposed development roads.
 coverage-complement *ARGS:
     uv run --extra torch python scripts/coverage_complement.py {{ARGS}}
@@ -1035,6 +1039,10 @@ support-audit *ARGS:
 # Compare personal and team boost in solo time trials.
 solo-boost *ARGS:
     uv run --extra torch python scripts/solo_boost.py {{ARGS}}
+
+# Test frozen four-seat adapters at three unseen grid sizes.
+set-grid-transfer *ARGS:
+    uv run --extra torch python scripts/set_grid_transfer.py {{ARGS}}
 
 # Compare permutation-invariant and slot-ordered peer encoders.
 set-opponents *ARGS:

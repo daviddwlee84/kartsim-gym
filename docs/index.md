@@ -4,6 +4,8 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Do stable commands win more races?** [Deep Sets across three grid sizes](research/set-grid-transfer.md) changed no commands under either reversal over 52,213 decisions. Compared with Flat it placed higher five times, lower nine times and tied twice. Both focal drivers finished 16/16 without rescue.
+- **Who adds coverage as a third teacher?** [Adding one more driver](research/third-teacher-value.md) to an Eight and a Sixteen added 2.22 directions on average for PPO versus 1.33 for Student on 39 development directions. This is a demonstration pool, not one driver.
 - **Fewer rescues or shorter races?** [Counting only shared race time](research/ray-common-clock.md) reversed the result: Ray used 24 rescues versus 20 for Live. The apparent ten-event saving came from unequal time after one driver stopped.
 - **Does the ray rule transfer?** [Across 60 paired starts](research/ray-retention.md), it added four rescue-free finishes but lost three, all on seed 153. Every pair with fewer Ray rescues also ended in an earlier Ray DNF. Keep the unmodified driver as the default.
 - **Braking without a distance schedule:** [a live center-ray trigger](research/live-approach.md) retained the one unassisted local clearance on Eight 151, but two students triggered at just 17.285 m. No driver finished the race.

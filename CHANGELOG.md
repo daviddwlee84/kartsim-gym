@@ -6,6 +6,12 @@ User-visible changes and migration notes are recorded here.
 
 ### Added
 
+- Compare the extra rescue-free directions covered by a third teacher
+  across all nine fixed pairs of PPO drivers.
+
+- Compare frozen Flat and Deep Sets drivers across three, five and eight
+  karts, testing command invariance separately from rank and contact.
+
 - Recount paired rescue events on a common physics clock and report events
   after the earlier finish or retirement separately.
 
