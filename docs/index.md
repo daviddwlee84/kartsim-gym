@@ -1,9 +1,11 @@
 # Racing AI research log
 
-**Research snapshot · 2026-12-21.** The [2,910-episode stress matrix](research/driving-panel.md#full-stress-matrix) is complete. Under official-start disturbances the eight-track driver finished 267/495 vs 157/495 for the expert, but both failed every run on two layouts. These are development results, not a sealed-road benchmark.
+**Research snapshot · 2026-12-22.** The [2,910-episode stress matrix](research/driving-panel.md#full-stress-matrix) is complete. Under official-start disturbances the eight-track driver finished 267/495 vs 157/495 for the expert, but both failed every run on two layouts. These are development results, not a sealed-road benchmark.
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Does the driver respond when a rival coasts?** [Changing the rival's throttle](research/grid-rival-lift.md) produced no pre-impact command changes on 13 eligible approaches. The three later changes also occurred with rival measurements hidden.
+- **Does waiting protect previous finishes?** [Two consecutive wall flags](research/steering-abstention.md) retained 46/48 clean starts but missed all three `village_R14` recoveries. Brief contact alone cannot tell us when to abstain.
 - **Can the driver use rival geometry?** In five-kart races [full visibility versus a blank mask](research/grid-visibility.md) yielded six clean gains versus one. [Keeping presence but hiding measurements](research/grid-presence.md) yielded seven. These controls do not establish deliberate passing.
 - **Does the Right rule preserve existing finishes?** [45 of 48 clean starts survived](research/steering-retention.md). All three `village_R14` conversions reproduced, but each seed lost a different clean finish. The default driver is unchanged.
 - **Unseen-road review:** the [unsigned evidence worksheet](research/exposure-inventory.md#unsigned-evidence-worksheet) reproduces the 95 recorded exposure IDs. All four independent checks remain open. No sealed directions were evaluated.

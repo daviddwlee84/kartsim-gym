@@ -409,6 +409,10 @@ ice-stall-trace *ARGS:
 shared-dnf-clusters *ARGS:
     uv run --extra torch python scripts/shared_dnf_clusters.py {{ARGS}}
 
+# Delay the Right pulse until two consecutive pre-action wall contacts.
+steering-abstention *ARGS:
+    uv run --extra torch python scripts/steering_abstention.py {{ARGS}}
+
 # Reproduce the Right conversions and test all previously clean Student roads.
 steering-retention *ARGS:
     uv run --extra torch python scripts/steering_retention.py {{ARGS}}
@@ -1075,6 +1079,10 @@ support-audit *ARGS:
 # Compare personal and team boost in solo time trials.
 solo-boost *ARGS:
     uv run --extra torch python scripts/solo_boost.py {{ARGS}}
+
+# Cross rival throttle lift with focal visibility at the first approach.
+grid-rival-lift *ARGS:
+    uv run --extra torch python scripts/grid_rival_lift.py {{ARGS}}
 
 # Keep opponent presence but hide measurements from the focal adapter.
 grid-presence *ARGS:

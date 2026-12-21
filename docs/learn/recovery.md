@@ -79,6 +79,8 @@ Contrast [acting before a reset](../research/desert-approach.md) with [acting af
 
 The [same student](../research/student-recovery-coverage.md) can yield a failed early handoff and a successful later one. Why is elapsed time not a measure of recoverability?
 
+In the [two-contact comparison](../research/steering-abstention.md), why did waiting fix three regressions but also prevent all three successful interventions? Does a brief contact necessarily mean that no correction is needed?
+
 In the [Right retention test](../research/steering-retention.md), why separate the three original conversions from the 48 clean starts? What do missed triggers and unchanged commands tell you about the intervention?
 
 In the [steering comparison](../research/wall-steering.md), all three Students finished `village_R14` after a short Right input. Why would a positive three-second progress label miss two of those recoveries?
