@@ -41,6 +41,32 @@ Test [the same weights on one to eight seats](../research/grid-sweep.md) without
 
 When [decomposing the winning margin](../research/rival-margin-source.md), why must all components use the same two actions? How can the solo contribution exceed 100%?
 
+In the [residual scale test](../research/rival-residual-scale.md), why do two changed offsets in one slot count as one approach? Why check the normal branch too?
+
+In the [closed-loop coast test](../research/rival-coast-control.md), could the number of impacts fall even as more approaches involve contact?
+
+In the [96-decision follow-up](../research/rival-coast-horizon.md), why distinguish a delayed first impact from an additional impact on an already affected start?
+
+In the [contact partner audit](../research/rival-contact-pairs.md), how could several positive impact reports describe one continuous encounter?
+
+In the [one-decision test](../research/rival-single-coast.md), why count newly affected approaches even if the total number of contacts falls?
+
+In the [feedback diagnostic](../research/rival-coast-feedback.md), why must the next observation contain the executed command even while replaying another trajectory's inputs?
+
+In the [factorial comparison](../research/rival-feedback-heads.md), how can a steering effect change when the other four heads switch from live control to replay?
+
+In the [fresh approach screen](../research/rival-fresh-approaches.md), why report failed screens and ineffective edits alongside the approaches with usable decision windows?
+
+When [exchanging one rival's measurements](../research/rival-late-attribution.md), why identify the seat again on each history instead of using a fixed row index?
+
+After [changing one Exceed decision](../research/rival-exceed-fork.md), how could the next policy action differ even when observed speed and route progress match?
+
+In the [new-opponent replication](../research/rival-swap-replication.md), how many independent observations would repeated score changes within one approach justify counting?
+
+In the [independent eight-kart screen](../research/rival-eight-coverage.md), why report how many windows reached offset 46 separately from the number of usable encounters?
+
+In the [Exceed observation test](../research/rival-exceed-echo.md), what can identical vehicle trajectories tell us about physical effects, and which internal state remains unobserved?
+
 In the [pre-impact logit probe](../research/rival-lift-logits.md), why subtract each head's mean before comparing scores? Does a measurable change in a score mean the selected command will change?
 
 In the [rival lift experiment](../research/grid-rival-lift.md), why compare the effect of a throttle change twice, with and without rival measurements? Could an apparent response after contact be explained by the focal kart's own motion?

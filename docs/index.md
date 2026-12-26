@@ -1,8 +1,34 @@
 # Racing AI research log
 
-**Research snapshot · 2026-12-22.** The [2,910-episode stress matrix](research/driving-panel.md#full-stress-matrix) is complete. Under official-start disturbances the eight-track driver finished 267/495 vs 157/495 for the expert, but both failed every run on two layouts. These are development results, not a sealed-road benchmark.
+**Research snapshot · 2026-12-27.** The [2,910-episode stress matrix](research/driving-panel.md#full-stress-matrix) is complete. Under official-start disturbances the eight-track driver finished 267/495 vs 157/495 for the expert, but both failed every run on two layouts. These are development results, not a sealed-road benchmark.
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
+
+- **Execution or observation?** [Crossing Exceed with its recorded input](research/rival-exceed-echo.md) made drift and acceleration follow the observation in the single R108 case. With that observation fixed, the measured vehicle trajectories matched for both executed values.
+
+- **Independent eight-kart screen:** [Eight 141](research/rival-eight-coverage.md) yielded four usable approaches, all on `china_R07`. Exceed flipped on 0/4. Only one window reached offset 46; R109 remains below its own coverage threshold.
+
+- **Did the Exceed switch recur?** [Eight 143 opponents](research/rival-swap-replication.md) yielded seven usable approaches from 18 screens. Scores moved but no command flipped. Eight-kart coverage fell short at one usable approach.
+
+- **Did Exceed change the next actions?** [Flipping one Exceed command](research/rival-exceed-fork.md) reversed the acceleration choice three decisions later on both backgrounds. Exceed on gained 2.873 m over 96 decisions in this single approach. Neither choice produced focal contact.
+
+- **Which input changed the command?** [Swapping the selected rival alone](research/rival-late-attribution.md) flipped Exceed both ways at the first late divergence. No acceleration choice followed the swap across 16 approaches.
+
+- **New opponents and roads:** [36 fixed starts](research/rival-fresh-approaches.md) yielded 17 slower rivals and 16 usable pre-contact comparisons. None changed focal commands during the lift; one changed later, starting with Exceed at offset 46.
+
+- **Which feedback channel helped?** [Replaying steering or the other four heads separately](research/rival-feedback-heads.md) lost mean progress in both rival conditions, including after removing eight-kart slot 1. Close replay tuning on this panel.
+
+- **Does restoring commands help?** [Seven replayed commands after a coast](research/rival-coast-feedback.md) lost 2.79 m on Normal and gained 0.32 m on Lift versus immediate control. Excluding one eight-kart start reversed the Lift gain.
+
+- **Is one step enough?** [One neutral decision](research/rival-single-coast.md) left Lift target contacts at 8/13 and increased Normal contacts from 3/13 to 6/13. Progress fell in all six grid–condition means.
+
+- **Who made contact?** [Tick-level partner records](research/rival-contact-pairs.md) show one delayed first impact with the same selected rival, one with the same third kart and one with a different kart. Two sustained contacts explain 40 of 42 impact ticks on eight-kart slot 1.
+
+- **Did the benefit last?** [Through 96 decisions](research/rival-coast-horizon.md), all three early Lift avoidances became contacts. Both arms hit on 9/13 approaches; Coast lost 10.58 m on average.
+
+- **Does coasting help?** [Four decisions of coasting](research/rival-coast-control.md) reduced contact-positive approaches from 8/13 to 5/13 when the rival lifted but increased them from 1/13 to 2/13 on normal runs. Mean progress fell in both conditions.
+
+- **Can amplification change acceleration?** [Scaling rival scores](research/rival-residual-scale.md) kept Forward on all 13 paired approaches. At 8×, other commands changed on 137/184 normal offsets for the full adapter and 48/184 for measurements alone.
 
 - **Does turning the other way protect finishes?** [Left versus Right at first contact](research/contact-direction-control.md) spared the three clean starts lost by Right but lost five others. Left converted one of the three original failures; Right converted all three. Neither fixed turn is a safe default.
 - **Why did acceleration stay unchanged?** [The frozen solo actor](research/rival-margin-source.md) supplied more than half the acceleration margin at 184/184 pre-impact offsets, with Forward always selected. The full adapter did change the solo steering choice at 15 offsets.

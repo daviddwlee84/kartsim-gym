@@ -1438,6 +1438,126 @@ learning=5
 cost=3
 gate='Freeze training-only matched histories and rival speed changes before scoring. Compare peer-visible and masked responses to the same change with unchanged controls; report spacing, progress, contact and interruptions without inferring intent.'
 
+[ideas.rival-eight-coverage]
+title='Screen unused eight-kart slots with a separate frozen opponent'
+lane='local'
+after=['rival-swap-replication']
+impact=4
+feasibility=5
+learning=4
+cost=2
+gate='Freeze Eight 141 and slots 1, 2, 3, 5 and 6 on china_R07 and wkc_R04. At most 20 resets including Lift. Reject all earlier prefixes and retain the R106/107 first-approach, slowing and target-swap rules. Require two usable starts and report exposure through offset 46. Analyze separately from R109.'
+
+[ideas.rival-swap-replication]
+title='Replicate target-only action switches with a fresh Eight 143 opponent'
+lane='local'
+after=['rival-exceed-fork']
+impact=5
+feasibility=5
+learning=5
+cost=2
+gate='Keep R106 roads, sizes, slots, first approach and slowing rules. Replace all opponents with Eight 143. Count every reset toward 36. Reject overlapping histories. Retain the two usable starts per size coverage gate. Check the R107 reciprocal target swap and all nulls at each first factual divergence, reporting Exceed separately from other heads.'
+
+[ideas.rival-exceed-echo]
+title='Cross the executed Exceed bit with its one-step observation echo'
+lane='local'
+after=['rival-exceed-fork']
+impact=4
+feasibility=5
+learning=5
+cost=2
+gate='Keep both R108 rival backgrounds. Hold execution at 46 fixed and change only the focal prev_exceed observation at 47. Require drift at 47 and acceleration at 49 to follow the echo in both directions for both executed values, then report progress, contacts and rescues. Mechanism check only.'
+
+[ideas.rival-exceed-fork]
+title='Does the single target-dependent Exceed choice propagate to later acceleration?'
+lane='local'
+after=['rival-late-attribution']
+impact=4
+feasibility=5
+learning=5
+cost=2
+gate='Reproduce both R106 factual histories on wkc_R04 five-kart Eight slot 4. Change only the Exceed bit at 46 on each branch, resume live control at 47, and require acceleration at 49 to follow that edit in both directions. Separate the input echo and physical changes and report progress, contacts and rescues through 95. Single-case diagnosis only.'
+
+[ideas.rival-late-attribution]
+title='Separate peer and ego effects at the first delayed command change on fresh approaches'
+lane='local'
+after=['rival-fresh-approaches']
+impact=4
+feasibility=5
+learning=5
+cost=2
+gate='Reproduce all 16 usable R106 windows and commands. At both fixed ego anchors swap only peer measurements with matching masks. Test whether Exceed at offset 46 follows the swapped peers at both anchors while zeroed measurements and solo do not reproduce the divergence. Keep mismatches unresolved and report controls for all other approaches.'
+
+[ideas.rival-fresh-approaches]
+title='Measure unmodified driver responses on independent development approaches'
+lane='local'
+after=['rival-feedback-heads']
+impact=5
+feasibility=4
+learning=5
+cost=2
+gate='Freeze development-only starts and distinct rival policies before outcomes. Keep the first qualifying encounter per start, reject overlapping prefixes with the original panel and require at least two unique approaches per grid size. Compare Normal and Lift on unmodified drivers with no donor commands; report misses, pre-impact responses, target and other contacts and progress.'
+
+[ideas.rival-feedback-heads]
+title='Separate steering from the other replayed command heads after coasting'
+lane='local'
+after=['rival-coast-feedback']
+impact=4
+feasibility=5
+learning=4
+cost=2
+gate='Cross steering and non-steering replay at 2–8 with One and full Replay on all 13 matched Normal/Lift pairs. Require one common partial replay to improve mean progress at 96 over One in both conditions without new contact events or rescues, including after exclusion of eight-kart slot 1.'
+
+[ideas.rival-coast-feedback]
+title='Separate early focal feedback from the direct effect of one neutral command'
+lane='local'
+after=['rival-single-coast']
+impact=4
+feasibility=5
+learning=4
+cost=2
+gate='After One replay only the focal Zero commands at offsets 2–8. Keep rivals live and resume at 9. On all 13 Normal/Lift pairs through 96 require improved mean progress over One per size and branch, no new contact events or rescues and no interruptions. Report remaining deficits against Zero and count unchanged commands.'
+
+[ideas.rival-single-coast]
+title='Can a single coast decision reduce selected-rival contacts without shifting them to other karts?'
+lane='local'
+after=['rival-contact-pairs']
+impact=4
+feasibility=5
+learning=4
+cost=2
+gate='Compare one neutral decision at offset 1 with Live and four on all 13 paired Normal/Lift approaches through 96 decisions. Require fewer Lift approaches with selected-rival contact, no new third-kart or Normal contacts, no extra rescues and no mean progress loss per size versus Live. Report durations and sensitivity excluding eight-kart slot 1.'
+
+[ideas.rival-contact-pairs]
+title='Identify counterparts and consecutive contact bouts in the 96-step follow-up'
+lane='local'
+after=['rival-coast-horizon']
+impact=4
+feasibility=4
+learning=5
+cost=2
+gate='Reproduce all 52 R101 branches with passive per-tick contact identities, unchanged frames, commands and counters. Attribute each delayed impact to the selected rival or a third kart and count consecutive same-pair bouts, retaining unresolved cases.'
+
+[ideas.rival-coast-horizon]
+title='Do the R100 avoidances and progress costs persist through 96 decisions?'
+lane='local'
+after=['rival-coast-control']
+impact=4
+feasibility=5
+learning=4
+cost=2
+gate='Verify each of the 52 R100 windows before extending it. Retain all Lift avoidances, reduce Lift incidence at each size, add no Normal contacts or rescues and recover mean progress at each size and branch. Interruptions fail.'
+
+[ideas.rival-coast-control]
+title='Does a short focal coast prevent contact when a rival lifts?'
+lane='local'
+after=['rival-residual-scale']
+impact=4
+feasibility=4
+learning=5
+cost=2
+gate='Cross a four-decision focal coast with normal and lift on all 13 R96 approaches. Require fewer focal contact events under lift at each size, no new normal contacts or rescues and no mean progress loss over 32 decisions per size and branch. Keep interruptions as failures.'
+
 [ideas.rival-residual-scale]
 title='Compare scaling the entire adapter with scaling only rival measurements'
 lane='offline'
@@ -3238,3 +3358,81 @@ id='contact-direction-control'
 result='mixed'
 page='contact-direction-control'
 finding='Left avoided all three clean losses under Right but lost five other clean starts. It retained 43/48 and converted 1/3. Live plus Right already covered every start in hindsight; no online selector was tested.'
+
+[[evidence]]
+id='rival-residual-scale'
+result='negative'
+page='rival-residual-scale'
+finding='No acceleration changes on 13 approaches (184 paired offsets) for either mode at 1x through 8x. On normal inputs at 8x, other commands changed on 137 offsets for the whole adapter and 48 for measurements alone. Test the value of coasting before training a response.'
+
+[[evidence]]
+id='rival-coast-control'
+result='negative'
+page='rival-coast-control'
+finding='Coasting changed focal contact incidence from 8/13 to 5/13 under Lift and 1/13 to 2/13 under Normal. Five-kart Lift incidence was unchanged. Mean progress fell by 4.59 m and 5.39 m respectively. No rescues or interruptions.'
+
+[[evidence]]
+id='rival-coast-horizon'
+result='negative'
+page='rival-coast-horizon'
+finding='All 52 prefixes matched. All three early Lift avoidances became focal contacts by step 65. At step 96 Lift incidence tied 9/13, Normal changed 3/13 to 4/13, and mean deficits grew to 10.58 and 12.53 m respectively.'
+
+[[evidence]]
+id='rival-contact-pairs'
+result='pass'
+page='rival-contact-pairs'
+finding='All 52 records and counters matched. The three delayed first impacts involved the same selected rival once, the same third kart once and a changed partner once. Eight-kart slot 1 accounted for 42 of 60 Lift Coast ticks in four bouts. Only the telemetry gate passed.'
+
+[[evidence]]
+id='rival-single-coast'
+result='negative'
+page='rival-single-coast'
+finding='One neutral decision left Lift target contact at 8/13 (two new and two avoided), added two Lift third-kart contacts, raised Normal incidence from 3/13 to 6/13 and lost mean progress in every grid. Excluding eight-kart slot 1 reversed the One versus Four Lift tick comparison without changing the gate failure.'
+
+[[evidence]]
+id='rival-coast-feedback'
+result='negative'
+page='rival-coast-feedback'
+finding='Replaying focal Zero commands at 2–8 after One introduced no new contact-positive approaches versus One. At 96 Normal lost 2.79 m and Lift gained 0.32 m, becoming a 0.71 m loss without eight-kart slot 1. Keep the original driver.'
+
+[[evidence]]
+id='rival-feedback-heads'
+result='negative'
+page='rival-feedback-heads'
+finding='Steering alone lost 7.61 m Normal and 3.66 m Lift against One at 96. The other four heads lost 4.60 and 2.51 m. Neither partial replay passed with or without eight-kart slot 1. End replay tuning on the 13 approaches.'
+
+[[evidence]]
+id='rival-fresh-approaches'
+result='pass'
+page='rival-fresh-approaches'
+finding='Coverage only: 36 starts yielded 17 edited and slower pairs and 3/7/6 usable approaches at 3/5/8 karts. No early command changed. One five-kart approach diverged after the lift, starting at offset 46. Target contacts rose from 1 to 4 across all 17 pairs.'
+
+[[evidence]]
+id='rival-late-attribution'
+result='pass'
+page='rival-late-attribution'
+finding='Across 16 approaches, only Exceed at offset 46 on wkc_R04 five-kart Eight slot 4 followed the target-only swap at both anchors. Ego and non-target inputs matched there and all null controls removed the divergence. No direct acceleration switch or driving benefit was established.'
+
+[[evidence]]
+id='rival-exceed-fork'
+result='pass'
+page='rival-exceed-fork'
+finding='Reversing only Exceed at 46 switched acceleration at 49 both ways. Only prev_exceed differed at 47; swapping it reproduced the opposite logits. Exceed on gained 2.873 m over 96 decisions from the edit. No focal contacts or rescues. One selected case.'
+
+[[evidence]]
+id='rival-swap-replication'
+result='negative'
+page='rival-swap-replication'
+finding='Eight 143 produced nine edited and slower pairs from 18 screens, using 27 resets. All five heads changed scores on seven usable approaches but none changed winner. Coverage was 2/4/1 by size, short of the two-start requirement at eight karts.'
+
+[[evidence]]
+id='rival-eight-coverage'
+result='mixed'
+page='rival-eight-coverage'
+finding='Independent R110 met the two-event coverage threshold with four usable Eight 141 approaches, all on china_R07. No Exceed or other winner flipped. Only one window reached offset 46. The sole wkc_R04 pair had contact at offset zero. R109 remains unchanged.'
+
+[[evidence]]
+id='rival-exceed-echo'
+result='pass'
+page='rival-exceed-echo'
+finding='Only in the known R108 case, drift at 47 and acceleration at 49 followed the policy-read prev_exceed bit across both rival backgrounds and both executed values. Holding that input fixed, all five measured vehicle trajectories matched. No new approaches sampled.'
