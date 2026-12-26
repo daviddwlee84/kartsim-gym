@@ -214,6 +214,7 @@ nav = [
       { "Students on 59 directions" = "research/student-development-coverage.md" },
       { "Coverage across nine drivers" = "research/coverage-complement.md" },
       { "Forward and reverse finishes by seed" = "research/paired-direction.md" },
+      { "Steering near the first stall on reverse China R03" = "research/r03-steering.md" },
       { "Choosing a third teacher" = "research/third-teacher-value.md" },
       { "Converting assisted finishes" = "research/assisted-conversion.md" },
       { "Testing the intervention timing" = "research/assisted-timing.md" },
