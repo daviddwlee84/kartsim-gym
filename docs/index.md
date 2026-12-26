@@ -4,6 +4,8 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Which roads had finishes both ways?** [Matching R69 records by family and seed label](research/paired-direction.md) gave 12 of 63 pairs under both strict and ordinary finish counts. The only finish with a recorded rescue was Sixteen 152 on `china_R01` forward. That label did not finish in reverse. Seven of 14 directions had no finishes. Only two of seven previously exposed roads had finishes both ways: `china_R02` and `village_I02`.
+
 - **How long was the drift key held?** In [one late stall](research/drift-key-holds.md), the key was up at command 3879, then held for 163 decisions (3880–4042). Reconstructed progress increased by 0.028 m during the final 151 decisions (3892–4042). None of the 63 runs on the other 21 starts reached the post hoc threshold of 151 consecutive presses. Key presses alone cannot establish physical drifting. Releasing the key remains untested.
 
 - **Does an early lead last?** In the [first-contact reconstruction](research/contact-window-order.md), Left and Right had the same strict finish status on 18 of 22 starts. Of the four remaining starts across three road groups, one reversed the early ranking. Including both comparisons with Live gives only five distinct starts across four groups with any finish difference. These historical counts cannot estimate prediction accuracy.
