@@ -1088,6 +1088,71 @@ support-audit *ARGS:
 solo-boost *ARGS:
     uv run --extra torch python scripts/solo_boost.py {{ARGS}}
 
+# Freeze or run the single-case R111 execution x observation test.
+[positional-arguments]
+rival-exceed-echo *ARGS:
+    uv run --extra torch python scripts/rival_exceed_echo.py "$@"
+
+# Freeze the independent Eight 141 panel, then require its digest before driving.
+[positional-arguments]
+rival-eight-coverage *ARGS:
+    uv run --extra torch python scripts/rival_eight_coverage.py "$@"
+
+# New opponent, at most 36 simulator resets including Lift continuations.
+[positional-arguments]
+rival-swap-replication *ARGS:
+    uv run --extra torch python scripts/rival_swap_replication.py "$@"
+
+# Fork only the first target-dependent Exceed decision and resume control.
+[positional-arguments]
+rival-exceed-fork *ARGS:
+    uv run --extra torch python scripts/rival_exceed_fork.py "$@"
+
+# Swap only the selected rival's row on R106 histories.
+[positional-arguments]
+rival-late-attribution *ARGS:
+    uv run --extra torch python scripts/rival_late_attribution.py "$@"
+
+# Screen the fixed R106 development grid and pair the first approaches.
+[positional-arguments]
+rival-fresh-approaches *ARGS:
+    uv run --extra torch python scripts/rival_fresh_approaches.py "$@"
+
+# Cross steering and non-steering replay on the frozen R104 approaches.
+[positional-arguments]
+rival-feedback-heads *ARGS:
+    uv run --extra torch python scripts/rival_feedback_heads.py "$@"
+
+# Isolate the first seven post-pulse decisions on the frozen R103 panel.
+[positional-arguments]
+rival-coast-feedback *ARGS:
+    uv run --extra torch python scripts/rival_coast_feedback.py "$@"
+
+# Compare one neutral decision with the verified zero- and four-step archives.
+[positional-arguments]
+rival-single-coast *ARGS:
+    uv run --extra torch python scripts/rival_single_coast.py "$@"
+
+# Audit tick-level pair contacts in the frozen R101 branches.
+[positional-arguments]
+rival-contact-pairs *ARGS:
+    uv run --extra torch python scripts/rival_contact_pairs.py "$@"
+
+# Verify the R100 windows before continuing to 96 decisions.
+[positional-arguments]
+rival-coast-horizon *ARGS:
+    uv run --extra torch python scripts/rival_coast_horizon.py "$@"
+
+# Cross the R93 rival lift with four decisions of focal coasting.
+[positional-arguments]
+rival-coast-control *ARGS:
+    uv run --extra torch python scripts/rival_coast_control.py "$@"
+
+# Re-rank frozen R96/R97 pre-impact scores without a simulator or torch.
+[positional-arguments]
+rival-residual-scale *ARGS:
+    uv run python scripts/rival_residual_scale.py "$@"
+
 # Decompose the factual top-two action gap into solo and residual terms.
 rival-margin-source *ARGS:
     uv run --extra torch python scripts/rival_margin_source.py {{ARGS}}
