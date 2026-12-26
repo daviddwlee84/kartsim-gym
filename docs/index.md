@@ -4,6 +4,8 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **How long was the drift key held?** In [one late stall](research/drift-key-holds.md), the key was up at command 3879, then held for 163 decisions (3880–4042). Reconstructed progress increased by 0.028 m during the final 151 decisions (3892–4042). None of the 63 runs on the other 21 starts reached the post hoc threshold of 151 consecutive presses. Key presses alone cannot establish physical drifting. Releasing the key remains untested.
+
 - **Does an early lead last?** In the [first-contact reconstruction](research/contact-window-order.md), Left and Right had the same strict finish status on 18 of 22 starts. Of the four remaining starts across three road groups, one reversed the early ranking. Including both comparisons with Live gives only five distinct starts across four groups with any finish difference. These historical counts cannot estimate prediction accuracy.
 
 - **First wall contact:** the [steering selector](research/contact-direction-transfer.md) retained 46/48 clean finishes and converted 1/3 failures on the historical development panel. Independent offline scoring confirmed 47/51 strict finishes. Both losses came from the same road group. Keep Live as the default.
