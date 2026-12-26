@@ -4,6 +4,8 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Does an early lead last?** In the [first-contact reconstruction](research/contact-window-order.md), Left and Right had the same strict finish status on 18 of 22 starts. Of the four remaining starts across three road groups, one reversed the early ranking. Including both comparisons with Live gives only five distinct starts across four groups with any finish difference. These historical counts cannot estimate prediction accuracy.
+
 - **First wall contact:** the [steering selector](research/contact-direction-transfer.md) retained 46/48 clean finishes and converted 1/3 failures on the historical development panel. Independent offline scoring confirmed 47/51 strict finishes. Both losses came from the same road group. Keep Live as the default.
 
 - **Can a flying start replace a replayed prefix?** [Single-kart comparison](research/prefix-replay.md): five pairings on `forest_R02` matched route, speed and nitro inventory, but none matched the boost gauge within 0.10. The first PPO update was reproducible in a separate capture; learning gains remain unproven.
