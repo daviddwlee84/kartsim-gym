@@ -4,6 +4,8 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Can a flying start replace a replayed prefix?** [Single-kart comparison](research/prefix-replay.md): five pairings on `forest_R02` matched route, speed and nitro inventory, but none matched the boost gauge within 0.10. The first PPO update was reproducible in a separate capture; learning gains remain unproven.
+
 - **R112: independent checks passed; mechanism evidence remains insufficient.** [Locked Exceed gaps](research/rival-locked-lift.md) yielded 14 triggers, 13 slower targets and seven starts with a common window. The sole near case (0/1 flips) also contributed to the far comparison (0/7, two more unexposed).
 
 - **Execution or observation?** [Crossing Exceed with its recorded input](research/rival-exceed-echo.md) made drift and acceleration follow the observation in the single R108 case. With that observation fixed, the measured vehicle trajectories matched for both executed values.

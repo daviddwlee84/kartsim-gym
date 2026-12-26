@@ -35,6 +35,7 @@ nav = [
   { "Experiments" = [
       { "Difficulty and grouped evaluation" = "research/difficulty.md" },
       { "Training time and simulation" = "research/training-clock.md" },
+      { "Prefix replay and flying starts" = "research/prefix-replay.md" },
       { "Stock-kart input search" = "research/tape-tree.md" },
       { "First visits by difficulty" = "research/first-visits.md" },
       { "Feedback after contact" = "research/contact-response.md" },
