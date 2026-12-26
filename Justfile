@@ -1093,6 +1093,16 @@ solo-boost *ARGS:
 rival-exceed-echo *ARGS:
     uv run --extra torch python scripts/rival_exceed_echo.py "$@"
 
+# R112 stage two: one exclusive batch after independent custody.
+[positional-arguments]
+rival-locked-lift *ARGS:
+    uv run --extra torch python -B scripts/rival_locked_lift.py "$@"
+
+# R112 stage one only: register the Normal panel or run against its digest.
+[positional-arguments]
+rival-normal-lock *ARGS:
+    uv run --extra torch python scripts/rival_normal_lock.py "$@"
+
 # Freeze the independent Eight 141 panel, then require its digest before driving.
 [positional-arguments]
 rival-eight-coverage *ARGS:

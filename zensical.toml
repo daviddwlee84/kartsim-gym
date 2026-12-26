@@ -148,6 +148,7 @@ nav = [
       { "Target swaps with a new opponent" = "research/rival-swap-replication.md" },
       { "Independent eight-kart screen" = "research/rival-eight-coverage.md" },
       { "Execution and observation of Exceed" = "research/rival-exceed-echo.md" },
+      { "Locked Exceed gaps" = "research/rival-locked-lift.md" },
       { "Vehicle memory" = "research/vehicle-memory.md" },
       { "Central team critic" = "research/team-mappo.md" },
       { "Watch a local eight-car race" = "research/pack-replay.md" },
