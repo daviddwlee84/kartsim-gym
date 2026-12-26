@@ -4,6 +4,8 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Does releasing every key simply delay the start?** On one previously exposed `village_R02` start, Student 281 gained 0.760 m in [eight decisions after handoff](research/start-handoff.md) versus 1.846 m in the later baseline's first eight decisions. The observations still differed after aligning the starts. The comparison cannot isolate the effect of starting boost.
+
 - **Can neutral steering warn of a stall?** [Two comparisons of R85 runs](research/r85-neutral-ranking.md) used different controls. Time alone won every within-run pair and tied every same-time pair. At matched times, neutral steering gave five wins, five ties and four losses across 14 pairs. Two reused control windows accounted for four wins. The scores cannot establish an improvement in warning performance.
 
 - **Reverse China R03:** Three Students' [first stalls](research/r03-steering.md) spanned 0.435 m of recorded progress. All three left steering neutral at 24/32 offsets before the stall and 31/32 during confirmation. Only the latter exceeded the earlier range of 0–28 per 32 decisions. Identifying the stall required the next 1.024 seconds of progress, so this comparison gives no advance warning.
