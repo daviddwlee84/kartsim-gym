@@ -3452,3 +3452,9 @@ id='rival-normal-lock'
 result='mixed'
 page='rival-locked-lift'
 finding='R112 independent pairing, lock and scoring checks passed. Of 18 starts, 14 triggered, 13 slowed and seven had a common window. Near 0/1 and far 0/7 share the sole near start; two additional far locks were unexposed. Insufficient near coverage for mechanism replication.'
+
+[[evidence]]
+id='contact-direction-transfer'
+result='negative'
+page='contact-direction-transfer'
+finding='On the historical development panel the locked selector retained 46/48 and converted 1/3, finishing 47/51 strictly. Independent offline scoring matched all 51 rows. Both losses were on the same road group. Neither requirement was met. Keep Live and retire this selector.'
