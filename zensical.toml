@@ -225,6 +225,7 @@ nav = [
       { "Waiting for two wall flags" = "research/steering-abstention.md" },
       { "First-contact clearance" = "research/first-contact-abstention.md" },
       { "Left, Right or Live at contact" = "research/contact-direction-control.md" },
+      { "Steering transfer across road groups" = "research/contact-direction-transfer.md" },
       { "Shared terminal clusters" = "research/shared-dnf-clusters.md" },
       { "Ice reverse first stalls" = "research/ice-stall-trace.md" },
       { "Ice reverse section 3" = "research/ice-section-stall.md" },
