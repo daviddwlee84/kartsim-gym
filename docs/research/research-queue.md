@@ -18,6 +18,7 @@ Scores are planning estimates, **not** expected finish rates. Dependencies take 
 
 ## Reviewed evidence
 
+- [rival-normal-lock](rival-locked-lift.md) (mixed): R112 independent pairing, lock and scoring checks passed. Of 18 starts, 14 triggered, 13 slowed and seven had a common window. Near 0/1 and far 0/7 share the sole near start; two additional far locks were unexposed. Insufficient near coverage for mechanism replication.
 - [rival-exceed-echo](rival-exceed-echo.md) (pass): Only in the known R108 case, drift at 47 and acceleration at 49 followed the policy-read prev_exceed bit across both rival backgrounds and both executed values. Holding that input fixed, all five measured vehicle trajectories matched. No new approaches sampled.
 - [rival-eight-coverage](rival-eight-coverage.md) (mixed): Independent R110 met the two-event coverage threshold with four usable Eight 141 approaches, all on china_R07. No Exceed or other winner flipped. Only one window reached offset 46. The sole wkc_R04 pair had contact at offset zero. R109 remains unchanged.
 - [rival-swap-replication](rival-swap-replication.md) (negative): Eight 143 produced nine edited and slower pairs from 18 screens, using 27 resets. All five heads changed scores on seven usable approaches but none changed winner. Coverage was 2/4/1 by size, short of the two-start requirement at eight karts.

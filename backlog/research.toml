@@ -1438,6 +1438,16 @@ learning=5
 cost=3
 gate='Freeze training-only matched histories and rival speed changes before scoring. Compare peer-visible and masked responses to the same change with unchanged controls; report spacing, progress, contact and interruptions without inferring intent.'
 
+[ideas.rival-normal-lock]
+title='Independently audit the completed R112 Lift batch against the registered Normal lock'
+lane='local'
+after=['rival-exceed-echo']
+impact=5
+feasibility=5
+learning=5
+cost=2
+gate='Review the archived evidence only. Verify all 14 Lift pairs against the 18 registered Normal records, including seats, proposals, contact censoring and swaps. Preserve the v1 denominators and thresholds. No further resets.'
+
 [ideas.rival-eight-coverage]
 title='Screen unused eight-kart slots with a separate frozen opponent'
 lane='local'
@@ -3436,3 +3446,9 @@ id='rival-exceed-echo'
 result='pass'
 page='rival-exceed-echo'
 finding='Only in the known R108 case, drift at 47 and acceleration at 49 followed the policy-read prev_exceed bit across both rival backgrounds and both executed values. Holding that input fixed, all five measured vehicle trajectories matched. No new approaches sampled.'
+
+[[evidence]]
+id='rival-normal-lock'
+result='mixed'
+page='rival-locked-lift'
+finding='R112 independent pairing, lock and scoring checks passed. Of 18 starts, 14 triggered, 13 slowed and seven had a common window. Near 0/1 and far 0/7 share the sole near start; two additional far locks were unexposed. Insufficient near coverage for mechanism replication.'

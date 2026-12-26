@@ -4,6 +4,8 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **R112: independent checks passed; mechanism evidence remains insufficient.** [Locked Exceed gaps](research/rival-locked-lift.md) yielded 14 triggers, 13 slower targets and seven starts with a common window. The sole near case (0/1 flips) also contributed to the far comparison (0/7, two more unexposed).
+
 - **Execution or observation?** [Crossing Exceed with its recorded input](research/rival-exceed-echo.md) made drift and acceleration follow the observation in the single R108 case. With that observation fixed, the measured vehicle trajectories matched for both executed values.
 
 - **Independent eight-kart screen:** [Eight 141](research/rival-eight-coverage.md) yielded four usable approaches, all on `china_R07`. Exceed flipped on 0/4. Only one window reached offset 46; R109 remains below its own coverage threshold.
