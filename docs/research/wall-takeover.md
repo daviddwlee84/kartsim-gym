@@ -124,3 +124,15 @@ We cannot tell whether the kart responded before contact within that step.
 In both runs the first right input lasted one step; the next packet echoed
 left. These echoes cannot reveal the steering angle, what PPO proposed or
 whether an earlier correction would have helped.
+
+In both runs the warning conditions initially held for just one packet.
+Counting from the first warning up to but excluding the first wall flag,
+we found five matches on `village_R01_rvs` (5/29 packets): right at steps
+165 and 181, then left at 189–191. Seven packets failed to match between
+181 and 189, so the two directions never appeared in adjacent packets. On
+`village_R12` only step 120 matched (1/3 packets), pointing right.
+
+These directions describe what the rule would suggest. The input echoes
+record the steering commands actually applied. Only the first match could
+trigger a warning. This non-blind review of two existing runs cannot establish
+whether acting on a warning would prevent wall contact.
