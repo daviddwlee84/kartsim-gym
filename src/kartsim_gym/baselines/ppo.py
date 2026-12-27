@@ -36,6 +36,7 @@ from torch import nn
 from kartsim_gym import KartSimVectorEnv, actions, runtime, tracking
 from kartsim_gym import manifest as run_manifest
 from kartsim_gym.baselines.args import PpoArgs as Args
+from kartsim_gym.baselines.sparse_diag import Diagnostics, Sparse, supported
 from kartsim_gym.baselines.start_stats import Counts, StartStats
 from kartsim_gym.config import preset
 from kartsim_gym.evaluate import EVAL_SEED, Race, cpu_count, race, save_actions
@@ -183,7 +184,9 @@ def _training_rewards(transform: RewardTransform, reward, terminated, truncated,
     return result
 
 
-def _rollout_reward(policy, args, state, returns_acc, reward, terminated, truncated, info):
+def _rollout_reward(
+    policy, args, state, returns_acc, reward, terminated, truncated, info, *, diag=None
+):
     B = len(reward)
     done = terminated | truncated
     returns_acc = returns_acc * args.gamma + reward
@@ -191,6 +194,8 @@ def _rollout_reward(policy, args, state, returns_acc, reward, terminated, trunca
     state["ret_var"] = (state["ret_var"] * state["ret_count"] + returns_acc.var() * B) / total
     state["ret_count"] = total
     scaled = torch.from_numpy(reward / (state["ret_var"] ** 0.5 + 1e-8)).float()
+    if diag is not None:
+        diag.capture(scaled)
     if truncated.any():  # the race would have gone on: bootstrap from its last state
         cut = np.nonzero(truncated)[0]
         final = torch.from_numpy(info["final_obs"][cut])
@@ -198,7 +203,7 @@ def _rollout_reward(policy, args, state, returns_acc, reward, terminated, trunca
     return scaled, done, returns_acc
 
 
-def _rollout_targets(policy, args, obs, rew_buf, done_buf, val_buf):
+def _rollout_targets(policy, args, obs, rew_buf, done_buf, val_buf, *, diag=None):
     T, B = rew_buf.shape
     with torch.no_grad():
         last_value = policy.value(obs)
@@ -211,6 +216,8 @@ def _rollout_targets(policy, args, obs, rew_buf, done_buf, val_buf):
         gae = delta + args.gamma * args.lam * alive * gae
         adv[t] = gae
     ret = adv + val_buf
+    if diag is not None:
+        diag.finish(args, rew_buf, done_buf, val_buf, last_value, adv, ret)
     return adv, ret
 
 
@@ -367,7 +374,10 @@ def _train(
     adamw_decay: float | None = None,
     actor_penalty: Callable[[Policy], torch.Tensor] | None = None,
     start_stats: list[dict[str, Counts]] | None = None,
+    sparse_stats: Diagnostics | None = None,
 ) -> dict[str, Any]:
+    if sparse_stats is not None and not supported(torch.empty(0)):
+        raise ValueError("sparse diagnostics require CPU float32")
     run_started = time.time()
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
@@ -518,221 +528,272 @@ def _train(
             engine=args.engine,
             workspace=ws,  # type: ignore[arg-type]
         )
-        obs_np, _ = env.reset(seed=args.seed * 1000 + index)
-        B, T, D = env.num_envs, args.rollout, obs_np.shape[1]
-        seeds["stage_resets"].append(args.seed * 1000 + index)
-        record["envs"] += [
-            run_manifest.describe_vector_env(env, stage.preset),
-            run_manifest.eval_env_record(
-                ws,
-                args.track,
-                eval_config,
-                f"eval:{stage.preset}",
-                engine_requested=args.engine,
-                engine=args.engine,
-            ),
-        ]
-        record["seeds"] = seeds
-        run_manifest.write(manifest_path, record)
-        if len(seeds["stage_resets"]) == 1:
-            static = run_manifest.provenance(record)
-            tracker.log_params({"run": {k: v for k, v in static.items() if k != "presets"}})
-        print(
-            f"stage {stage.preset}: tracks={tracks} envs={B} ({workers}x{args.envs_per_worker}) "
-            f"engines={env.engines} lapLength={env.lap_length:.0f} m laps={env.laps}",
-            flush=True,
-        )
-        obs = torch.from_numpy(obs_np)
-        if not warmed:  # standing starts alone make a useless normaliser: drive a little first
-            if transfer_controls:
-                # Policy loading and random initialisation can consume different draws.
-                torch.manual_seed(args.seed)
-            warm = [obs]
-            warm_accel = 2 if config.reverse_start else 1
-            for _ in range(150):
-                a = torch.stack([torch.randint(0, h, (B,)) for h in HEADS], -1)
-                a[:, 1] = torch.where(torch.rand(B) < 0.8, warm_accel, a[:, 1])
-                obs = torch.from_numpy(env.step(a.numpy())[0])
-                warm.append(obs)
-            if args.init is None:
-                policy.update_norm(torch.cat(warm))
-            throughput.add(len(warm) - 1, B, config.repeat)
-            obs_np = env.reset()[0]
+        try:
+            obs_np, _ = env.reset(seed=args.seed * 1000 + index)
+            B, T, D = env.num_envs, args.rollout, obs_np.shape[1]
+            seeds["stage_resets"].append(args.seed * 1000 + index)
+            record["envs"] += [
+                run_manifest.describe_vector_env(env, stage.preset),
+                run_manifest.eval_env_record(
+                    ws,
+                    args.track,
+                    eval_config,
+                    f"eval:{stage.preset}",
+                    engine_requested=args.engine,
+                    engine=args.engine,
+                ),
+            ]
+            record["seeds"] = seeds
+            run_manifest.write(manifest_path, record)
+            if len(seeds["stage_resets"]) == 1:
+                static = run_manifest.provenance(record)
+                tracker.log_params({"run": {k: v for k, v in static.items() if k != "presets"}})
+            print(
+                f"stage {stage.preset}: tracks={tracks} envs={B} ({workers}x{args.envs_per_worker}) "
+                f"engines={env.engines} lapLength={env.lap_length:.0f} m laps={env.laps}",
+                flush=True,
+            )
             obs = torch.from_numpy(obs_np)
-            warmed = True
-        starts = None
-        if start_stats is not None:
-            try:
+            if not warmed:  # standing starts alone make a useless normaliser: drive a little first
+                if transfer_controls:
+                    # Policy loading and random initialisation can consume different draws.
+                    torch.manual_seed(args.seed)
+                warm = [obs]
+                warm_accel = 2 if config.reverse_start else 1
+                for _ in range(150):
+                    a = torch.stack([torch.randint(0, h, (B,)) for h in HEADS], -1)
+                    a[:, 1] = torch.where(torch.rand(B) < 0.8, warm_accel, a[:, 1])
+                    obs = torch.from_numpy(env.step(a.numpy())[0])
+                    warm.append(obs)
+                if args.init is None:
+                    policy.update_norm(torch.cat(warm))
+                throughput.add(len(warm) - 1, B, config.repeat)
+                obs_np = env.reset()[0]
+                obs = torch.from_numpy(obs_np)
+                warmed = True
+            starts = None
+            if start_stats is not None or (
+                sparse_stats is not None and sparse_stats.overflow_at is None
+            ):
                 starts = StartStats(B, obs_np)
-            except BaseException:
-                env.close()
-                raise
-        if sticky is not None:
-            sticky.previous = None  # Brand new workers, even when the PPO weights carry over.
-        if delayed is not None:
-            delayed.reset(B)
-        actuator = delayed if delayed is not None else sticky
-        returns_acc = np.zeros(B, dtype=np.float64)
-        while budget_used() < stage_end:
-            round_start = time.time()
-            obs_buf = torch.empty(T, B, D)
-            act_buf = torch.empty(T, B, len(HEADS), dtype=torch.long)
-            logp_buf, rew_buf, done_buf, val_buf = (torch.empty(T, B) for _ in range(4))
-            ep_progress, finished = [], 0
-            for t in range(T):
-                action, logp, value = policy.act(obs)
-                obs_buf[t], act_buf[t], logp_buf[t], val_buf[t] = obs, action, logp, value
-                proposed = action.numpy()
-                result = env.step(proposed) if actuator is None else actuator.step(env, proposed)
-                next_obs, reward, terminated, truncated, info = result
-                if starts is not None:
-                    try:
+            if sticky is not None:
+                sticky.previous = None  # Brand new workers, even when the PPO weights carry over.
+            if delayed is not None:
+                delayed.reset(B)
+            actuator = delayed if delayed is not None else sticky
+            returns_acc = np.zeros(B, dtype=np.float64)
+            while budget_used() < stage_end:
+                diag = None
+                if sparse_stats is not None and sparse_stats.overflow_at is None:
+                    diag = Sparse(sparse_stats, state["rounds"] + 1)
+                elif start_stats is None:
+                    starts = None
+                round_start = time.time()
+                obs_buf = torch.empty(T, B, D)
+                act_buf = torch.empty(T, B, len(HEADS), dtype=torch.long)
+                logp_buf, rew_buf, done_buf, val_buf = (torch.empty(T, B) for _ in range(4))
+                ep_progress, finished = [], 0
+                for t in range(T):
+                    action, logp, value = policy.act(obs)
+                    obs_buf[t], act_buf[t], logp_buf[t], val_buf[t] = obs, action, logp, value
+                    proposed = action.numpy()
+                    result = (
+                        env.step(proposed) if actuator is None else actuator.step(env, proposed)
+                    )
+                    next_obs, reward, terminated, truncated, info = result
+                    if starts is not None:
+                        if diag is not None:
+                            diag.select(t, starts._labels, truncated)
                         starts.step(terminated, truncated, next_obs)
-                    except BaseException:
-                        env.close()
-                        raise
-                if reward_transform is not None:
-                    try:
+                    if reward_transform is not None:
                         reward = _training_rewards(
                             reward_transform, reward, terminated, truncated, info, next_obs
                         )
+                    if diag is None:
+                        scaled, done, returns_acc = _rollout_reward(
+                            policy, args, state, returns_acc, reward, terminated, truncated, info
+                        )
+                    else:
+                        scaled, done, returns_acc = _rollout_reward(
+                            policy,
+                            args,
+                            state,
+                            returns_acc,
+                            reward,
+                            terminated,
+                            truncated,
+                            info,
+                            diag=diag,
+                        )
+                    if done.any():
+                        returns_acc[done] = 0
+                        episode = info["episode"]
+                        ep_progress += list(episode["progress"][done])
+                        finished += int(episode["finished"].sum())
+                    rew_buf[t] = scaled
+                    done_buf[t] = torch.from_numpy(done.astype(np.float32))
+                    obs = torch.from_numpy(next_obs)
+                sim_time = time.time() - round_start
+                if diag is None:
+                    adv, ret = _rollout_targets(policy, args, obs, rew_buf, done_buf, val_buf)
+                else:
+                    # Only a successful target call commits a record, even if publish
+                    # raises after appending or invalidating a full series.
+                    sink = diag.sink
+                    size = len(sink.records)
+                    full = sink.records.copy() if size >= sink.round_limit else None
+                    try:
+                        adv, ret = _rollout_targets(
+                            policy, args, obs, rew_buf, done_buf, val_buf, diag=diag
+                        )
                     except BaseException:
-                        env.close()
+                        if full is not None:
+                            sink.records[:] = full
+                            sink.overflow_at = None
+                        else:
+                            del sink.records[size:]
                         raise
-                scaled, done, returns_acc = _rollout_reward(
-                    policy, args, state, returns_acc, reward, terminated, truncated, info
+                    finally:
+                        full = None
+                flat_obs, flat_act = obs_buf.reshape(T * B, D), act_buf.reshape(T * B, len(HEADS))
+                flat_logp, flat_adv, flat_ret = (
+                    logp_buf.reshape(-1),
+                    adv.reshape(-1),
+                    ret.reshape(-1),
                 )
-                if done.any():
-                    returns_acc[done] = 0
-                    episode = info["episode"]
-                    ep_progress += list(episode["progress"][done])
-                    finished += int(episode["finished"].sum())
-                rew_buf[t] = scaled
-                done_buf[t] = torch.from_numpy(done.astype(np.float32))
-                obs = torch.from_numpy(next_obs)
-            sim_time = time.time() - round_start
-            adv, ret = _rollout_targets(policy, args, obs, rew_buf, done_buf, val_buf)
-            flat_obs, flat_act = obs_buf.reshape(T * B, D), act_buf.reshape(T * B, len(HEADS))
-            flat_logp, flat_adv, flat_ret = logp_buf.reshape(-1), adv.reshape(-1), ret.reshape(-1)
-            kls, v_losses, entropies = [], [], []
-            stop = False
-            for _ in range(args.epochs):
-                for idx in torch.randperm(T * B).split(args.minibatch):
-                    new_logp, ent, value = policy.evaluate(flat_obs[idx], flat_act[idx])
-                    a = flat_adv[idx]
-                    a = (a - a.mean()) / (a.std() + 1e-8)
-                    ratio = (new_logp - flat_logp[idx]).exp()
-                    pi_loss = -torch.min(
-                        ratio * a, ratio.clamp(1 - args.clip, 1 + args.clip) * a
-                    ).mean()
-                    v_loss = 0.5 * (value - flat_ret[idx]).pow(2).mean()
-                    loss = pi_loss + 0.5 * v_loss - entropy_coef * ent.mean()
-                    if actor_penalty is not None:
-                        penalty = actor_penalty(policy)
-                        if penalty.ndim or not torch.isfinite(penalty):
-                            raise ValueError("actor penalty must be a finite scalar")
-                        loss = loss + penalty
-                    optim.zero_grad()
-                    loss.backward()
-                    nn.utils.clip_grad_norm_(policy.parameters(), 0.5)
-                    optim.step()
-                    with torch.no_grad():
-                        log_ratio = (
-                            policy.evaluate(flat_obs[idx], flat_act[idx])[0] - flat_logp[idx]
-                        )
-                        kl = (log_ratio.exp() - 1 - log_ratio).mean().item()
-                    kls.append(kl)
-                    v_losses.append(v_loss.item())
-                    entropies.append(ent.mean().item())
-                    if args.max_kl and kl > args.max_kl:
-                        stop = True
+                kls, v_losses, entropies = [], [], []
+                stop = False
+                for _ in range(args.epochs):
+                    for idx in torch.randperm(T * B).split(args.minibatch):
+                        new_logp, ent, value = policy.evaluate(flat_obs[idx], flat_act[idx])
+                        a = flat_adv[idx]
+                        a = (a - a.mean()) / (a.std() + 1e-8)
+                        ratio = (new_logp - flat_logp[idx]).exp()
+                        pi_loss = -torch.min(
+                            ratio * a, ratio.clamp(1 - args.clip, 1 + args.clip) * a
+                        ).mean()
+                        v_loss = 0.5 * (value - flat_ret[idx]).pow(2).mean()
+                        loss = pi_loss + 0.5 * v_loss - entropy_coef * ent.mean()
+                        if actor_penalty is not None:
+                            penalty = actor_penalty(policy)
+                            if penalty.ndim or not torch.isfinite(penalty):
+                                raise ValueError("actor penalty must be a finite scalar")
+                            loss = loss + penalty
+                        optim.zero_grad()
+                        loss.backward()
+                        nn.utils.clip_grad_norm_(policy.parameters(), 0.5)
+                        optim.step()
+                        with torch.no_grad():
+                            log_ratio = (
+                                policy.evaluate(flat_obs[idx], flat_act[idx])[0] - flat_logp[idx]
+                            )
+                            kl = (log_ratio.exp() - 1 - log_ratio).mean().item()
+                        kls.append(kl)
+                        v_losses.append(v_loss.item())
+                        entropies.append(ent.mean().item())
+                        if args.max_kl and kl > args.max_kl:
+                            stop = True
+                            break
+                    if stop:
                         break
-                if stop:
-                    break
-            policy.update_norm(flat_obs)
-            state["steps"] += T * B
-            throughput.add(T, B, config.repeat)
-            state["rounds"] += 1
-            race_row: list[Any] = ["", "", ""]
-            snapshot = transfer_controls and state["rounds"] % 8 == 0
-            if snapshot:
-                save(out / f"round-{state['rounds']:04d}.pt")
-            if snapshot or state["rounds"] % args.eval_every == 0 or budget_used() >= stage_end:
-                numpy_state = np.random.get_state() if transfer_controls else None
-                try:
-                    with torch.random.fork_rng(devices=[], enabled=transfer_controls):
-                        last_race = race(
-                            policy.as_policy(True), ws, args.track, eval_config, engine=args.engine
-                        )
-                finally:
-                    if numpy_state is not None:
-                        np.random.set_state(numpy_state)
-                eval_throughput.add(last_race.decisions, 1, config.repeat)
-                eval_races += 1
-                race_row = [
-                    last_race.outcome,
-                    f"{last_race.seconds:.3f}" if last_race.seconds else "",
-                    f"{last_race.progress:.0f}",
-                ]
-                if last_race.seconds is not None and (
-                    state["best"] is None or last_race.seconds < state["best"]
-                ):
-                    state["best"] = last_race.seconds
-                    save(out / "best.pt", {"race_s": last_race.seconds, "stage": stage.preset})
-                    save_actions(
-                        last_race, out / "best_actions.json", track=args.track, config=eval_config
-                    )
-                save(out / "last.pt")
-            minutes = (time.time() - started) / 60
-            sps = T * B / max(1e-9, time.time() - round_start)
-            mean_progress = float(np.mean(ep_progress)) if ep_progress else math.nan
-            with csv_path.open("a", newline="") as handle:
-                csv.writer(handle).writerow(
-                    [
-                        state["rounds"],
-                        state["steps"],
-                        f"{minutes:.2f}",
-                        f"{sps:.0f}",
-                        stage.preset,
-                        len(ep_progress),
-                        f"{mean_progress:.1f}",
-                        finished,
-                        f"{np.mean(entropies):.3f}",
-                        f"{np.mean(kls):.4f}",
-                        f"{np.mean(v_losses):.4f}",
-                        *race_row,
-                        f"{state['best']:.3f}" if state["best"] else "",
+                policy.update_norm(flat_obs)
+                state["steps"] += T * B
+                throughput.add(T, B, config.repeat)
+                state["rounds"] += 1
+                race_row: list[Any] = ["", "", ""]
+                snapshot = transfer_controls and state["rounds"] % 8 == 0
+                if snapshot:
+                    save(out / f"round-{state['rounds']:04d}.pt")
+                if snapshot or state["rounds"] % args.eval_every == 0 or budget_used() >= stage_end:
+                    numpy_state = np.random.get_state() if transfer_controls else None
+                    try:
+                        with torch.random.fork_rng(devices=[], enabled=transfer_controls):
+                            last_race = race(
+                                policy.as_policy(True),
+                                ws,
+                                args.track,
+                                eval_config,
+                                engine=args.engine,
+                            )
+                    finally:
+                        if numpy_state is not None:
+                            np.random.set_state(numpy_state)
+                    eval_throughput.add(last_race.decisions, 1, config.repeat)
+                    eval_races += 1
+                    race_row = [
+                        last_race.outcome,
+                        f"{last_race.seconds:.3f}" if last_race.seconds else "",
+                        f"{last_race.progress:.0f}",
                     ]
+                    if last_race.seconds is not None and (
+                        state["best"] is None or last_race.seconds < state["best"]
+                    ):
+                        state["best"] = last_race.seconds
+                        save(out / "best.pt", {"race_s": last_race.seconds, "stage": stage.preset})
+                        save_actions(
+                            last_race,
+                            out / "best_actions.json",
+                            track=args.track,
+                            config=eval_config,
+                        )
+                    save(out / "last.pt")
+                minutes = (time.time() - started) / 60
+                sps = T * B / max(1e-9, time.time() - round_start)
+                mean_progress = float(np.mean(ep_progress)) if ep_progress else math.nan
+                with csv_path.open("a", newline="") as handle:
+                    csv.writer(handle).writerow(
+                        [
+                            state["rounds"],
+                            state["steps"],
+                            f"{minutes:.2f}",
+                            f"{sps:.0f}",
+                            stage.preset,
+                            len(ep_progress),
+                            f"{mean_progress:.1f}",
+                            finished,
+                            f"{np.mean(entropies):.3f}",
+                            f"{np.mean(kls):.4f}",
+                            f"{np.mean(v_losses):.4f}",
+                            *race_row,
+                            f"{state['best']:.3f}" if state["best"] else "",
+                        ]
+                    )
+                tracker.log_metrics(
+                    {
+                        "round": state["rounds"],
+                        "stage": index,
+                        "minutes": minutes,
+                        "sps": sps,
+                        "episodes": len(ep_progress),
+                        "mean_progress_m": mean_progress,
+                        "finished": finished,
+                        "entropy": np.mean(entropies),
+                        "kl": np.mean(kls),
+                        "value_loss": np.mean(v_losses),
+                        "race_s": race_row[1],
+                        "race_m": race_row[2],
+                        "best_s": state["best"],
+                    },
+                    step=state["steps"],
                 )
-            tracker.log_metrics(
-                {
-                    "round": state["rounds"],
-                    "stage": index,
-                    "minutes": minutes,
-                    "sps": sps,
-                    "episodes": len(ep_progress),
-                    "mean_progress_m": mean_progress,
-                    "finished": finished,
-                    "entropy": np.mean(entropies),
-                    "kl": np.mean(kls),
-                    "value_loss": np.mean(v_losses),
-                    "race_s": race_row[1],
-                    "race_m": race_row[2],
-                    "best_s": state["best"],
-                },
-                step=state["steps"],
-            )
-            if race_row[0]:
-                print(
-                    f"round {state['rounds']} {minutes:6.1f} min {state['steps']:>11,} decisions "
-                    f"{sps:6.0f}/s (sim {T * B / sim_time:.0f}/s) progress {mean_progress:6.0f} m "
-                    f"finished {finished:3d} race {race_row[0]} {race_row[1] or '-'} s "
-                    f"best {state['best'] or '-'}",
-                    flush=True,
-                )
-            if args.target_seconds and state["best"] and state["best"] <= args.target_seconds:
-                break
-        env.close()
+                if race_row[0]:
+                    print(
+                        f"round {state['rounds']} {minutes:6.1f} min {state['steps']:>11,} decisions "
+                        f"{sps:6.0f}/s (sim {T * B / sim_time:.0f}/s) progress {mean_progress:6.0f} m "
+                        f"finished {finished:3d} race {race_row[0]} {race_row[1] or '-'} s "
+                        f"best {state['best'] or '-'}",
+                        flush=True,
+                    )
+                if args.target_seconds and state["best"] and state["best"] <= args.target_seconds:
+                    break
+        except BaseException as primary:
+            try:
+                env.close()
+            except BaseException as cleanup:
+                primary.add_note(f"Stage close also failed: {type(cleanup).__name__}")
+            raise
+        else:
+            env.close()
         if start_stats is not None and starts is not None:
             start_stats.append(starts.snapshot())
         if args.target_seconds and state["best"] and state["best"] <= args.target_seconds:

@@ -1,0 +1,1 @@
+{"seed":137,"resets":["PO","OP","PO"],"rows":[[".","X:8:U"],[".","X:-2:O"],["X:4:P","."],["X:6:O","X:-2:P"],["X:6:U","."],["X:4:O","X:2:P"],[".","X:6:O"],["X:-4:P","X:2:U"]],"reward":2,"ret_var":4,"ret_count":1e18,"gamma":1,"lam":0.5,"rounds":4,"rollout":2}
