@@ -56,6 +56,28 @@ triangles respectively. These are descriptive checks within the two groups,
 not a common feature across all nine. The first-stall test does not answer
 whether the early group later reached the same stall as the other six.
 
+## Did the gap depend on one driver?
+
+We omitted each driver in turn and sorted the remaining eight by route
+progress at first stall onset. **In all nine checks, the largest gap between
+adjacent values fell between sections 1 and 3.** It ranged from 147.555 to
+148.138 m using the published values rounded to 0.001 m.
+
+Within each original section, the range is the maximum minus the minimum.
+The unscaled median absolute deviation (MAD) is the median of the absolute
+differences from the section median.
+
+| Section | Drivers | Range (m) | Unscaled MAD (m) |
+| --- | ---: | ---: | ---: |
+| 1 | 3 | 0.450 | 0.120 |
+| 3 | 6 | 0.821 | 0.042 |
+
+Eight 153 had the lowest onset progress in section 3. Omitting that driver
+reduced the section's range from 0.821 to 0.238 m, while its MAD fell only
+from 0.042 to 0.038 m. This check reused the table without rerunning races.
+Route progress gaps cannot establish physical separation or explain what
+caused the stalls.
+
 ## Reproduce offline
 
 The nine runs covered 3,016 decisions and 3,025 checked observations including
