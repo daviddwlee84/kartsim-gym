@@ -114,6 +114,32 @@ crossings. The study used 208.31 CPU seconds including children. Local
 summary SHA256:
 `a79ee6dd6de3af799692d33b514b110570382f33dd79e8fbb7480d901f95738e`.
 
+## How many first alarms could fall 16–32 decisions before the flag?
+
+**Between 2 and 8 of the 18 reported leads** fit this post hoc window,
+including both endpoints. The original 1–16 window still has zero hits.
+The two windows share only 16, and the shortest lead was 17. This uses
+the same first crossings reproduced offline on unmodified Student states.
+No new races were run.
+
+The `village_R03` leads of 17 and 25 guarantee two hits. Sort all 18 leads
+from shortest to longest. The median of 543.5 means the ninth and tenth
+sum to 1,087, so the tenth is at least 544. Only the first nine can hit,
+and the third target lead, 117, takes one of those places without hitting.
+
+Both bounds are attainable from these summaries. These **invented sorted
+examples** illustrate the arithmetic only; they do not reconstruct any race.
+
+- 2 hits: `17, 25, 33, 33, 33, 33, 33, 33, 117, 970, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 2147`
+- 8 hits: `17, 25, 32, 32, 32, 32, 32, 32, 117, 970, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 2147`
+
+Counting all 18 flags as pre-rescue relies on the [R59 audit](wall-prior-control.md)
+matching each original first flag to the [R55 histories](student-state-labels.md).
+R55 retained 16 full histories and only the pre-rescue prefixes for
+`forest_R05` (281) and `village_R03` (282). We did not recheck private
+records here. With no flag-free runs, the whole-race false alarm rate is
+undefined. These timing bounds say nothing about driving benefit.
+
 ## Reproduce offline
 
 Requires the private R55 labelled trajectories, R57 summary, six-road source
