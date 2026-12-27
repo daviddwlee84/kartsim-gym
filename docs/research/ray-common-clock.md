@@ -53,6 +53,43 @@ those partitions together. For example, on `mine_R06` with Eight 153, Ray
 used three rescues versus zero for Live, all during shared exposure. With
 Eight 151 on that road, all three Live rescues came **after** Ray stopped.
 
+## How many of the 19 Live rescues had to fall in the tail?
+
+**At least three, from counts alone.** In the [seven pairs](ray-retention.md#why-fewer-rescues-do-not-establish-safer-driving)
+where Ray had fewer rescues overall, Live had 19 and Ray had one. Only four of the 60 pairs
+had fewer Ray rescues on the common clock. In at least three of the seven,
+Live therefore needed at least one tail rescue to end up with more overall.
+
+These seven pairs share no starts with the four strict gains or three
+strict losses. Live had at least one rescue in each, and Ray failed to
+finish. Neither arm finished rescue-free.
+
+Two stronger bounds depend on how each race ended. The report says
+“earlier Ray DNF” but does not give the paired tick or decision counts.
+
+**At least nine if Ray ran fewer ticks in each of the seven pairs.**
+Ray then had no tail in those pairs. The three pairs with more full-race
+Ray rescues contributed only eight Ray rescues in total. So at least one
+of the nine Ray tail rescues came from a pair with equal full-race counts.
+Only Ray had a tail in that pair, so Ray had fewer common rescues there.
+This leaves at most three of the four common-clock reductions for the seven.
+In the remaining pairs among the seven, common Live rescues sum to at most
+one, since they cannot exceed Ray's count in each pair.
+
+Live can continue past a decision with at most two rescues so far. The
+simulator checks the three-rescue limit after the decision. If Ray stops
+after one tick of a two-tick decision, Live can have one more rescue by
+that cutoff: the counter accepts at most one per tick. Thus at most
+`3 × 3 + 1 = 10` of the 19 are common, leaving at least `19 − 10 = 9`.
+
+**At least twelve if Ray used fewer decisions in each of the seven pairs.**
+Live must then survive the entire decision containing Ray's last tick.
+The cap at the cutoff falls to two, leaving at least `19 − (3 × 2 + 1) = 12`
+Live tail rescues.
+
+These are lower bounds. The exact split and the tightness of the bounds
+remain unknown.
+
 ## What the comparison does not settle
 
 Matching time does not match route progress, position or hazard exposure.
