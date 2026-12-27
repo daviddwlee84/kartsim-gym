@@ -215,3 +215,29 @@ Among the 108 steps with two valid readings, only `R01_rvs` 122→123 changed tw
 ## Independent review
 
 The independent review reproduced the reported values using the exported rules. The original analysis note was unavailable for a verbatim check.
+
+## Would a warning at reset score just as well?
+
+**Two recorded PPO runs.** Yes, if any lead of at least 16 decisions counts. The first offline confirmations above led the first wall flags by 75 and 25 decisions. Always warning at reset (index 0) would score the same 2/2 with leads of 194 and 123. Both runs were selected knowing they had a flag. With zero complete flag-free runs, the false alarm rate is undefined.
+
+For illustration, require **16–32 decisions inclusive**. This post hoc example gives the offline marker 1/2 and reset 0/2. We did not optimize the interval or test a driving benefit.
+
+For a new comparison, fix the starts, horizon and rules in advance. Score all rules on the same unchanged drives. Use only observations available so far and keep only the first alert before the first flag. Use the future flag only for scoring.
+
+- **Hit rate:** among all runs with an observed first flag F, count alerts at t with 16 ≤ F − t ≤ 32. Early, late and absent alerts all miss. A first signal at F counts as absent. A later alert cannot repair an early one.
+- **False alarm rate:** among all complete flag-free runs, count runs with any alert, even near the end. Report runs cut short by missing data or rescue before a flag separately as unknown for both rates. A zero denominator gives no rate.
+
+These denominators stay fixed across rules. The share of alerts followed by 32 flag-free decisions depends on which alerts have enough follow-up, so we would not rank rules by it.
+
+### Synthetic scoring check: 16 invented runs
+
+These alerts are hand-set, independent of the Ray measurements. In order A–I, first flags were `5, 6, 20, 21, 37, 38, 45, 24, 16` and first signals were `5, 5, 5, 5, 5, 5, 5, 25, 0`. J–L completed 64 decisions without a flag; J alerted at 8, K never, L at 60. Missing data (M, O) or rescue (N, P) cut off four runs before any observed flag.
+
+Each cell counts paired runs. “Yes” means a hit in the first two rows and a false alarm in the last two.
+
+| Outcome | Baseline | Both yes | Hand-set only | Baseline only | Neither |
+|---|---|---:|---:|---:|---:|
+| Hit (9) | Alert at reset | 2 | 1 | 2 | 4 |
+| Hit (9) | Never alert | 0 | 3 | 0 | 6 |
+| False alarm (3) | Alert at reset | 2 | 0 | 1 | 0 |
+| False alarm (3) | Never alert | 0 | 2 | 0 | 1 |
