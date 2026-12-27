@@ -36,6 +36,7 @@ from torch import nn
 from kartsim_gym import KartSimVectorEnv, actions, runtime, tracking
 from kartsim_gym import manifest as run_manifest
 from kartsim_gym.baselines.args import PpoArgs as Args
+from kartsim_gym.baselines.start_stats import Counts, StartStats
 from kartsim_gym.config import preset
 from kartsim_gym.evaluate import EVAL_SEED, Race, cpu_count, race, save_actions
 from kartsim_gym.vector_env import assign_tracks
@@ -306,6 +307,7 @@ def train(
     delay_rollout: bool = False,
     adamw_decay: float | None = None,
     actor_penalty: Callable[[Policy], torch.Tensor] | None = None,
+    start_stats: list[dict[str, Counts]] | None = None,
 ) -> dict[str, Any]:
     """Train; returns a summary. Writes ``best.pt``, ``last.pt``, ``progress.csv``, ``summary.json``
     and ``manifest.json`` (see :mod:`kartsim_gym.manifest`); logs to MLflow with ``args.mlflow``.
@@ -326,6 +328,9 @@ def train(
     and next_obs before return scaling. Read terminal observations from info['final_obs']
     for ended slots. Stateful transforms must reset those slots and provide a reset()
     method when using multiple stages. Evaluation and simulator metrics remain unshaped.
+
+    Pass a list as start_stats to collect one in-memory snapshot per completed stage.
+    Only learning transitions count. Observer errors abort the stage without retry.
     """
     if adamw_decay is not None and (not math.isfinite(adamw_decay) or adamw_decay < 0):
         raise ValueError("adamw_decay must be finite and nonnegative")
@@ -347,6 +352,7 @@ def train(
             delay_rollout=delay_rollout,
             adamw_decay=adamw_decay,
             actor_penalty=actor_penalty,
+            start_stats=start_stats,
         )
 
 
@@ -360,6 +366,7 @@ def _train(
     delay_rollout: bool = False,
     adamw_decay: float | None = None,
     actor_penalty: Callable[[Policy], torch.Tensor] | None = None,
+    start_stats: list[dict[str, Counts]] | None = None,
 ) -> dict[str, Any]:
     run_started = time.time()
     torch.manual_seed(args.seed)
@@ -550,8 +557,16 @@ def _train(
             if args.init is None:
                 policy.update_norm(torch.cat(warm))
             throughput.add(len(warm) - 1, B, config.repeat)
-            obs = torch.from_numpy(env.reset()[0])
+            obs_np = env.reset()[0]
+            obs = torch.from_numpy(obs_np)
             warmed = True
+        starts = None
+        if start_stats is not None:
+            try:
+                starts = StartStats(B, obs_np)
+            except BaseException:
+                env.close()
+                raise
         if sticky is not None:
             sticky.previous = None  # Brand new workers, even when the PPO weights carry over.
         if delayed is not None:
@@ -570,6 +585,12 @@ def _train(
                 proposed = action.numpy()
                 result = env.step(proposed) if actuator is None else actuator.step(env, proposed)
                 next_obs, reward, terminated, truncated, info = result
+                if starts is not None:
+                    try:
+                        starts.step(terminated, truncated, next_obs)
+                    except BaseException:
+                        env.close()
+                        raise
                 if reward_transform is not None:
                     try:
                         reward = _training_rewards(
@@ -712,6 +733,8 @@ def _train(
             if args.target_seconds and state["best"] and state["best"] <= args.target_seconds:
                 break
         env.close()
+        if start_stats is not None and starts is not None:
+            start_stats.append(starts.snapshot())
         if args.target_seconds and state["best"] and state["best"] <= args.target_seconds:
             break
     save(out / "last.pt")
