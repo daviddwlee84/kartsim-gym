@@ -92,3 +92,25 @@ running the original scorer, model or simulator. It did not rerun the races,
 verify PPO inference at each decision or resolve events within a packet.
 These two pairs cannot establish the effect on other tracks or separate
 the contributions of the two phases of assistance.
+
+## How early would a warning have appeared?
+
+We retrospectively checked 947 records, including resets, from the two
+original PPO controls on these development tracks. Starting at reset, we
+took the first matching packet before any wall flag, rescue or termination.
+Only the current packet counted: normalized forward speed at least 0.25,
+no drop flags on the left, forward or right rays (−25°, 0°, +25°), and
+forward clearance above 0 m and at most 15 m. The longer side ray had to
+exceed both the forward ray and the other side ray by at least 5 m.
+
+| Track | Warning step | First wall flag | Lead | Next 32 steps (1,024 ms) | Flagged packets |
+|---|---:|---:|---:|---:|---:|
+| `village_R01_rvs` | 165 | 194 | 29 steps (928 ms) | 166–197 | 1 |
+| `village_R12` | 120 | 123 | 3 steps (96 ms) | 121–152 | 1 |
+
+In both runs the next packet echoed a left key. Steering once toward the
+longer side ray would have substituted a right key. Neither run applied
+that change. No separate PPO proposal was recorded, and we cannot verify
+that the rule was fixed before anyone examined the packets. These two
+observations establish neither a physical steering angle nor whether the
+change would prevent contact or generalize to other runs.
