@@ -30,6 +30,9 @@ head to Back; the other four heads continue to use the current observation.
 Then return all five heads to the same driver. This is a hand-coded rule,
 not a learned braking policy.
 
+For a separate look at [center-ray timing before the first wall flag](center-ray-timing.md),
+see the offline comparison of two village PPO runs. Neither used the override.
+
 ## Keep the original scoring clock
 
 Verify all 18 Live and fixed Back controls against their prior records.
