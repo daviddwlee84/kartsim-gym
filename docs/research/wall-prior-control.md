@@ -115,6 +115,40 @@ The study used 195.52 CPU seconds including children, with no retraining.
 Local summary SHA256:
 `169b623f9b7ed9a9f3b731c28b31d98ecbe88b8c2ceba9b8a770180b8b70ae1d`.
 
+## Which starts changed outcome?
+
+**R59 kept two rescue-free Student finishes that R58 lost.** Pair the 18 starts
+by seed and road, counting each once per comparison. Replays add no starts.
+Student drove unassisted. Each first threshold crossing triggered a teacher
+handoff, but the teacher could choose the same commands as Student on those
+states. R58 triggered on all 18 starts and changed at
+least one command on 14 (46 commands total). R59 triggered on five and
+changed commands on four (20 total). The other 13 had no warning.
+
+Each cell counts starts by **rescue-free finish** in the two arms.
+
+| First arm | Second arm | Both | First only | Second only | Neither |
+|---|---|---:|---:|---:|---:|
+| Student | R58 | 12 | 2 | 1 | 3 |
+| Student | R59 | 14 | 0 | 1 | 3 |
+| R58 | R59 | 13 | 0 | 2 | 3 |
+
+The two R59-only finishes against R58 were `village_R04` seeds 281 and
+282. R59 stayed silent on both. Both versions gained the same single
+`village_R03` finish over Student (282), short of the required two. All
+three arms still recorded the first wall flag at decision 119 on that start.
+
+**Warning timing is a separate outcome.** Apply the post hoc 16–32 window
+inclusive to the same 18 unassisted first flags, assuming the reported
+pre-rescue matches hold. R59 scores a hit on `forest_R05` (281) with a
+lead of 21 despite changing no command. The three target leads (5, 10 and
+9) are late. The published 1–16 result for `forest_R02` (281) leaves open
+whether its lead was exactly 16, the only overlap.
+All 13 silent starts count as misses. That gives 1–2 hits for R59 versus
+[2–8 for R58](live-wall-trigger.md), a difference of **−7 to 0 hits**
+(R59 minus R58). These paired results cannot establish why a driver
+finished or predict performance on new starts.
+
 ## Reproduce offline
 
 Requires the private R58 detector archive, its R55 and R57 inputs, original
