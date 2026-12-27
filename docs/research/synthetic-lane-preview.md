@@ -169,3 +169,102 @@ Relative to step 29, moving the turn earlier changed 11 preview successes to fai
 Across the **600 learned-policy runs** (300 per arm), all 351 failures (300 blind, 51 preview) occurred on the turn step. The fixed centering baseline failed all 60 separate runs and is excluded from those counts. Completions lasted 60 steps. A later turn therefore lengthened failed runs: preview averaged 56.80 steps late versus 55.97 at step 29 despite completing fewer routes.
 
 The background stays fixed, but moving the turn changes the blocks around it and the number of steps before and after it. We cannot isolate timing from context or establish equivalence across positions. Reusing backgrounds across seeds, directions, positions and policies makes these observations dependent. We make no claims about statistical significance or game performance.
+
+## When did the preview policy lose a safe turn option?
+
+We examined the second batch’s preview runs. Here, a safe response means
+staying in the lane through the turn at `T`. This local test says nothing
+about whether a different command would allow the run to finish.
+
+**In all 51 failures among 300 runs, no legal command could keep the run safe by the time the policy saw the turn direction.** This post hoc analysis covers 150 pairs of synthetic routes matched by seed, background and turn step `T` (14, 29 or 44). Each pair differed only in turn direction.
+
+- **T−2:** Both runs had the same observation and issued the same command. With a one-step control delay, exactly one command left a safe response available for either direction. The policy kept both options in 99 pairs and only one in 51 pairs.
+- **T−1:** The policy first saw the direction. In each of the 51 one-sided pairs, one run already had no safe response and failed at T. The other run and both runs in the 99 remaining pairs chose safe responses and finished: **51 + 2 × 99 = 249 completions**.
+
+### What the frozen Q values show
+
+The 51 one-sided pairs mapped to **4 of 19 distinct seed–observation combinations** at T−2. We selected these four after inspecting the outcomes. At each, training visited the option-preserving action (P) more often than the chosen action (C) across all positions. The frozen table ranked C strictly above P in every case.
+
+| Seed / key | Pairs | Training visits C / P | Step 27 contribution | Other steps | Final gap C − P |
+|---|---:|---:|---:|---:|---:|
+| 307 / 37 | 10 | 2,100 / 2,666 | +0.83556014 | +2.15890646 | +2.99446661 |
+| 307 / 87 | 9 | 1,718 / 3,316 | −0.71239787 | +2.80839551 | +2.09599764 |
+| 401 / 162 | 10 | 1,570 / 3,070 | −1.02870682 | +4.68429368 | +3.65558686 |
+| 601 / 87 | 22 | 1,590 / 2,958 | −0.02705895 | +2.08924336 | +2.06218441 |
+
+Training turns always occurred at step 29. **618 of 18,988 updates** to these eight selected table entries occurred at step 27 (T−2). This fraction counts updates within the selected entries only.
+
+For each entry, number its own updates from 1 to *n*. With learning rate α = 0.15 and initial value zero, its final value up to rounding is
+
+```text
+Q_n = (1 − α)^n Q_0 + ∑_{j=1}^n α (1 − α)^(n−j) Y_j
+```
+
+The reconstructed target `Y_j` is the reward at termination and otherwise the reward plus 0.95 times the largest successor Q value before the update. Each contribution column sums the indicated terms for C and subtracts the corresponding sum for P. Values are rounded independently.
+
+Bootstrapping lets other steps carry earlier influences. These direct contributions describe the recorded values only. This local analysis used no intervention. The analysis cannot establish why the policy learned this ranking, predict the effect of removing updates, or show that changing a command would have saved an entire run.
+
+### Visits at training step 27
+
+The table counts visits across all training positions. A separate check counted only step 27, pooling both turn directions across **all 19 seed–observation combinations** seen at evaluation T−2. C and P coincided in 15, leaving 23 distinct seed–observation–action entries. These 23 entries include the eight above and received 2,334 step-27 visits over training.
+
+In each seed’s final 10% of training (zero-based steps 81,000–89,999), all 23 entries received visits at step 27. At that step alone, **17/23 entries** had no exploration flag and **7/349 visits** were flagged. Across all positions in the same window, **0/23 entries** lacked a flag. The flag counts exploratory draws even when they match the greedy action. These counts cannot establish whether exploration was adequate.
+
+Independent review covered the preserved revision of the visit analysis.
+The first failed draft and its failure log were not saved, so the reviewer
+could not reconstruct that attempt or verify exactly what changed.
+
+## A hand-coded steering rule improved completion on a synthetic sharp-turn test
+
+A separate closed-loop test used new backgrounds. It compared complete runs
+with and without a steering rule, allowing each run to follow its own trajectory.
+
+Adding the rule to five fixed policies raised completion from **311/360 (86.39%) to 360/360 (100%)**, a paired gain of **13.61 percentage points**. The rule changed 49 failures into completions and no completions into failures. The comparison met all three prespecified criteria.
+
+### What was compared
+
+Each of 12 new synthetic backgrounds had six variants: a single sharp turn in either direction at step 14, 29 or 44. The design screened for duplicates against earlier training and test data, including reflections and reversals. Each of five fixed Q-tables with one-step preview was tested on all 72 routes, yielding **360 matched pairs** and 720 runs. A pair shared the table, background, turn position and direction. Both runs started from the same initial state. Success required staying within bounds for all 60 steps. No table was retrained or updated.
+
+The baseline followed the table's highest-valued action. The intervention consulted the same table at every step using its own current state. When both the current and next segments were straight, the rule selected the unique steering command that preserved a safe response to either turn direction two steps ahead, if such a command existed. In all other cases it retained the table's proposal. The rule had no access to the step number, route identity, turn location or unrevealed direction.
+
+### Paired results
+
+| Baseline outcome | With rule: completed | With rule: failed | Total |
+|---|---:|---:|---:|
+| Completed | 311 | 0 | 311 |
+| Failed | 49 | 0 | 49 |
+| Total | 360 | 0 | 360 |
+
+Net gains count failures converted to completions minus completions converted to failures. Each seed identifies one fixed table. Each seed-by-position cell covers 24 pairs.
+
+| Training seed | Gain at step 14 | Gain at step 29 | Gain at step 44 | Completions: baseline → with rule | Net gain |
+|---|---:|---:|---:|---:|---:|
+| 307 | +4 | +9 | +4 | 55 → 72 | +17 |
+| 401 | +4 | +6 | +2 | 60 → 72 | +12 |
+| 503 | 0 | 0 | 0 | 72 → 72 | 0 |
+| 601 | +6 | +7 | +7 | 52 → 72 | +20 |
+| 709 | 0 | 0 | 0 | 72 → 72 | 0 |
+| **All five** | **+14** | **+22** | **+13** | **311 → 360** | **+49** |
+
+Across 120 pairs per position, completions rose from 106 to 120 at step 14, 98 to 120 at step 29 and 107 to 120 at step 44. The prespecified criteria required at least 18 net gains overall (+5 percentage points), a strictly positive gain for at least three of five tables, and no net loss at any position. The observed counts were 49, exactly three tables, and positive gains at all three positions.
+
+### How often the rule controlled steering
+
+The rule determined the action on **13,140/21,600 intervention steps (60.83%)**. On 4,778 of those steps the table already proposed the same action. The rule therefore changed **8,362/21,600 proposals (38.71%)**. The table determined the other 8,460 actions.
+
+A change compares the executed command with the proposal from the intervention's **own state at that step**. In 288 pairs, the first change led to different observations on the next step. Each policy then continued from its own state. Comparing later actions directly with the baseline trajectory would answer a different question. The 72 pairs with no changes matched step for step.
+
+For reporting only, let **T** be the sharp-turn step. The three-step window includes **T−2, T−1 and T**. Counts use the steps actually reached in the intervention runs.
+
+| Location | Changed proposals / steps reached | Rate |
+|---|---:|---:|
+| T−2 | 196 / 360 | 54.44% |
+| T−1 | 0 / 360 | 0% |
+| T | 0 / 360 | 0% |
+| Outside the three-step window | 8,166 / 20,520 | 39.80% |
+
+### What the comparison supports
+
+All 49 baseline failures occurred at the sharp turn, yet most changes occurred outside the window. The count even includes 204 final-step changes that could no longer affect completion because steering takes effect one step later. Two tables already completed every route: one had 1,627 changes and the other had none. Change counts alone cannot establish which decisions helped.
+
+The result measures the combined effect of the fixed tables and the hand-coded rule as their actions changed subsequent states. It cannot isolate the causal contribution of any single change or establish how the rule would perform alone. The 12 backgrounds recur across tables, positions and directions, so the 360 pairs are dependent. The result provides no evidence of new learning or of effectiveness in KartSim or other environments.
