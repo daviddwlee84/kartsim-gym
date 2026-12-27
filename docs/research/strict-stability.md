@@ -32,10 +32,32 @@ Each cell is **original cost → higher cost**, out of three training seeds.
 | `wkc_R07` | 3 → 1 | 3 → 3 | 3 → 3 |
 
 None of the three changes repeated at the specified threshold. On China R04
-reverse only seed 221 gained on kart 83, and only 222 on 1398. On Brodi R02
-both arms failed every start on 83. On WKC R07 both arms finished every start
-on both new karts. These floor and ceiling cases leave little opportunity for
-a difference; they do not prove the two training recipes equivalent.
+reverse only seed 221 gained on kart 83, and only 222 on 1398.
+
+### Could the original change repeat on each new kart?
+
+Given `c` strict finishes among the three original-cost continuations,
+at most `3 − c` pairs can gain and at most `c` can lose. Each cell below
+shows the maximum and observed counts in the practice kart's direction
+of change. No pair changed in the opposite direction on either new kart.
+
+| Direction | Original change | Kart 83: max / observed | Kart 1398: max / observed |
+|---|---|---:|---:|
+| `china_R04_rvs` | Gain | 1 / 1 | 1 / 1 |
+| `brodi_R02` | Loss | 0 / 0 | 1 / 1 |
+| `wkc_R07` | Loss | 3 / 0 | 3 / 0 |
+
+Given those control results, China and Brodi could never reach two such
+changes on either kart. WKC could on both, but lost no finishes. These
+bounds leave the original rule unchanged and do not establish equivalence.
+
+Across the two new karts only, 10 pairs finished strictly under both costs,
+1 under the original cost only, 2 under the higher cost only and 5 under
+neither (11/18 → 12/18). These 18 comparisons reuse the same six policies
+on three directions selected from prior results. They cannot establish
+coverage on new roads.
+
+### Verification across all three karts
 
 All 18 practice controls matched the archived outcomes, terminal progress,
 times and decision counts. For finishes, archived actions and rescue counts
