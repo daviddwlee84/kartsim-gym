@@ -29,6 +29,18 @@ def test_proxy_excludes_all_seeds_and_directions(study):
         study.predict(x, y, ["one"] * 6)
 
 
+def test_ridge_scale_and_held_out_features(study):
+    # Training z = (-1, 1), mean gain = 2, slope = 4 / (2 + 2) = 1.
+    # Duplicating both rows doubles the data terms and the ridge penalty.
+    for copies in (1, 2):
+        x = np.array([[1.0], [0.0]] + [[-1.0], [1.0]] * copies)
+        y = [10, 20] + [0, 4] * copies
+        groups = ["held", "held"] + ["train", "train"] * copies
+        assert study.predict(x, y, groups)[:2] == pytest.approx([3, 2])
+        x[1, 0] = 10_000
+        assert study.predict(x, y, groups)[0] == pytest.approx(3)
+
+
 def test_zero_threshold_and_incomplete_windows(study):
     rows = [
         {"model": m, "gain_m": gain, "live": {"outcome": "stuck"}, "back": {"outcome": "fell"}}
