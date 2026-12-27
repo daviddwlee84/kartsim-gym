@@ -112,3 +112,9 @@ For each seed, we counted other decisions whose key matched any key seen at `T�
 These counts describe matches along the recorded trajectories. They do not tell us how many commands would change or what a change would cost in closed-loop operation.
 
 The shared command establishes local entry feasibility. It does not show that changing a command would have saved any complete run or establish what caused the earlier choices.
+
+### Did the command vary with `e` at `T−1`?
+
+Yes, in **160/160 pairs**. Within each pair, the controller used the same frozen table without exploration. The observations shared `(x, p, c, d)` and differed only in `e` (`+2` versus `−2`). In **positive, negative** branch order, the commands were `(+1, −1)` in all 114 pairs where both branches finished, `(0, −1)` in the 13 where only the positive branch finished, and `(+1, 0)` in the 33 where only the negative branch finished. In **all 274 runs** where a legal command could set `u = s`, the controller issued that command.
+
+This post hoc comparison shows that the recorded choices depended on `e`. There were only **16 distinct combinations of seed and observation pair**, each occurring 1–21 times, and **6 distinct observation pairs** across seeds. The 160 comparisons are therefore not independent evidence. No pair received the same command on both branches, so there is no same-command group for a win-rate comparison. These records cannot establish the causal effect of including `e` during training.
