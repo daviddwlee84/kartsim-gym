@@ -136,3 +136,34 @@ These directions describe what the rule would suggest. The input echoes
 record the steering commands actually applied. Only the first match could
 trigger a warning. This non-blind review of two existing runs cannot establish
 whether acting on a warning would prevent wall contact.
+
+## Would a late stall warning leave time to measure recovery?
+
+Consider a different warning: 135 decisions since the last best in the
+packet review. These steps refer only to the final stretch of each run.
+The driver could first respond on the next decision. At action repeat 2,
+without a new best or an earlier ending, the stall limit is crossed on
+decision 16 after the warning (135 + 16 = 151). That failure packet is
+excluded, leaving at most 15 decisions for scoring. A timely new best
+could extend the run without meeting the recovery criteria.
+
+| Run | Last best | Warning after step | Earliest response | First 64 decisions from response | Original deadline |
+|---|---:|---:|---:|---:|---:|
+| `village_R01_rvs`, both | 194 | 329 | 330 | 330–393 | 569 |
+| `village_R12`, takeover | 122 | 257 | 258 | 258–321 | 498 |
+
+The rolling window at the first response would include 63 earlier decisions.
+The full windows above would require surviving past the recorded failures.
+Excluding a further 64 decisions for a takeover before scoring would push
+the earliest window ends to 457 and 385, respectively. The deadline stays
+375 decisions (12 seconds) after the first wall signal.
+
+For `village_R12` PPO, survival through step 599 puts the last best as of
+that step at 449 or later. A last best at 449–464 would put this warning at
+584–599, already past 498; a later best leaves no such warning before
+failure in that stretch. Step 600 could itself set a best. The 2.108 m
+gain meets the fixed-window failure condition but cannot tell us whether
+the shorter stall check fired first.
+
+This timing analysis uses the existing runs only. We tested no new response,
+drew no conclusion about its benefit and kept the takeover study closed.
