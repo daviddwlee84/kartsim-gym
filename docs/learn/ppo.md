@@ -37,13 +37,34 @@ truncated` and multiplies both the next value and the next advantage in the
 recursion by `1 - done`. Otherwise the next race could earn credit for this
 turn.
 
-A true finish has no future reward. At a practice time limit, however, the
-kart could have kept driving. Before applying the mask, the trainer adds
-`gamma × V(info["final_obs"])` for the truncated kart to its scaled reward.
-This is **bootstrapping**. With reward `1`, final value `5` and illustrative
-`gamma = 0.9`, the last target is `5.5` on timeout versus `1` at a true
-finish. A rollout ending mid-race needs no reset: use the next observation's
-value.
+The outcomes `finished`, `fell`, `stuck` and `noProgress` **terminate** the
+episode. The last target is the scaled reward. Reaching the step limit
+without one of those outcomes **truncates** the episode. For each truncated
+slot, the trainer adds `gamma × V(info["final_obs"])`
+once, **after** scaling the reward. This is **bootstrapping** from the last
+observation before reset. If the rollout ends while the race continues,
+the trainer uses the next observation's value and starts the backward pass
+with zero future advantage.
+
+Imagine two slots with scaled reward `1` and `gamma = lambda = 0.5`.
+Slot A times out with final value `6`; slot B finishes with final value `12`.
+Their targets are `1 + 0.5 × 6 = 4` and `1`. Changing A's final value to `10`
+raises its target by `2` and its previous advantage by `0.5` if that step
+belongs to the same episode and rollout. Changing either reset observation
+cannot change these targets.
+
+In a separate CPU check, we compared the training loop before and after
+extracting the two functions used by the regression test. With two simulated
+slots, three decisions and a fixed value function, a raw reward of `1.5`
+scaled to `0.75`. Adding `0.5 × 6` gave `3.75`; scaling the sum instead would
+give `2.25`. Both versions produced identical advantages and returns before
+the first update. This check measured no driving or training performance.
+
+Official evaluation allows 300 seconds to finish. During training, the
+default limits at two ticks per decision are 9,375 decisions for official
+starts and 1,000 for practice starts. PPO bootstraps both kinds of truncation.
+Treating the official deadline as the end of all future reward would change
+the training objective.
 
 ## Try clipping on paper
 
