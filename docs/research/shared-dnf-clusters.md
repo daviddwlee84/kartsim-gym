@@ -42,6 +42,36 @@ Route progress is not a world position. A rollback, a rescue or a fall can
 move the endpoint away from the first loss of control. The audit does not
 attribute a failure to a wall, identify a common heading or measure recovery.
 
+## Which outcomes accounted for a majority?
+
+**Between 5 and 16 of the 18 directions had a `noProgress` majority** (at least
+5 of 9 drivers). The reported windows establish three: `china_R01_rvs` and
+`china_R03_rvs` each had at least 7, and `ice_I01_rvs` had all 9. On `forest_R03`
+and `ice_I01`, at least 6 of 9 fell. A majority can occur even when a window
+misses the two-per-family threshold, as on `ice_I01`.
+
+These five directions account for at least 23 `noProgress` and 12 `fell`
+outcomes, leaving 10 of their 45 labels unspecified. The other 13 directions
+therefore had **59–69 `noProgress`, 24–34 `fell` and 14–24 `stuck`**. These
+ranges cannot be combined freely: the counts must sum to 117.
+
+Without a `noProgress` majority anywhere among those 13, the maximum would be
+13 × 4 = 52. Each majority direction adds at most 5, so reaching 59 requires
+at least two. The totals cannot identify which ones.
+
+The bounds are attainable under the published constraints. Assigning all 10
+unspecified labels to each outcome in turn leaves totals of (59, 34, 24),
+(69, 24, 24) or (69, 34, 14), respectively. For 59, two directions can have
+9 and 6 `noProgress` outcomes and the other 11 can have 4 each. For 69, four
+can have 6 each and nine can have 5 each. In these hypothetical examples,
+the remaining endpoints within each direction are at least 60 m apart in
+route progress and at least 60 m from any reported group on that direction.
+This preserves the same four qualifying directions at all three window widths.
+
+With one terminal label per run, the three outcomes cover all 162 runs,
+leaving no separate timeout label. Whether a truncation flag also fired on
+the same step is unknown.
+
 ## Reproduce offline
 
 Requires the private R69 archive and its verified R15, R20 and R68 inputs.
