@@ -106,6 +106,18 @@ We checked the scoring rules offline on 27 variations of two synthetic records. 
 
 An independent reviewer recalculated the labels without rerunning the program. After applying the authors’ source and handoff rules, all 27 classifications matched the expected labels, including failures and unknowns. The review could not independently establish when the expectations were fixed. The check assumes trustworthy controller and observation labels, proposals, sent commands and extracted values. It cannot detect a reset observation falsely labelled as terminal if the values match. It did not verify live packets, controller identity, rescue event sources or sustained control after handoff.
 
+### Did the neutral-steering rule change only steering?
+
+The 27 cases above had no neutral steering proposals. A separate offline check used nine synthetic sequences, each evaluated under U and S (18 branches). Each rule triggered in 5/9 sequences. Of 48 commands, 10 changed only neutral steering and 38 were unchanged. S required neutral steering only on the second row. In one case both sides counted there: U skipped the row, while S selected the only side shared with the preceding row.
+
+After all 10 edits, the checker encoded the **next recorded proposal** unchanged. Only 9/10 followed 32 ms later. In the remaining U case, synthetic time jumped from 64 to 128 ms. S rejected that spacing for pairing. This synthetic gap cannot establish a missed live decision.
+
+The checker inserted expected echoes into fabricated ordinary replies. For 7/10 edits the following command was the last in its sequence, so the checker inserted that command’s echo into an otherwise zero-filled observation. U and S rejected the same deliberately wrong steering echo. This tested encoding and parsing against supplied values. No server, policy or simulator ran, and terminal replies were untested.
+
+**Reading real replies.** In both JavaScript and native KartSim, the five previous-input fields reflect the decision after the finish drift guard, which Gym disables by default. When enabled, it can clear drift. Compare the expected post-guard echo with `obs` on ordinary steps and `final_obs` on termination or truncation, when `obs` already belongs to the reset episode. An echo cannot establish the physical effect on each tick.
+
+Within the same slot and episode, with no reset and a nonterminal preceding step, a `steps` increment of one identifies the next decision. At `repeat=2` a full decision takes 32 ms; a final decision can last just 16 ms and still count once. Neither `steps` nor `race_ms` alone establishes tick count. For live handoff, first verify the edited command’s echo, then trace the original PPO’s identity and state, its receipt of that successor observation, its fresh proposal delivered unchanged and the matching post-guard echo. A terminal edit leaves no next decision. One verified return cannot establish sustained control or a driving benefit.
+
 ## What the marker means
 
 The public Ray rule requires both observations to have v ≥ 40 m/s, 0 < d < 80 m, d/v ≤ 1 s, and zero center-drop, airborne and wall signals. At confirmation it starts a one-time acceleration override to Back. Our offline marker adds the horizontal projection check. **Neither original PPO run used the override.**
