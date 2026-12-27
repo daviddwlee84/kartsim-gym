@@ -95,6 +95,43 @@ All 120 races matched stock replay over 376,803 decisions. The study used
 447.30 CPU seconds including children (323.67 s elapsed). Local summary
 SHA256: `5393fe208314c088e3d51e5ef166a021da7806862f2745e9a55c37b5e6c81855`.
 
+## How many pulse lengths would send different commands?
+
+Consider lengths 0 (Live) through 16 for each start separately. Assume
+identical initial states, clocks, trigger and random streams, deterministic
+execution, the same frozen policy, no retriggering and no side effects from
+queries or returning control.
+
+Count the `k` direct edits on the 16-decision Ray run against its own
+proposals. For lengths `s < l`, the first edit at a zero-based pulse offset
+`d` with `s ≤ d < l` is their first different command. Until then they
+share a state. If there is no such edit, they send identical commands
+through termination: either both have returned to the same policy or the
+race has already ended. Each edit separates lengths `d` and `d + 1`, giving
+`k + 1` groups of identical command sequences. With both endpoints already
+covered, `max(k − 1, 0)` groups still need one representative each.
+
+Sum the groups within starts, keeping all 15 intermediate lengths per start
+in the denominator for redundancy.
+
+| Batch | Starts with edits | Edits | Groups | New representatives | Redundant lengths | Starts differing at 8 vs 16 |
+|---|---:|---:|---:|---:|---:|---:|
+| [R76 Ray](live-approach.md) | 9/9 | 140 | 149 | 131 | 4/135 | 9/9 |
+| R77 Ray | 50/60 | 569 | 629 | 519 | 381/900 | 22–50 of 60 |
+
+Every R76 Ray run had at least 14 edits, so each had an edit in the last
+eight decisions. Eight 151 changed all 16 starting at command 174, so
+lengths 8 and 16 first differ at **182**. In R77 at least `569 − 50 × 8 = 169`
+edits fell in the second half. At most eight fit per start, requiring at
+least 22 starts. The six missed triggers and four no-ops each give one group.
+
+These counts describe potential reductions in duplicate runs. No shorter
+pulses were tested here. The summaries lack the complete per-run inputs for
+[pulse_lengths.py](https://github.com/daviddwlee84/kartsim-gym/blob/f7924efb27b9fce7ed8bd7f9512f9b0b5ec209b3/scripts/pulse_lengths.py):
+the cut or verified miss, actual race command count and all absolute edit
+indices. The counts cannot tell us what happens after divergence, how much
+time a sweep would save, or whether a shorter pulse would improve driving.
+
 ## Reproduce offline
 
 Use the private R76 retry archive, frozen R15 actors, verified score and
