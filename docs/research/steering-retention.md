@@ -81,6 +81,31 @@ All 102 races matched stock replay over 491,349 decisions. Cost: 499.04 CPU
 seconds including children (820 s limit), 1,179.50 s elapsed. Summary SHA256:
 `d1d8400a187fdd3ca93ed959a13c46bca6d03a22860282a87d5c754c2907e726`.
 
+## How sensitive is the time comparison?
+
+In this post hoc comparison, a strict finish beats a failure. When both
+finish strictly, the faster time wins. Right had **12 wins, 22 ties and 14
+losses** across the 48 pairs. All ties had identical commands and results:
+12 misses and 10 no-ops. The 26 changed pairs therefore had **12 wins, no
+ties and 14 losses**: 11 slower finishes and three `noProgress` failures.
+
+Only the 23 changed pairs with two strict finishes contribute times. Their
+median Right minus Live was **−96 ms**, yet the differences summed to
+**+1,376 ms**. The three failures count as losses and have no finish times.
+
+| Student seed | Wins / ties / losses (all 16) | Timed pairs | Sum (ms) |
+|---|---:|---:|---:|
+| 281 | 5 / 6 / 5 | 9 | +3,760 |
+| 282 | 4 / 7 / 5 | 8 | +1,824 |
+| 283 | 3 / 9 / 4 | 6 | −4,208 |
+
+No direction had three wins. The sum turned negative when we omitted any
+one of `beach_R03`, `china_R02_rvs`, `village_R02` or `wkc_R01` across all
+seeds. It stayed positive for the other 12 omissions. The panel includes
+only directions where all three drivers finished strictly under Live.
+The time comparison further selects on the outcome after intervention. It
+cannot establish a general speed benefit or change the failed retention test.
+
 ## Reproduce offline
 
 Requires the private R68 and R87 inputs and prepared development workspace.
