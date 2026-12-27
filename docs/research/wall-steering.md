@@ -69,6 +69,27 @@ Consider the individual Right comparisons on `village_R14`: seed 281 lost
 96-decision comparison. A positive local-gain filter would retain just one
 of the three Right successes.
 
+## How many starts could any of the four choices save?
+
+Even choosing among Live, Back, Left and Right after seeing the outcomes
+would give **3/54** rescue-free finishes. Left's one success was already
+among Right's three on `village_R14`. On the other 51 starts, **no arm
+finished**, even allowing rescues.
+
+On **at least 43 of those 51 starts**, no rescue had occurred before the
+command at the first wall flag. The [steering gain records](contact-direction-transfer.md#what-the-selector-could-learn)
+give 22 starts with both labels, six with Left alone and 15 with Right alone.
+Either label requires Live to reach the end of the window without a rescue
+since reset. All four runs shared the rescue history before the command.
+The eight starts with neither label need not have had an earlier rescue.
+
+Within those 43, **at least 22** reached 96 decisions from contact without
+rescue in all four runs. Of the 23 starts eligible for all three interventions
+above, at most one could be on `village_R14`: Left made no edit for seeds
+281 and 283. Completing that window still did not guarantee a finish. These
+counts reuse the same starts and bound only the four recorded choices at
+that contact. Other maneuvers and timings remain untested here.
+
 **Decision:** keep the demonstrations, not a default right-turn rule. Test
 retention on previously successful roads before considering deployment and
 report early terminations explicitly when training a selector. This experiment
