@@ -4,6 +4,8 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **[How closely did center-ray timing match the wait for a wall flag?](research/center-ray-timing.md)** At first confirmation, the estimate was 1.435002 s shorter on `village_R01_rvs` and 0.026316 s longer on `village_R12`. Each track contributed one PPO run without an override.
+
 - **Consecutive sharp turns outside KartSim:** With [two steps of preview](research/synthetic-double-preview.md), the learned policies completed 274/320 synthetic runs. That was 35.625 percentage points above the one-step upper bound and 51.25 points above the learned one-step policies.
 
 - **Synthetic control outside KartSim:** With [one step of preview](research/synthetic-lane-preview.md), a tabular learner completed 84/100 evaluations versus 0/100 without preview. Five seeds shared ten pairs of routes with a sharp bend at the same step.
