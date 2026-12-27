@@ -132,6 +132,34 @@ Single contributed just 16 common decisions in total versus 829 for Eight;
 the unequal exposure precludes a driver ranking. The pooled coverage test
 does not guarantee coverage within each crossed cell.
 
+### Did new focal contact always accompany less progress?
+
+**No.** We chose this question, the filters and the test for a strictly
+negative Δm after seeing the event table. Contact and progress use all 96
+decisions (offsets 0–95). Requiring `N > 0` simply selects pairs with at
+least one common decision after the first edit and before either branch's
+first focal or target event. The case reused in [R111](rival-exceed-echo.md)
+was W/E 5/4 at cut 503.
+
+Each fraction counts pairs with contact under Lift among those without
+that type of contact under Normal. The three O→O pairs qualify for the
+target denominator only. TO counts once in each category.
+
+| Pairs selected | Count | New contact (Any) | New target contact (T) |
+|---|---:|---:|---:|
+| All | 17 | 3/13 | 3/16 |
+| Excluding the R111 case | 16 | 3/12 | 3/15 |
+| `N > 0` | 16 | 3/12 | 3/15 |
+| `N > 0`, excluding the R111 case | 15 | 3/11 | 3/14 |
+
+Both definitions picked out the same three pairs in every row. The focal
+progress differences (Lift minus Normal) were −36.823 m on C/E 3/0,
+−23.587 m on C/S 5/2 and **+5.108 m on W/S 5/2** (–→TO). The last pair
+disproves a universal loss. Lift changed rival commands, so these windows
+cannot isolate the effect of contact or establish whether the focal driver
+would finish a full race without rescue. We used only the published table,
+without rerunning races or independently verifying the recorded prefixes.
+
 ## Next diagnostic
 
 Freeze the 16 usable windows. At both ego anchors, exchange only the peer
