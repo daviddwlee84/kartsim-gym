@@ -86,8 +86,10 @@ better.
 The successful branch still showed its first wall flag at 119. Both it and
 the original control had 14 flagged observations by decision 215. At that
 boundary it had advanced to 195.539 m versus 196.653 m in the failed control.
-Neither early wall avoidance nor greater short-term progress explains this
-finish. All 60 branches reached their observation boundary with a wall flag
+Ranking by progress at 215 would put the failed control **1.114 m ahead**
+of the rescue-free finisher despite equal flag counts. This single pair
+cannot tell us how often that ranking would fail or how PPO returns ranked.
+All 60 branches reached their observation boundary with a wall flag
 somewhere in the window and no early rescue.
 
 ### What full takeover shows
@@ -97,6 +99,28 @@ and 125.536 s for seed 283. Both still registered wall contact. The teacher
 drove from decision 57 to the end, so these are not student finishes. Across
 all 63 runs there were 12 rescue events: one in the controls, 11 in bounded
 branches and none in full takeovers. All three finishes were rescue-free.
+
+### When must the commands have diverged?
+
+Compare two durations from the same cut for each seed. Assume identical
+initial simulator and policy states, deterministic execution with the same
+random streams, and no side effects from extra policy queries. Observation
+`i` precedes command `i`. Let `D` be the first command that differs between
+the two branches.
+
+- **281 and 283, separately:** From 57, both the failed 32-decision branch
+  and the full takeover use the teacher through command 88. They share
+  observation 89, so `D ≥ 89`. To change the shorter branch's trajectory,
+  an extension must include command `D`: at least `D − 57 + 1 ≥ 33` teacher
+  decisions in total. The first differing observation could be 90 or later.
+- **282:** From 103, the successful eight-decision branch and the failed
+  32-decision branch share commands through 110 and observation 111.
+  The commands must differ somewhere in **111–134**. Otherwise the student
+  would drive both from the same state at 135 to the same outcome. Reaching
+  that first difference takes `D − 103 + 1` teacher decisions (9–32).
+
+These bounds locate a necessary command change. They give no minimum
+duration for a successful handoff and leave untested durations open.
 
 The intervention schedule uses a future event from a recorded failed run.
 This is a timing diagnostic, not a deployable trigger or evidence of learned
