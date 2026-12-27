@@ -53,6 +53,33 @@ start, so a selector between these exact branches cannot supply a finish.
 Do not tune this threshold on the same outcomes. Test a different maneuver
 and account for early termination before fitting another selector.
 
+## Which choices had a measurable gain?
+
+Only two of the eight Back choices entered the 44-pair mean. The other
+42 eligible pairs contributed zero because the selector chose Live.
+
+| Choice | Eligible | Rescue in either or both runs | Short window | Starts |
+|---|---:|---:|---:|---:|
+| Back | 2 | 5 | 1 | 8 |
+| Live | 42 | 1 | 3 | 46 |
+
+Eligibility depends on both [R85 branches](wall-counterfactual.md), so it is
+known only afterward. Check length first. On `mine_R05` (282), only Back
+ended too soon. Contact preceded Back's end at 1,020 decisions, leaving
+more than 96 decisions on Live's 1,983-decision run. Short windows can also
+contain rescues. For complete windows, the rescue column counts pairs
+with a rescue from reset through the window end. The public counts do not
+identify which branch needed help or which was rescued first.
+
+For a sensitivity check, suppose a separate utility covers all 54 starts
+on one scale. Give the 46 Live choices zero difference from Live by identity
+and keep the two measured Back gains. If the six unscored Back choices
+average `u` relative to Live, the total difference is about `13.07 + 6u`.
+It turns negative below a break-even average of roughly **−2.18**. The
+published gains are rounded. This hypothetical comparison leaves the six
+progress labels missing and establishes no causal effect. Live, always Back
+and the selector each finished **0/54** starts.
+
 ## Reproduce offline
 
 Verify the R85 inputs, both tapes, rescue counters and labels. Local cost:
