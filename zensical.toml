@@ -218,6 +218,7 @@ nav = [
       { "Neutral steering before a stall" = "research/r85-neutral-ranking.md" },
       { "Returning control after eight decisions" = "research/start-handoff.md" },
       { "One neutral command after a wall hit" = "research/wall-recovery.md" },
+      { "A 64-decision takeover after a wall hit" = "research/wall-takeover.md" },
       { "Choosing a third teacher" = "research/third-teacher-value.md" },
       { "Converting assisted finishes" = "research/assisted-conversion.md" },
       { "Testing the intervention timing" = "research/assisted-timing.md" },
