@@ -129,6 +129,49 @@ and 4/6 for each alternative. `village_I02` and `village_R10` form another:
    unrounded prediction exceeds both zero and the other prediction by more
    than 1e−9 m. Otherwise keep Live.
 
+## When does a missing gain mean zero?
+
+All four [R87 finishes](wall-steering.md#one-road-three-different-contacts)
+came on the excluded `village_R14`. Across the remaining 51 starts, Live,
+Left and Right each had **zero finishes**, even counting assisted ones.
+The regressions targeted short-term progress gains.
+Their 22 complete training pairs are separate from the
+[22 evaluation starts](contact-window-order.md#which-starts-count).
+
+The original labels require a changed command. To measure the effect of
+assigning a rule, consider a no-op opposite a valid measurement. The latter
+establishes a complete Live window with no rescue through it. The no-op
+must match Live's entire command tape, progress and terminal record,
+including rescue events. Its gain is then exactly zero by construction.
+Keep measured zeros distinct. Never fill a short or assisted window.
+
+Excluding `village_R14` removes two of R87's 18 Left no-ops and leaves
+all seven Right no-ops. The remaining 16 Left and seven Right no-ops
+cannot coincide because the first proposal cannot
+point both ways. At most eight of these 23 starts lack both labels, so at
+least 15 have a valid opposite arm. At most 21 do (six Left-only plus 15
+Right-only). Adding those zeros to the 22 pairs gives **37–43 complete
+pairs** before excluding each seed. The counts do not identify the rows.
+
+## Would adding a zero shrink the prediction?
+
+Take a line with an unpenalized intercept. Minimize the sum of squared
+errors plus λ times the squared slope, keeping the input scale fixed.
+With points (−1, 3) and (1, 13) and λ = 2, the prediction at −3 is 1/2.
+Add (−3, 0). The prediction becomes `16/3 − 52/(8 + λ)`: **2/15** with
+the same total penalty coefficient, but **20/33** if λ rises to 3 with
+the row count. In the second case the prediction moves farther from zero.
+
+Two separate comparisons could test this. Keep folds, feature transforms,
+total penalty coefficients and decision thresholds fixed in each:
+
+- Start with the complete pairs. Independently include or omit the verified
+  zeros and the opposite arms' existing measurements to separate their effects.
+- Start with all valid measurements for each arm. Independently add or omit
+  zeros for Left and Right to see which arm changes the choice.
+
+These are proposed checks. No model was refitted or finish benefit established.
+
 ## Prediction lock and verification limits
 
 The local record binds all 51 ordered choices, including the 12 misses with
