@@ -182,6 +182,37 @@ def _training_rewards(transform: RewardTransform, reward, terminated, truncated,
     return result
 
 
+def _rollout_reward(policy, args, state, returns_acc, reward, terminated, truncated, info):
+    B = len(reward)
+    done = terminated | truncated
+    returns_acc = returns_acc * args.gamma + reward
+    total = state["ret_count"] + B
+    state["ret_var"] = (state["ret_var"] * state["ret_count"] + returns_acc.var() * B) / total
+    state["ret_count"] = total
+    scaled = torch.from_numpy(reward / (state["ret_var"] ** 0.5 + 1e-8)).float()
+    if truncated.any():  # the race would have gone on: bootstrap from its last state
+        cut = np.nonzero(truncated)[0]
+        final = torch.from_numpy(info["final_obs"][cut])
+        scaled[cut] += args.gamma * policy.value(final)
+    return scaled, done, returns_acc
+
+
+def _rollout_targets(policy, args, obs, rew_buf, done_buf, val_buf):
+    T, B = rew_buf.shape
+    with torch.no_grad():
+        last_value = policy.value(obs)
+    adv = torch.zeros(T, B)
+    gae = torch.zeros(B)
+    for t in reversed(range(T)):
+        next_value = last_value if t == T - 1 else val_buf[t + 1]
+        alive = 1 - done_buf[t]
+        delta = rew_buf[t] + args.gamma * next_value * alive - val_buf[t]
+        gae = delta + args.gamma * args.lam * alive * gae
+        adv[t] = gae
+    ret = adv + val_buf
+    return adv, ret
+
+
 class _DelayedRollout:
     """Per-slot monotonic command cursors; no commands cross episode boundaries."""
 
@@ -547,18 +578,9 @@ def _train(
                     except BaseException:
                         env.close()
                         raise
-                done = terminated | truncated
-                returns_acc = returns_acc * args.gamma + reward
-                total = state["ret_count"] + B
-                state["ret_var"] = (
-                    state["ret_var"] * state["ret_count"] + returns_acc.var() * B
-                ) / total
-                state["ret_count"] = total
-                scaled = torch.from_numpy(reward / (state["ret_var"] ** 0.5 + 1e-8)).float()
-                if truncated.any():  # the race would have gone on: bootstrap from its last state
-                    cut = np.nonzero(truncated)[0]
-                    final = torch.from_numpy(info["final_obs"][cut])
-                    scaled[cut] += args.gamma * policy.value(final)
+                scaled, done, returns_acc = _rollout_reward(
+                    policy, args, state, returns_acc, reward, terminated, truncated, info
+                )
                 if done.any():
                     returns_acc[done] = 0
                     episode = info["episode"]
@@ -568,17 +590,7 @@ def _train(
                 done_buf[t] = torch.from_numpy(done.astype(np.float32))
                 obs = torch.from_numpy(next_obs)
             sim_time = time.time() - round_start
-            with torch.no_grad():
-                last_value = policy.value(obs)
-            adv = torch.zeros(T, B)
-            gae = torch.zeros(B)
-            for t in reversed(range(T)):
-                next_value = last_value if t == T - 1 else val_buf[t + 1]
-                alive = 1 - done_buf[t]
-                delta = rew_buf[t] + args.gamma * next_value * alive - val_buf[t]
-                gae = delta + args.gamma * args.lam * alive * gae
-                adv[t] = gae
-            ret = adv + val_buf
+            adv, ret = _rollout_targets(policy, args, obs, rew_buf, done_buf, val_buf)
             flat_obs, flat_act = obs_buf.reshape(T * B, D), act_buf.reshape(T * B, len(HEADS))
             flat_logp, flat_adv, flat_ret = logp_buf.reshape(-1), adv.reshape(-1), ret.reshape(-1)
             kls, v_losses, entropies = [], [], []

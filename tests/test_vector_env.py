@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from contextlib import closing
+
 import numpy as np
 import pytest
 
@@ -106,3 +108,95 @@ def test_discrete_mode(monkeypatch) -> None:
 def test_step_before_reset(env: KartSimVectorEnv) -> None:
     with pytest.raises(RuntimeError):
         env.step(np.zeros((4, 5), np.int64))
+
+
+@pytest.mark.parametrize(
+    "change,expected_adv,expected_ret",
+    [
+        ("base", [[1.5, 0.25], [2, -3], [-6, -15]], [[2.5, 2.25], [4, 1], [4, 5]]),
+        ("reset_a", [[1.5, 0.25], [2, -3], [-10, -15]], [[2.5, 2.25], [4, 1], [4, 5]]),
+        ("reset_b", [[1.5, 0.25], [2, -3], [-6, -19]], [[2.5, 2.25], [4, 1], [4, 5]]),
+        ("last_reset", [[1.5, 0.25], [2, -3], [-6, -15]], [[2.5, 2.25], [4, 1], [4, 5]]),
+        ("cut_final", [[2, 0.25], [4, -3], [-6, -15]], [[3, 2.25], [6, 1], [4, 5]]),
+        ("term_final", [[1.5, 0.25], [2, -3], [-6, -15]], [[2.5, 2.25], [4, 1], [4, 5]]),
+        ("last_final", [[1.5, 0.25], [2, -3], [-6, -13]], [[2.5, 2.25], [4, 1], [4, 7]]),
+        ("no_cut", [[0.75, 0.25], [-1, -3], [-6, -19]], [[1.75, 2.25], [1, 1], [4, 1]]),
+    ],
+    ids=lambda value: value if isinstance(value, str) else None,
+)
+def test_ppo_autoreset_targets(monkeypatch, change, expected_adv, expected_ret):
+    """Hand-computed targets before minibatch advantage normalization."""
+    torch = pytest.importorskip("torch")
+    from kartsim_gym.baselines import ppo
+
+    def observations(values):
+        obs = np.zeros((2, protocol.OBS_DIM), np.float32)
+        obs[:, 0] = values
+        return obs
+
+    cut = 1 if change == "no_cut" else 2
+    # Each row: done codes, next observations (reset if done), final observations.
+    transitions = iter(
+        [
+            ((0, 0), (2, 4), (0, 0)),
+            (
+                (cut, 1),
+                (14 if change == "reset_a" else 10, 24 if change == "reset_b" else 20),
+                (10 if change == "cut_final" else 6, 16 if change == "term_final" else 12),
+            ),
+            (
+                (0, cut),
+                (6, 34 if change == "last_reset" else 30),
+                (0, 12 if change == "last_final" else 8),
+            ),
+        ]
+    )
+
+    class ScriptedProcess(FakeProcess):
+        def reset(self):
+            return observations((1, 2))
+
+        def step_wait(self):
+            codes, following, final = next(transitions)
+            done = np.array(codes, dtype=np.int8)
+            self.t += 1
+            steps = self.t.astype(np.int32)
+            self.t[done != 0] = 0
+            return protocol.StepBlock(
+                obs=observations(following),
+                final_obs=observations(final),
+                reward=np.ones(2, np.float32),
+                done=done,
+                outcome=np.array([0, 1, 5], np.int8)[done],
+                progress=np.zeros(2, np.float32),
+                steps=steps,
+                race_ms=(steps * 32).astype(np.float32),
+            )
+
+    class FirstColumn:
+        @staticmethod
+        @torch.no_grad()
+        def value(obs):
+            return obs[:, 0]
+
+    monkeypatch.setattr(vector_env, "KRL1Process", ScriptedProcess)
+    args = ppo.Args(gamma=0.5, lam=0.5)
+    # Keep unit rewards exactly 1 after scaling and conversion to float32.
+    state = {"ret_count": 10**9, "ret_var": 1.0}
+    acc = np.zeros(2, np.float64)
+    rewards, dones, values = (torch.empty(3, 2) for _ in range(3))
+    scripted = KartSimVectorEnv("t", num_workers=1, envs_per_worker=2, workspace=object())  # type: ignore[arg-type]
+    with closing(scripted) as env:
+        obs = torch.from_numpy(env.reset(seed=0)[0])
+        for t in range(3):
+            values[t] = FirstColumn.value(obs)
+            following, reward, term, trunc, info = env.step(np.zeros((2, 5), np.int64))
+            rewards[t], done, acc = ppo._rollout_reward(
+                FirstColumn, args, state, acc, reward, term, trunc, info
+            )
+            acc[done] = 0
+            dones[t] = torch.from_numpy(done.astype(np.float32))
+            obs = torch.from_numpy(following)
+    adv, ret = ppo._rollout_targets(FirstColumn, args, obs, rewards, dones, values)
+    torch.testing.assert_close(adv, torch.tensor(expected_adv, dtype=torch.float32), rtol=0, atol=0)
+    torch.testing.assert_close(ret, torch.tensor(expected_ret, dtype=torch.float32), rtol=0, atol=0)
