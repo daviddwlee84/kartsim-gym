@@ -119,6 +119,37 @@ successes for that label.
 | Student | 282 | 2 | 1 | 1 |
 | Student | 283 | 2 | 2 | 2 |
 
+## Which two drivers matched the directional coverage of all nine?
+
+**Sixteen 151 and Sixteen 153 were the only duo to match the full group's
+strict coverage of 6/14 directions.** Sixteen 151 was
+the only driver to cover 5/14: both ways on `china_R02` and `village_I02`,
+plus `china_R04_rvs`. Only Sixteen 153 added `china_R03` forward.
+Seven directions had no finishes (`finished`), and eight had no rescue-free
+finishes (`strict`). The difference was Sixteen 152's finish with one rescue on
+`china_R01` forward.
+
+The published road totals, named two-way finishers and individual totals
+allow only one assignment of the 126 `strict` flags (nine labels × 14
+directions). We checked all 36 two-driver combinations after seeing the
+results. For each fixed combination, we counted a direction once if either
+driver had a strict finish there.
+
+Strict coverage in both directions peaked at **2/7 roads**: `china_R02`
+and `village_I02`. The rule for sharing a road changed who reached that mark:
+
+- **30/36 combinations** covered both roads when one driver had to finish
+  both ways on each road. The driver could change between roads.
+- **31/36 combinations** covered both when drivers could split directions.
+  Only Eight 151 and Sixteen 153 joined the list: on `china_R02`, Eight 151
+  finished forward and Sixteen 153 in reverse. Each finished both ways on
+  `village_I02`.
+
+This reconstruction relies on the published audit for completeness of the
+underlying records. We did not recheck those records or rerun races for
+this comparison. The retrospective counts cannot tell us which driver to
+deploy before a race or how well the combination would generalize.
+
 ## What could the source records verify?
 
 An independent count from the R69 summary matched all 63 pairs under both
