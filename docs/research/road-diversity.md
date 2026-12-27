@@ -204,6 +204,39 @@ scout](novel-roads.md). Strict mode rejects different outcomes, times,
 decision counts or progress discrepancies above 1 mm. To record differences
 for a local diagnostic instead, use a fresh output path and `--diagnose`.
 
+## Which finishes survived continued training?
+
+This retrospective comparison uses the five roads shared with
+[PPO scaling](ppo-scaling.md#seed-41-results): Home plus the four v1 layouts.
+It excludes Northeu. The same parent finished Home, China R07 and WKC R04.
+Count one candidate per experiment, training seed and final arm. A gain or
+loss is a change in finish status on the same road.
+
+| Experiment | Seed | Candidates | Finishes | Gains | Losses |
+|---|---:|---:|---:|---:|---:|
+| PPO scaling | 41 | 6 | 17/30 | 0 | 1 |
+| Eight vs Sixteen | 51 | 2 | 6/10 | 0 | 0 |
+| Default vs 75% | 61 | 2 | 6/10 | 0 | 0 |
+| Default vs 75% | 62 | 2 | 6/10 | 0 | 0 |
+| Default vs 75% | 63 | 2 | 6/10 | 0 | 0 |
+
+**Thirteen of 14 retained all three finishes.** High LR lost China R07.
+None finished Village R01 reverse or R12. The 41/70 total compares with
+42/70 from repeating the parent's three finishes 14 times. These comparisons
+share roads and a parent; they are not independent trials. Home was a training
+road, one development layout runs a training road in reverse, and the panel
+had already informed comparisons.
+
+Count seed 61 once. For 62 and 63, the paired replication text gives all
+four v1 outcomes for both arms; the table supplies Home. Keep the post-hoc
+JS blends separate given the change of policy and the control mismatch.
+
+In the [pinned implementation](https://github.com/kbl13350/KartSim/blob/6c631c8ca1c8ad5986823602b1b5da181052a9e4/kart-native/src/rl.cpp#L623),
+metres measure net projected progress from the start at the last decision,
+accumulated across laps. Two readings near 3.2 km need not locate the same
+point. The scaling table's `noProgress` label applies only to its own metre
+entries. Distance alone reveals neither the cause nor whether a rescue occurred.
+
 <!-- related-lessons:begin -->
 ## Related lessons
 
