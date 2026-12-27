@@ -88,6 +88,40 @@ Use a fixed number of rounds when comparing the same number of learning
 steps, keeping rollout length and slot count fixed and early stopping off.
 Counting adds work, so a wall-clock budget can yield different round counts.
 
+### How far back does a timeout matter?
+
+Assume the episode ending in slot A started officially and use the original
+`V(final_obs) = 6`: the differences `-3` and `-0.75` below illustrate exact
+arithmetic and are not guaranteed for arbitrary float32 inputs.
+Keep the rollout and critic
+predictions fixed. Recompute GAE with zero continuation value only at
+official-start truncations. Before normalisation, subtract the current
+advantage from the recomputed one. At A's timeout the difference is
+`1 - 4 = -3`. One decision earlier in the same episode and rollout it is
+`0.5 × 0.5 × (-3) = -0.75`. Save the scaled reward before adding the
+bootstrap: rounding can erase a small reward when the added value is large.
+
+The diagnostic sums the differences, their absolute values and their
+squares. It also counts **support** (each such timeout and the preceding
+decisions in that episode within the rollout) and **nonzero differences**.
+For the mean absolute change per decision, divide the absolute sum by all
+slot steps in valid rounds. For the fraction of supported decisions that
+changed, divide the nonzero count by support. A zero denominator leaves
+the result undefined. One timeout can cover many decisions.
+
+**Check `overflow_at` first.** Exceeding the retention limit (128 rounds
+by default) clears the whole series and stops recording. Otherwise check
+each round. The diagnostic requires CPU float32 tensors and allows 4,096
+official-start truncations per round by default. Exceeding that limit,
+using unsupported tensors or encountering non-finite results makes all
+five measures unavailable for the round. Exclude its denominators too.
+`no_events` means no official truncations; `zero_diff` means there were
+some but no advantage changed.
+
+A record means the targets were computed. The optimiser may never run.
+These synthetic checks measure sensitivity on fixed samples;
+they cannot tell us whether a driver would improve.
+
 ## Try clipping on paper
 
 PPO revisits the rollout in small groups of decisions called minibatches.
