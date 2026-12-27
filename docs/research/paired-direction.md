@@ -150,6 +150,47 @@ underlying records. We did not recheck those records or rerun races for
 this comparison. The retrospective counts cannot tell us which driver to
 deploy before a race or how well the combination would generalize.
 
+## What if we selected drivers using only the other six roads?
+
+In each of seven folds we set aside both directions of one road. We ranked
+the nine drivers and the 36 duos separately by strict coverage across the
+other 12 directions. A duo scored once per direction if either driver
+succeeded. We gave equal weight to all ties for first place and calculated
+exact expectations across the 14 directions without rerunning any races.
+
+| Selection rule | Recorded attempts used | Expected directions covered (out of 14) |
+| --- | ---: | ---: |
+| One top driver for both directions (baseline) | 14 | 37/10 |
+| One top duo for both directions; pick either member with equal probability per direction | 14 | 407/112 |
+| One top duo for both directions; count either member's success (union) | 28 | 239/56 |
+| Choose each direction's top driver using only the six results in that direction | 14 | 16/5 |
+
+**The union used twice as many attempts.** Its coverage rate exceeded the
+baseline by +159/3920 (about 4.06 percentage points). Only three directions
+contributed to the gain of 159/280 expected directions: `china_R02` forward (+1/2),
+`china_R03` forward (+1/8) and `china_R04_rvs` (−2/35). Across the 560 ways
+to break driver and duo ties freely in each fold, the difference ranged
+from −1 to +3 directions.
+
+At equal cost, choosing uniformly among the top duos and then randomly
+selecting one member per direction fell 0.472 percentage points below the
+baseline. This result applies only to that particular random selection rule.
+
+Ranking by direction fell **1/2 direction (3.57 percentage points)** below
+the baseline in expectation, entirely on `china_R02` forward. Breaking ties
+separately gave a difference of −2 to +1 directions. The positive endpoint
+required different outcomes from the same five tied drivers on `china_R04_rvs`:
+the direction-specific rule had to pick Sixteen 151, the sole finisher there,
+while the baseline picked someone else.
+Requiring both methods to pick the same driver from identical lists within
+a fold narrowed the range to −1 to 0 without changing the expectation.
+
+These ranges measure sensitivity to tie breaking. They are not confidence
+intervals. We had already seen the full table, and any two folds shared five
+roads for ranking. The union credits two attempts per direction and cannot
+predict the outcome of a single deployment. This retrospective comparison
+cannot establish how well the rules generalize to new roads.
+
 ## What could the source records verify?
 
 An independent count from the R69 summary matched all 63 pairs under both
