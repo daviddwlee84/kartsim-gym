@@ -88,6 +88,37 @@ account for all four differences in the main table. Across all three tables,
 **only five distinct starts in four road groups** show any finish difference.
 Adding the counts would double-count every one of those starts.
 
+## What if we knew all three mean progress values?
+
+Eligibility requires an edit in each pulse. The [paired counts](contact-direction-control.md#what-can-the-first-steering-proposal-distinguish)
+show exactly 22 such starts, so all 22 qualified. On 17, all three arms
+finished strictly. Only five distinguish the choices below.
+
+| Choice | Strict on the five | Strict on all 22 |
+|---|---:|---:|
+| Live | 4 | 21 |
+| [Locked selector](contact-direction-transfer.md#which-choices-mattered) | 3 | 20 |
+| Highest observed mean progress over offsets 81–96 | 5 | 22 |
+
+On each of the four clean starts with a loss, the failing pulse trailed
+Live. On `village_R14` seed 282, both pulses led Live and finished strictly.
+The selector stayed with Live there. Its other failure here was `china_R02`
+seed 282: it predicted Right ahead of both alternatives, but Right trailed
+both and alone failed. That was a prediction error. The selector's loss on
+the reverse direction falls outside this subset because Left made no edit.
+
+The progress target itself can also mislead. Outside the subset,
+[R87](wall-steering.md#why-the-short-term-label-can-miss-a-recovery) measured
+Right **6.13 m behind Live** over the same window on `village_R14` seed 281.
+Left matched Live. The selector again predicted a Right lead. Here that
+incorrect prediction picked the only arm that finished strictly.
+
+The [22 training pairs](contact-direction-transfer.md#what-the-selector-could-learn)
+excluded these evaluation road groups. The panel outcomes were already
+public when the selector was designed. Choosing by observed progress uses
+future information on selected starts and gives no deployment estimate,
+causal explanation or general bound on finishes.
+
 ## What the reconstruction establishes
 
 Replaying the archived commands for 22 starts under three conditions yielded

@@ -81,6 +81,31 @@ Left adds no strict coverage to Live + Right. Do not expand the action set on
 this evidence. Any prospective selector must still retain 48/48 and convert
 3/3 using only information available at the decision.
 
+## What can the first steering proposal distinguish?
+
+At the 39 contacts, both arms start from the same proposal. It cannot
+already be both Left and Right, so the no-ops are disjoint. That leaves
+39 − 7 − 10 = 22 starts where **both** pulses changed commands. Matching
+the split outcomes above to the [Right edit markers](steering-retention.md#paired-finish-times)
+gives these strict finishes for the two pulses, regardless of Live:
+
+| Starts | Both | Left only | Right only | Neither |
+|---|---:|---:|---:|---:|
+| All 51 | 41 | 3 | 7 | 0 |
+| Both changed (22) | 18 | 2 | 2 | 0 |
+
+Consider the 27 fixed rules that map each first proposal (left, right or
+other) to Live, eight decisions of Left or eight of Right. Decide once at
+contact, using no other information. Keep Live if there is no contact.
+
+Three Left no-ops prove the same first proposal: left. Only Right saved
+`village_R14` seeds 281 and 283, yet Right lost `china_R02_rvs` seed 281.
+Sending left proposals to Right therefore costs at least one clean finish.
+Any other choice misses both recoveries. Only `village_R14` seed 282 can
+still convert in that case. This bounds each rule at **50/51** overall and
+**at most one conversion with zero losses**. Neither bound is shown to be
+attainable. The eight-decision edit counts are evidence available afterward.
+
 ## Verification
 
 Reuse the 102 stock-replayed R88 controls after checking their plan, scores,
