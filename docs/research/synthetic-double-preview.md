@@ -76,3 +76,39 @@ Every test decision used a key previously visited during training: 14,566 one-st
 ## Verification status
 
 An independent reviewer reconstructed the 939,770 recorded decisions, including 900,000 training decisions and 39,770 evaluation decisions with the analytical checks. The reconstructed updates, ten final tables with visit counts, and all 22 groups of statistics matched the archived outputs. This was a recomputation from recorded evidence. The reviewer did not rerun the experiment or generate new trajectories. The recorded candidates support the split checks; their sampling origin was not independently redrawn. Unrecorded random draws and unused candidate actions could only be checked for consistency with the prescribed schedule. A separate review verified the authorization for this run, confirmed normal completion from the execution receipts, and found that resource use stayed within the specified limits. The review did not test safeguards under failure conditions.
+
+## When the turn direction became visible
+
+This post hoc analysis examines a learned policy with two-step lookahead on synthetic routes. In all **46 failed runs**, the first observation that revealed the turn direction came too late to reach the required entry position. The vehicle crossed the boundary three steps later.
+
+### Counting pairs and runs
+
+Each pair used the same training seed, route background and turn location, with one run in each direction. Five seeds, eight backgrounds and four locations gave **160 pairs, or 320 runs**. The backgrounds were reused, so these counts describe the recorded runs without assuming independent samples.
+
+| Directions that finished the route | Pairs | Successful runs |
+|---|---:|---:|
+| Both | 114 | 228 |
+| Positive only | 13 | 13 |
+| Negative only | 33 | 33 |
+| Neither | 0 | 0 |
+| **Total** | **160** | **274** |
+
+### Three moments in the recorded sequence
+
+Let `s` be the turn direction (`+1` or `−1`). The turn starts at `T` with curvatures `(0, 2s, 2s)`. A command takes effect one step later. Legal commands are `−1`, `0` and `+1`, and positions from `−1` through `+1` are safe. To stay within bounds through the turn, the entry position `u` and the commands issued at `T` and `T+1` must all equal `s`.
+
+**T−2: One shared command could preserve both options.** Both runs in each pair had identical observations and commands through this step. Let `z` be the position reached at `T−2`. A shared command `b` makes the next position `y = z + b`. To reach `u = s`, the next command must be `s − y`. This is legal for both possible signs only when `y = 0`. Thus `b = −z` was the unique shared command that kept both entries feasible in each pair. The next command could then depend on the observed direction.
+
+**T−1: The direction first appeared.** All 320 runs were still within bounds. In the 46 runs that failed, the position was already `y = −s`. Reaching the required entry would have taken a command of `2s`, outside the legal range. The recorded command was `s`, giving `u = 0`.
+
+**T+2: The boundary crossing occurred.** Those 46 runs remained safe at `T` and `T+1`. All crossed the boundary at `T+2`, three steps after the direction first became visible.
+
+### What the policy could identify
+
+The analysis locates `T−2` retrospectively. The policy had no marker for that step. Its observation key `(x, p, c, d, e)` encoded position, pending command, current curvature and the next two curvatures. All **26/26 seed–key combinations** observed at `T−2` recurred at other steps under the same seed. Across seeds, **13/13 distinct keys** also appeared outside `T−2`. The observation alone could not uniquely identify that step in these records.
+
+For each seed, we counted other decisions whose key matched any key seen at `T−2` under that seed. Counting both runs in full gave **7,011 matches among 17,932 non-target decisions**. Counting each pair’s shared prefix through `T−2` only once gave **4,747 matches among 12,612 non-target decisions**. This removed 5,480 duplicate decisions, including one target decision per pair (160 in total), so the non-target denominator fell by 5,320. Both runs counted separately from `T−1` onward.
+
+These counts describe matches along the recorded trajectories. They do not tell us how many commands would change or what a change would cost in closed-loop operation.
+
+The shared command establishes local entry feasibility. It does not show that changing a command would have saved any complete run or establish what caused the earlier choices.

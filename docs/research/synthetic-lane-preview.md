@@ -268,3 +268,70 @@ For reporting only, let **T** be the sharp-turn step. The three-step window incl
 All 49 baseline failures occurred at the sharp turn, yet most changes occurred outside the window. The count even includes 204 final-step changes that could no longer affect completion because steering takes effect one step later. Two tables already completed every route: one had 1,627 changes and the other had none. Change counts alone cannot establish which decisions helped.
 
 The result measures the combined effect of the fixed tables and the hand-coded rule as their actions changed subsequent states. It cannot isolate the causal contribution of any single change or establish how the rule would perform alone. The 12 backgrounds recur across tables, positions and directions, so the 360 pairs are dependent. The result provides no evidence of new learning or of effectiveness in KartSim or other environments.
+
+## Does one override preserve the benefit of repeated overrides?
+
+This three-arm comparison used 12 new backgrounds. Its baseline completed
+315 runs. The earlier two-arm comparison used different backgrounds, so
+we compare outcomes only within this new batch.
+
+**The single-override rule failed the prespecified joint test.** It made 96.23% fewer changes and 75.82% fewer rule decisions than the repeated rule. It also finished four fewer runs safely than the unassisted baseline. The repeated rule gained 45 wins over that same baseline.
+
+### Paired results on 12 new backgrounds
+
+Each background yielded six routes with a sharp turn at step 14, 29 or 44. Five fixed preview Q-tables each faced all 72 routes, giving **360 matched triples** and 1,080 runs. No table was retrained or updated. Each arm started afresh and consulted its table on its own trajectory. A win required staying in bounds for all 60 steps. An exit ended the run immediately and counted as a loss, including on step 60.
+
+| Arm | Rule | Wins / 360 | Win rate | Net wins vs. B |
+| --- | --- | ---: | ---: | ---: |
+| B | Always use the table proposal | 315 | 87.50% | 0 |
+| H | Recenter whenever eligible | 360 | 100.00% | +45 |
+| S | Apply the same rule until the first actual change, then use the table alone | 311 | 86.39% | −4 |
+
+S rescued **18** baseline losses and lost **22** baseline wins. Both won 293 runs and both lost 27. The paired net difference was −4/360 (−1.11 percentage points). H rescued all 45 baseline losses and lost no baseline wins (+12.50 points).
+
+### What counted as intervention?
+
+The rule could recenter when current and next curvature were both zero and the updated offset was within bounds. A **decision** counted each time the active rule selected the recentering action, even if the table agreed. A **change** (an actual override) counted only when the action sent differed from the proposal. Agreement left S's override budget intact. The exit step and the final step counted toward cost. H made 210 changes on step 60, too late to affect the outcome.
+
+| Arm | Steps reached | Decisions | Changes | Decisions / run | Changes / run | Decisions / reached step | Changes / reached step | Changes / 21,600 possible steps |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| B | 20,295 | 0 | 0 | 0 | 0 | 0% | 0% | 0% |
+| H | 21,600 | 12,240 | 7,640 | 34.00 | 21.22 | 56.67% | 35.37% | 35.37% |
+| S | 20,021 | 2,960 | 288 | 8.22 | 0.80 | 14.78% | 1.44% | 1.33% |
+
+Savings compare totals over the same 360 runs per arm: `1 − 2,960/12,240 = 75.82%` for decisions and `1 − 288/7,640 = 96.23%` for changes. The last column uses the fixed ceiling of 60 × 360. Rates per reached step use each arm's actual exposure.
+
+### Prespecified gates
+
+Every gate had to pass. For each rule versus B, the minimum gain was 18 wins, with strictly positive gains on at least three tables and no negative gain at any turn position.
+
+| Rule vs. B | Net wins | By table seed (307, 401, 503, 601, 709) | By turn step (14, 29, 44) | Result |
+| --- | ---: | --- | --- | --- |
+| H | +45 | +12, +14, 0, +19, 0 | +11, +17, +17 | Passed all three |
+| S | −4 | −3, +2, 0, −3, 0 | −7, 0, +3 | Failed all three |
+
+S also needed to retain at least 80% of H's net gain, or **36 additional wins** over B. It failed that gate. S passed the cost gates: at most one change per run, at least 90% fewer changes than H, and at least 50% fewer decisions. H changed the action at least twice on 288 runs, so the rules had an opportunity to differ.
+
+### Timing and early exits
+
+Across all 360 runs, S and H had identical first-change timing. The first change preceded the three-step window from T−2 through the sharp turn T in 276 runs, fell inside it in zero runs and followed it in 12. Neither rule changed an action in the other 72 runs.
+
+**Post hoc observation:** In all 49 S losses, the actual override came on step 1 (21 runs), 3 (26) or 5 (2). All exited at T, 11–43 steps after the change. Those losses contributed 1,361 steps, 53 decisions and 49 changes. The 311 wins contributed 18,660 steps, 2,907 decisions and 239 changes.
+
+Early exits removed 1,579 steps from S's possible exposure. Early stopping can reduce opportunities to intervene, but S had already spent its override budget in every loss. Under this rule, no later step could add another decision or change. The shorter exposure still affects rates per reached step. No missing steps were imputed.
+
+The comparison measures whole-run outcomes for these five tables on 12 reused backgrounds. The 360 triples are dependent. The timing pattern cannot establish that a particular change caused an exit, demonstrate precise targeting of the turn, or rule out benefits from other ways of choosing a single override.
+
+### What changed across opposite turn directions?
+
+**Post hoc analysis of turn direction.** We paired the positive and negative turns for each seed, background and turn position (180 pairs). Compared with the baseline table (B), the single-override policy (S) completed one more route in 14 pairs and one fewer in 18. In four pairs, only the negative route succeeded under B and only the positive route succeeded under S. Both outcomes stayed unchanged in 144 pairs. Each switch counted as one gain and one loss, giving 14 + 4 = 18 gains and 18 + 4 = 22 losses across 360 routes.
+
+With the sharp turn at step T, S first changed the table’s proposal before T−2 in 138 pairs, at T−2 in none, and after T in six (both directions). S made no changes in 36 pairs, even though the rule made decisions in those pairs. All pairs reached T−1, when the preview first revealed the turn direction. Before that decision, B and S had identical physical states (x, p) in 101 of the 138 pairs with an early override (73.19%). S had spent its override budget; B had no override budget. In those 101 pairs, B and S followed identical trajectories from T−1 through termination when compared separately for each direction. The 12 backgrounds were reused. These observations cannot establish the causal effect of an override or its timing.
+
+### How long did the trajectories differ after one override?
+
+In this post hoc analysis, 138 of 180 opposite-turn pairs had an actual override under S before step T−2, where T is the sharp turn. We counted each pair’s shared history once. At the next decision after the override, the baseline B and S differed in physical state (offset and pending action) in all 138 pairs. We checked for the first match before each action through T−1 inclusive, when the turn direction first became visible.
+
+**75 pairs matched within seven steps of the override**, the longest window available to every pair. Another 26 first matched later, still before disclosure. The remaining 37 were right-censored at disclosure: their states still differed then, and later matches were outside the analysis.
+
+For all 101 pairs that matched, B and S followed identical trajectories from the first match through termination on both turn directions, comparing like signs across arms (202 branches). S had spent its override budget; B had no override budget. Observation windows ranged from 7–12, 14–27 and 29–42 steps for turns at 14, 29 and 44, respectively. Longer windows gave more time to match, and pair composition varied, so these counts cannot establish an effect of turn position.
