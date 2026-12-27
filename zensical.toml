@@ -33,6 +33,7 @@ nav = [
       { "14 · Monte Carlo tree search" = "learn/mcts.md" },
   ] },
   { "Experiments" = [
+      { "Synthetic control: one-step preview" = "research/synthetic-lane-preview.md" },
       { "Difficulty and grouped evaluation" = "research/difficulty.md" },
       { "Training time and simulation" = "research/training-clock.md" },
       { "Prefix replay and flying starts" = "research/prefix-replay.md" },
