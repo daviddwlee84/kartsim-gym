@@ -66,6 +66,28 @@ starts and 1,000 for practice starts. PPO bootstraps both kinds of truncation.
 Treating the official deadline as the end of all future reward would change
 the training objective.
 
+### Count training episodes by start type
+
+The Python PPO `train()` function accepts an optional `start_stats` list.
+The default, `None`, disables counting. An empty list works, and a nonempty
+list keeps its existing entries. Each completed training stage appends one
+in-memory snapshot. If the observer raises, training stops without retrying
+the action or appending the incomplete stage. Earlier snapshots remain.
+The default logs and returned summary have no extra fields.
+
+Each snapshot groups learning decisions, ended episodes, truncations and
+unfinished episodes by `official`, `practice` and `unknown`. An unfinished
+episode has taken at least one learning step. Divide truncations by ended
+episodes within the same group; a group with no endings has no rate.
+Warm-up and evaluation decisions are excluded. Each stage uses its last raw
+reset observation. Within a stage, labels survive rollout boundaries. On a
+same-step reset, the old label gets the ending before the slot takes its new
+label. This assumes stable slot order and unmodified simulator observations.
+
+Use a fixed number of rounds when comparing the same number of learning
+steps, keeping rollout length and slot count fixed and early stopping off.
+Counting adds work, so a wall-clock budget can yield different round counts.
+
 ## Try clipping on paper
 
 PPO revisits the rollout in small groups of decisions called minibatches.

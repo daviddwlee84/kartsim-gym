@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 from contextlib import closing
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -200,3 +202,74 @@ def test_ppo_autoreset_targets(monkeypatch, change, expected_adv, expected_ret):
     adv, ret = ppo._rollout_targets(FirstColumn, args, obs, rewards, dones, values)
     torch.testing.assert_close(adv, torch.tensor(expected_adv, dtype=torch.float32), rtol=0, atol=0)
     torch.testing.assert_close(ret, torch.tensor(expected_ret, dtype=torch.float32), rtol=0, atol=0)
+
+
+@pytest.mark.parametrize("case", ["mixed", "missing"])
+def test_start_stats(monkeypatch, case):
+    from kartsim_gym.baselines.start_stats import StartStats
+
+    inputs = json.loads(Path(__file__).with_name("start_inputs.json").read_text())[case]
+    expected = json.loads(Path(__file__).with_name("start_expected.json").read_text())[case]
+    resets = iter([inputs["warm_reset"], inputs["reset"]])
+    rows = iter([inputs["warm_step"], *inputs["rows"]])
+
+    def obs(flags):
+        result = np.zeros((2, protocol.OBS_DIM), np.float32)
+        result[:, 26] = flags
+        return result
+
+    class ScriptedProcess(FakeProcess):
+        def reset(self):
+            self.t[:] = 0
+            return obs(next(resets))
+
+        def step_wait(self):
+            row = next(rows)
+            done = np.array(row[:2], np.int8)
+            self.t += 1
+            steps = self.t.astype(np.int32)
+            self.t[done != 0] = 0
+            return protocol.StepBlock(
+                obs=obs(row[2:]),
+                final_obs=obs([0, 0]),
+                reward=np.ones(2, np.float32),
+                done=done,
+                outcome=np.array([0, 1, 5], np.int8)[done],
+                progress=np.zeros(2, np.float32),
+                steps=steps,
+                race_ms=(steps * 32).astype(np.float32),
+            )
+
+    monkeypatch.setattr(vector_env, "KRL1Process", ScriptedProcess)
+    fake = KartSimVectorEnv("t", num_workers=1, envs_per_worker=2, workspace=object())  # type: ignore[arg-type]
+    actions = np.zeros((2, 5), np.int64)
+    with closing(fake) as env:
+        warm, _ = env.reset(seed=0)
+        env.step(actions)
+        initial, _ = env.reset()
+        np.testing.assert_array_equal(initial[:, 26], 1 - warm[:, 26])
+        stats = StartStats(2, None if inputs["missing_initial"] else initial)
+        ended = cuts = starts = 0
+        previous = np.ones(2, bool)
+        for t, row in enumerate(inputs["rows"], 1):
+            following, _, term, trunc, info = env.step(actions)
+            stats.step(term, trunc, None if t in inputs["missing_next"] else following)
+            starts += int(previous.sum())
+            previous = term | trunc
+            ended += int(previous.sum())
+            cuts += int(trunc.sum())
+            np.testing.assert_array_equal(term.astype(int) + 2 * trunc, row[:2])
+            np.testing.assert_array_equal(following[:, 26], row[2:])
+            assert np.all(info["episode_steps"][trunc] == 5)
+            snapshot = stats.snapshot()
+            counts = snapshot.values()
+            assert sum(c.steps for c in counts) == 2 * t
+            assert sum(c.ended for c in counts) == ended
+            assert sum(c.truncated for c in counts) == cuts
+            assert sum(c.unfinished for c in counts) == starts - ended
+            assert all(0 <= c.truncated <= c.ended for c in counts)
+            if t in inputs["checkpoints"]:
+                assert {
+                    key: [c.ended, c.truncated, c.unfinished, c.steps]
+                    for key, c in snapshot.items()
+                } == expected[str(t)]
