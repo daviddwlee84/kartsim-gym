@@ -85,6 +85,72 @@ were lost. This comparison was added after inspecting individual results and
 does not change the decision rule. It compares trained policies, not a replay
 with the rescue mechanism disabled.
 
+### How often did the charge apply?
+
+Each arm supplied 1,572,864 learner decisions across three seeds, excluding
+warm-up and evaluation. One decision covers one slot. The logs sum rescue
+increments; several can share a decision. The public totals omit the number
+of log rows with a positive increment.
+
+| Arm | Increments | Per million decisions | Charged decisions (bounds) | Nominal reward deducted |
+|---|---:|---:|---:|---:|
+| Original | 273 | 173.569 | 69–273 | 273 × 0.125 = 34.125 |
+| Higher | 282 | 179.291 | 72–282 | 282 × 0.500 = 141 |
+
+The 555 increments come from separate trajectories. Of the 106.875 difference
+in deductions before rounding and scaling, 105.75 is the surcharge on the
+higher-cost trajectories and 1.125 is the nine additional increments priced
+at the original rate. Other reward terms can offset a charge.
+
+The pinned simulator checks low height and a reset request on the same vehicle
+reference, even if the first reset replaces the vehicle. A successful reset
+clears the slow-speed timer, ruling out a third increment that tick. Two ticks
+per decision therefore allow at most four increments by code structure; the
+episode rescue limit is checked afterwards. Whether four can occur is unknown.
+Dividing each seed's count by four and rounding up gives lower bounds of
+21 + 22 + 26 and 23 + 22 + 27 charged decisions, respectively.
+
+### How far could the surcharge reach?
+
+**Conditional calculation.** Keep the higher-cost samples, actions, values,
+episode boundaries and each positive reward divisor `s[t]` fixed. Remove only
+the surcharge on `n[t]` increments. In one slot, the change in generalized
+advantage estimation (GAE) before minibatch normalization satisfies:
+
+```text
+D[256] = 0
+D[t] = 0.375 n[t] / s[t] + γ λ (1 − done[t]) D[t+1]    (t = 255 down to 0)
+```
+
+The report specifies 256 decisions per rollout. The training defaults and
+manifest checks support γ = 0.997 and λ = 0.95 indirectly; the public table
+does not list those run parameters. A rescue on the last step of an episode
+still contributes there and earlier in that episode. Termination, truncation
+and rollout boundaries stop propagation. The truncation bootstrap stays fixed.
+
+In exact arithmetic, **72–72,192 distinct higher-cost decisions** could have
+changed advantages (about 0.00458%–4.58984%). Each charged decision contributes
+at least to itself. Each of 282 increments reaches at most 256 decisions,
+including its own. Contributions add where they overlap; count each decision
+once. Exact coverage requires event positions and episode boundaries by slot.
+
+For one increment, the contribution `k` decisions earlier in the same slot,
+episode and rollout is `r^k` times its immediate contribution, with
+`r = γ λ = 0.94715`. It first falls below 50%, 10% and 1% at lags 13, 43 and
+85, respectively, if those lags exist. At lag 64 it retains about 3.096%.
+
+What share of the **total direct change** comes from lags of 64 or more?
+Let `L` count reachable decisions including the source. The share is zero
+for `L ≤ 64`; otherwise it is `(r^64 − r^L) / (1 − r^L)`, which increases
+with `L` to at most about 3.09591% at `L = 256`. For multiple increments,
+weight each share by that source's total direct change, adding overlapping
+contributions. The same bound holds with different frozen positive divisors
+at each source. The share requires a nonzero total.
+
+Float32 rounding can hide small changes. Recomputing reward scales or
+normalizing advantages can affect other samples. These bounds establish no
+gradient size, causal effect on driving or training benefit.
+
 ## Reproduce
 
 Use the prepared eight-road JS training workspace and a trusted tensor-only
