@@ -377,6 +377,10 @@ following-response *ARGS:
 ray-common-clock *ARGS:
     uv run --extra torch python scripts/ray_common_clock.py {{ARGS}}
 
+# Compare two pulse lengths using one verified JSON record on stdin (offline).
+pulse-lengths left right:
+    @python3 -I -B -S scripts/pulse_lengths.py {{quote(left)}} {{quote(right)}}
+
 # Check the frozen live ray rule against both development panels.
 ray-retention *ARGS:
     uv run --extra torch python scripts/ray_retention.py {{ARGS}}
