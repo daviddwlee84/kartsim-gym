@@ -4,6 +4,8 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Consecutive sharp turns outside KartSim:** With [two steps of preview](research/synthetic-double-preview.md), the learned policies completed 274/320 synthetic runs. That was 35.625 percentage points above the one-step upper bound and 51.25 points above the learned one-step policies.
+
 - **Synthetic control outside KartSim:** With [one step of preview](research/synthetic-lane-preview.md), a tabular learner completed 84/100 evaluations versus 0/100 without preview. Five seeds shared ten pairs of routes with a sharp bend at the same step.
 
 - **Can a [64-decision takeover after a wall hit](research/wall-takeover.md) restore progress?** None of the four races recovered. On `village_R01_rvs`, both runs ended after 4.832 seconds from the first wall signal. On `village_R12`, the assisted run ended after 4.800 seconds versus 15.264 for PPO alone, triggering the stopping rule.
