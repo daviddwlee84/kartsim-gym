@@ -29,6 +29,21 @@ The union gained `china_R04_rvs` and `forest_R06` but lost `brodi_R02`,
 `factory_R02`, `moonhill_R04`, `northeu_R02`, `northeu_R03` and `xyy_R01`.
 A union assumes perfect driver selection, not one deployable driver.
 
+### How many seeds finished each direction?
+
+The control is the original-cost continuation of Eight 143. Count each
+direction once per arm by how many of its three seeds finished strictly.
+
+| Rescue cost | 0 seeds | 1 seed | 2 seeds | 3 seeds | At least 2 seeds |
+|---|---:|---:|---:|---:|---:|
+| 2.5 m | 26 | 7 | 9 | 17 | 26/59 |
+| 10 m | 30 | 6 | 2 | 21 | 23/59 |
+
+Subtract the number of directions finished by any seed from the total
+strict finishes. This counts each two-seed direction once and each
+three-seed direction twice. The distributions alone cannot identify which
+directions moved between categories.
+
 ## Pair each direction before counting
 
 For every seed and direction subtract the original binary strict outcome
