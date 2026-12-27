@@ -81,23 +81,35 @@ even with sustained teacher control.
 
 ### A drift command with a delayed payoff
 
-On `forest_R05`, seed 281, the wall cut was at decision 662. The two
-commands differed only in the drift head: the student left drift off and
-the teacher switched it on. Once executed that command for one decision,
-then the student chose all subsequent actions from live observations.
+On `forest_R05`, seed 281, only the drift head differed at the wall cut.
+Student sent drift off at command 662. Once and Takeover sent drift on.
+The command alone cannot establish whether the kart drifted. In Once,
+the student resumed at 663 and chose each command from live observations.
 
-| Driver | Next 96 decisions | Finish time | Rescues |
-|---|---:|---:|---:|
-| Student | 103.863 m | 197.712 s | 1 |
-| Once | 103.600 m | 195.728 s | 0 |
-| Takeover | 102.980 m | 191.488 s | 0 |
+| Driver | Progress over 96 decisions | Finish time | Inferred commands in race | Rescues |
+|---|---:|---:|---:|---:|
+| Student | 103.863 m | 197.712 s | 6,179 | 1 |
+| Once | 103.600 m | 195.728 s | 6,117 | 0 |
+| Takeover | 102.980 m | 191.488 s | 5,984 | 0 |
+
+Progress is `P[758] − P[662]`, where `P[i]` is cumulative progress before
+command `i`. Once and Takeover matched through command 662 but differed
+in progress at observation 758. Assuming identical initial states, deterministic
+execution, the same random streams and no side effects from policy queries,
+their commands must have differed at least once in **663–757**.
+
+The official race clock starts at zero after countdown and continues through
+rescue. Each command lasts two 16 ms ticks, except that the last can end
+after one. We inferred each length separately as `ceil(finish_ms / 32)`.
+Student ran 62 commands longer than Once. **One teacher override** leaves
+open how many later commands differed between Student and Once over their
+shared index range (663–6,116).
 
 Once advanced about 0.26 m **less** in the short window, yet finished
 1.984 s earlier without rescue. The original rescue was at physics tick
 7,124, about 92.8 s after the cut. All three branches had zero subsequent
-wall flags in the scored window. This is evidence about a downstream
-outcome in one deterministic race, not immediate escape from a wall or a
-learned recovery skill. The experiment does not test unseen roads.
+wall flags in the scored window. This single case cannot explain why the
+outcomes differed or establish a recovery skill on unseen roads.
 
 All 90 runs (18 controls and 72 continuations) matched stock replay over
 446,574 decisions: 78 finishes and 12 `noProgress` outcomes. The study used
