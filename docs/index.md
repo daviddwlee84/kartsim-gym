@@ -4,6 +4,8 @@
 
 **[Research priorities](research/research-queue.md)** · [How experiments advance](research/research-loop.md)
 
+- **Can a [64-decision takeover after a wall hit](research/wall-takeover.md) restore progress?** None of the four races recovered. On `village_R01_rvs`, both runs ended after 4.832 seconds from the first wall signal. On `village_R12`, the assisted run ended after 4.800 seconds versus 15.264 for PPO alone, triggering the stopping rule.
+
 - **Does one neutral command after a wall hit help?** In [three pairs of official starts](research/wall-recovery.md) (six races), control and neutral each recorded one long continuation and one rescue-free finish, both on `village_R01`. Neither met either measure on the two development tracks. On `village_R12`, neutral failed 5.632 nominal seconds earlier.
 
 - **Does releasing every key simply delay the start?** On one previously exposed `village_R02` start, Student 281 gained 0.760 m in [eight decisions after handoff](research/start-handoff.md) versus 1.846 m in the later baseline's first eight decisions. The observations still differed after aligning the starts. The comparison cannot isolate the effect of starting boost.
