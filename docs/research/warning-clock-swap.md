@@ -46,6 +46,33 @@ regression. Neither this fixed opening nor the learned warning is a default
 controller. A stronger test needs fresh starts and a trigger that distinguishes
 hazardous approaches from ordinary openings.
 
+## Which starts needed their own clock?
+
+Of the five alternatives tied on strict finishes, only the swap of the first
+two clocks kept all four finishes. One kept three and three kept two. In the
+nine one-to-one assignments where nobody kept their own clock, the best
+result was one strict finish and two finishes overall. Sixteen 152 and
+Student 281 could each convert without their own clock, but both needed 28
+to do so. Only one could have it.
+
+Allowing reuse changes how often each clock is applied. In table order,
+`(28, 150, 28, 33)` and `(28, 28, 28, 33)` are the only ways to keep both
+conversions and all four finishes while moving both winners off their own
+clocks. Student 282 needed 33 to finish. If everyone must switch, the best
+is `(28, 150, 28, x)` with `x` equal to 150, 28 or 38: two strict finishes
+and three overall. Fixed 28 reaches those counts but leaves Sixteen 153 on
+its own clock. These post hoc choices reuse the same 16 branches. They give
+no rule for selecting a clock on a new start and leave the original test
+unchanged. Comparing different clock frequencies cannot isolate the value
+of matching a clock to a driver.
+
+All 16 pulses ended by decision 165. The earliest [R83 target window](rescue-warning.md#first-alerts-versus-the-original-control-clock)
+opened at 3,426. On the two converted starts, changing only the fixed
+threshold cannot put the first alert 88–104 decisions before the first Live
+rescue. Keep the same Live scores and trigger on the first consecutive pair
+from reset: a threshold at or below 0.5 fires too early, while one above
+0.5 exceeds both window peaks (0.247 and 0.395).
+
 ## Reproduce offline
 
 Use the R83 archive and private inputs. All 20 races matched stock replay
