@@ -335,3 +335,11 @@ In this post hoc analysis, 138 of 180 opposite-turn pairs had an actual override
 **75 pairs matched within seven steps of the override**, the longest window available to every pair. Another 26 first matched later, still before disclosure. The remaining 37 were right-censored at disclosure: their states still differed then, and later matches were outside the analysis.
 
 For all 101 pairs that matched, B and S followed identical trajectories from the first match through termination on both turn directions, comparing like signs across arms (202 branches). S had spent its override budget; B had no override budget. Observation windows ranged from 7–12, 14–27 and 29–42 steps for turns at 14, 29 and 44, respectively. Longer windows gave more time to match, and pair composition varied, so these counts cannot establish an effect of turn position.
+
+## Why the warning comparison stopped
+
+We planned to compare an ideal warning two steps before the sharp turn with one warning at a randomly assigned time. Neither would specify direction. In background 12, two 60-step routes differed at steps 29 and 44, where the turn appeared in one route or the other. Removing each route’s three-step turn block left identical 57-step sequences in their original order. The prespecified duplicate check therefore stopped the study before we shuffled warning times or evaluated either policy. This within-background match provides no evidence of data leakage, and the study yielded no estimate of warning effectiveness.
+
+The sampling model assumes independent backgrounds before screening. Each background has 20 three-step blocks. The centers of candidate blocks 5, 10 and 15 start at zero; all other centers are drawn independently and uniformly from {−1, 0, 1}. For adjacent candidates, the shortened routes match exactly when all four intervening centers are zero. The two intervals are independent, each with match probability `p = 3⁻⁴ = 1/81`. The outer pair matches exactly when both intervals do, so the probability of any such match per background is `2p − p² = 161/6561`.
+
+Across 12 backgrounds, the probability of at least one such match is `1 − (80/81)²⁴ ≈ 25.780293%`. This gives a **lower bound** on the probability of rejection under all checks. It is a model calculation. The fixed seed determines a single outcome, and we measured no rejection frequency.
