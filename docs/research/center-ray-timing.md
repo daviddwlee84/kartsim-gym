@@ -26,6 +26,43 @@ The denominator includes reset and every subsequent observation up to, but exclu
 
 Exclusions are mutually exclusive here. All other combinations, zero distances and degenerate projections had zero counts. Adjacent observations are dependent.
 
+### What did the neighboring rays report when the center reached 80 m?
+
+For each archived C trace (KartSim `6c631c8c`, Gym `49d14f60`), we counted every row from reset up to but excluding the first wall flag. Where the center reading reached its 80 m cap, we checked the same row’s nominal left (−12°) and right (+12°) rays. A side counted if its distance was strictly between 0 and 80 m and its `drop` bit was zero.
+
+| Trace | Center at cap / all rows | Neither | Left only | Right only | Both | At least one side / center at cap |
+|---|---:|---:|---:|---:|---:|---:|
+| `village_R01_rvs` | 92/194 | 47 | 26 | 11 | 8 | 45/92 (48.91%) |
+| `village_R12` | 95/123 | 52 | 14 | 22 | 7 | 43/95 (45.26%) |
+
+The 95 capped rows on `village_R12` include 94 excluded only because the center ray reached its cap and one that also had nonpositive forward speed.
+
+“Neither” can still carry edge information. Of those 47 rows on `village_R01_rvs`, 31 had a positive reading below 80 m with `drop=1` on one side. Both sides reached the cap on the remaining 16 and on all 52 such rows on `village_R12`.
+
+Consecutive rows are dependent. These counts describe simultaneous readings only. They cannot identify a shared wall, a safe or passable direction, time to collision or the causal effect of a control input.
+
+### Did the same side count on consecutive rows?
+
+We grouped consecutive rows with the center at 80 m into stretches. Each stretch of L rows contributed L−1 adjacent pairs, 32 ms apart. **Both tests selected exactly the same pairs** in these two traces: whenever at least one side counted on each row, at least one side counted on both. Neither trace had a left-only to right-only switch or the reverse within a stretch.
+
+| Trace | All stretches | Stretches with a match / stretches with ≥2 rows | Matching pairs / all pairs | First match: second row (zero-based) |
+|---|---:|---:|---:|---:|
+| `village_R01_rvs` | 8 | 2/5 | 32/84 | 9 (288 ms after reset) |
+| `village_R12` | 10 | 3/3 | 25/85 | 10 (320 ms after reset) |
+
+One long stretch accounted for most matches on each track: rows 8–71 on `village_R01_rvs` contributed 28 of 32, and rows 0–83 starting at reset on `village_R12` contributed 23 of 25. On `village_R12`, row 122 was a single capped row at the end of the observation window. Whether the cap persisted into the first wall flag is unknown.
+
+Overlapping pairs share observations. The same side means the same angle relative to the kart. It cannot identify a common wall or establish a benefit from any control action.
+
+**Same-side coverage at ≥40 m/s.** This post hoc check included rows with the center reading at 80 m and forward speed ≥40 m/s. A row had coverage if either neighboring ray read strictly between 0 and 80 m with `drop=0`. We paired consecutive rows 32 ms apart only when both met the center and speed conditions. A pair had coverage if the left ray met the side criterion on both rows, the right ray did, or both did. Each pair counted once.
+
+| Trace | Either side / rows checked | Same side / pairs checked | Long center-saturated run | Share of pairs checked from that run |
+|---|---:|---:|---|---:|
+| `village_R01_rvs` | 28/75 | 15/67 | 8–71 | 46/67 |
+| `village_R12` | 36/71 | 19/61 | 0–83 | 59/61 |
+
+`R01_rvs` started below the center cap, so coverage for a saturated run starting at reset is NA (empty denominator). On `R12`, that run started at reset; same-side coverage was 17/59 within it and 2/2 outside it. These two long stretches supplied most of the pairs checked on their respective traces. Pairs can share a row, so the observations are dependent. These results cannot be extrapolated beyond the two traces or used to infer a speed effect or control benefit.
+
 ## What the marker means
 
 The public Ray rule requires both observations to have v ≥ 40 m/s, 0 < d < 80 m, d/v ≤ 1 s, and zero center-drop, airborne and wall signals. At confirmation it starts a one-time acceleration override to Back. Our offline marker adds the horizontal projection check. **Neither original PPO run used the override.**
@@ -49,6 +86,19 @@ With distance `d` in metres and speed `v` in m/s, estimated time remaining is `R
 | `village_R12` | 7/8/0 | 7/8/0 | 103→104 | −660.886 | −692.886 |
 
 We advanced the clock, updated distance at the old speed, then updated speed at the new distance. Reversing the last two updates redistributes their contributions and leaves the total unchanged. Signs and peaks use unrounded values; peaks are shown to 0.001 ms. These traces establish neither wall identity nor a steering effect or physical collision.
+
+### Did the largest timing shift coincide with the largest heading change?
+
+Yes on `village_R01_rvs`. On `village_R12`, the heading change at the largest timing shift ranked **10th of 15**. We compared the unsigned angle between consecutive horizontal kart headings with the absolute change |ΔE| in estimated arrival time. Here E = t + d/v, where t is the observation time in seconds, d is center-ray distance in metres and v is forward speed in m/s.
+
+| Track | Valid pairs / all pairs | Spearman ρ | Pair with largest timing shift | Heading change and rank (largest first) | ρ after removing that pair (pairs left) |
+|---|---:|---:|---:|---:|---:|
+| `village_R01_rvs` | 72/74 | 0.249084 | 165→166 | 3.388877° (1/72) | 0.216901 (71) |
+| `village_R12` | 15/24 | 0.089286 | 103→104 | 0.180346° (10/15) | 0.142857 (14) |
+
+We counted consecutive observations from first confirmation up to, but excluding, the first wall flag. Both readings had to be valid. We never bridged gaps. After removing each track’s largest shift, we reranked both measures and retained neighboring pairs. Indices start at zero.
+
+This retrospective comparison describes one original PPO run per track. Overlapping pairs share observations, so we did not treat the pairs as independent samples. Heading can differ from the direction of travel and does not reveal steering input. The results cannot establish whether successive rays hit the same wall or whether heading changes caused the timing shifts.
 
 ### Did the center-ray signal persist?
 
