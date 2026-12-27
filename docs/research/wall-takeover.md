@@ -114,3 +114,13 @@ that change. No separate PPO proposal was recorded, and we cannot verify
 that the rule was fixed before anyone examined the packets. These two
 observations establish neither a physical steering angle nor whether the
 change would prevent contact or generalize to other runs.
+
+An independent reviewer recalculated input timing from the original PPO
+records without rerunning the races. Counting from the packet after each
+warning, the first right input on `village_R01_rvs` appeared at step 171,
+23 steps (736 ms) before the first wall flag at step 194. On `village_R12`,
+step 123 echoed the first right input and carried the first wall flag.
+We cannot tell whether the kart responded before contact within that step.
+In both runs the first right input lasted one step; the next packet echoed
+left. These echoes cannot reveal the steering angle, what PPO proposed or
+whether an earlier correction would have helped.
