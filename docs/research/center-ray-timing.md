@@ -63,6 +63,49 @@ Overlapping pairs share observations. The same side means the same angle relativ
 
 `R01_rvs` started below the center cap, so coverage for a saturated run starting at reset is NA (empty denominator). On `R12`, that run started at reset; same-side coverage was 17/59 within it and 2/2 outside it. These two long stretches supplied most of the pairs checked on their respective traces. Pairs can share a row, so the observations are dependent. These results cannot be extrapolated beyond the two traces or used to infer a speed effect or control benefit.
 
+### Would steering toward the covered side help? (Proposed, not run)
+
+The PPO already observes both neighboring rays. This proposal tests an extra steering rule. Freeze the original PPO (P), starts, road families, seeds, time limit and decision rules before evaluation. Separately verify that logging triggers while passing P’s commands through reproduces P at every step.
+
+Before the first wall flag, rescue or termination, look for two consecutive rows 32 ms apart, both with center distance 80 m and forward speed ≥40 m/s. Exactly one side must count on both rows under the coverage rule above. At the first such pair ending with neutral PPO steering, S steers toward that side for one decision. L and R steer left and right respectively at that same decision. Change only steering, then resume P. Without a trigger, follow P.
+
+**Primary comparison.** Compare S with P for total benefit and with **both** L and R for direction choice. Optional U steers once toward the sole covered side at its first neutral decision meeting the center and speed conditions on the current row alone. It skips two-sided coverage. S versus U compares whole policies; timing and frequency can differ, obscuring the contribution of history.
+
+**Decision rule.** Average paired S-minus-comparator differences over all prespecified starts within each family, including failures and nontriggers, then weight families equally. Require higher rescue-free completion by the deadline and no decrease in any safeguard: furthest legal progress fraction before rescue or timeout, no-rescue rate and no-fall rate. Apply all four tests per comparator.
+
+Use observed means only to describe the fixed set. For G independent families sampled representatively, family differences lie in [−1,1]. Prespecify G, α and K one-sided tests including safeguards (12 primary; 16 with U). For cross-family inference apply the same decision rule to simultaneous Hoeffding lower bounds: each mean minus `h = √(2 ln(K/α)/G)`.
+
+**When can a claim be ruled out early?** Given P’s score z in [0,1], bound each start’s possible improvement before running branches:
+
+| Verified relationship | Upper bound |
+|---|---:|
+| S and comparator necessarily follow the same trajectory | 0 |
+| Only S follows P | z |
+| Only the comparator follows P | 1 − z |
+| Neither is constrained to P and paths may differ | 1 |
+
+Sharing a trajectory requires deterministic reproduction of the full initial state, prefix, controller and environment states, random streams, applied commands and subsequent control. One matching pass-through run is insufficient. For unknowns, use the widest compatible bound or mark verification incomplete.
+
+Average the ceilings with the same weights. Require **> h** for completion and **≥ h** for safeguards (h=0 for fixed-set description). With zero rescues and falls under P, S can at best tie those rates. A tie suffices descriptively but cannot clear these finite-G safety bounds. Stop only the affected claim: any required P/L/R failure blocks the joint primary claim; U alone cannot block it. Keep starts, denominators and bounds fixed. A reachable threshold does not establish benefit. Untested effects remain unknown.
+
+### What can an offline check of synthetic records verify?
+
+We checked the scoring rules offline on 27 variations of two synthetic records. No policy or simulator ran. Every original steering proposal was non-neutral, so these cases did not test the proposed neutral-steering trigger. We kept all 27 cases and scored three questions separately, with one prerequisite for handoff.
+
+| Question | Cases scored | Yes (Y) | No (N) | Unverified (U) | Inapplicable |
+|---|---:|---:|---:|---:|---:|
+| Did the input echo match? | 27 | 18 | 6 | 3 | 0 |
+| Did PPO resume control? | 14 | 3 | 4 | 7 | 13 |
+| Was the finish on time and rescue-free? | 27 | 20 | 3 | 4 | 0 |
+
+**Input.** Compare all five echoed controls with the command sent. Use `obs` on an ordinary step and `final_obs` at termination or truncation. Even a final decision lasting one physics tick can have a matching echo. An explicitly wrong source counts as N even if the values match. This identifies a record mismatch. Missing evidence counts as U; a reset observation cannot fill a missing terminal observation.
+
+**Handoff.** The 13 terminal cases had no next decision. In the other 14, the intervention echo must match first; otherwise handoff is U. Then check whether the record shows P receiving that observation, its next proposal sent unchanged and a matching echo. Judging the next decision alone would move four cases from U to Y (7 Y, 4 N, 3 U).
+
+**Finish.** Require a recorded finish with `0 < race_ms ≤ 300000` and a complete counter showing zero automatic rescues. A rescue on the last tick disqualifies a finish. Missing timing or an invalid counter leaves it unverified. A qualifying finish alone establishes neither a verified intervention nor a benefit.
+
+An independent reviewer recalculated the labels without rerunning the program. After applying the authors’ source and handoff rules, all 27 classifications matched the expected labels, including failures and unknowns. The review could not independently establish when the expectations were fixed. The check assumes trustworthy controller and observation labels, proposals, sent commands and extracted values. It cannot detect a reset observation falsely labelled as terminal if the values match. It did not verify live packets, controller identity, rescue event sources or sustained control after handoff.
+
 ## What the marker means
 
 The public Ray rule requires both observations to have v ≥ 40 m/s, 0 < d < 80 m, d/v ≤ 1 s, and zero center-drop, airborne and wall signals. At confirmation it starts a one-time acceleration override to Back. Our offline marker adds the horizontal projection check. **Neither original PPO run used the override.**
