@@ -78,6 +78,21 @@ from 0.042 to 0.038 m. This check reused the table without rerunning races.
 Route progress gaps cannot establish physical separation or explain what
 caused the stalls.
 
+## How much time did the first wall flag leave before stall onset?
+
+The first observed `wall_contact` preceded stall onset in **5 of 9 runs**, appeared in the same observation packet in **1**, and came later in **3**. It preceded confirmation in **9 of 9**. We could identify onset only in retrospect, after 32 more decisions (1,024 ms). The flag does not establish the exact time of impact or the order of events within a packet.
+
+Packet `P[j]` follows `j` completed commands. Let `F` index the first flag and `K` the onset. Assuming an immediate response, the earliest command a driver could change is `F+1`. Command `n` is issued after `P[n−1]` and completes at `P[n]`.
+
+| Command slots on the original timelines | Slots per run | Drivers with at least one slot | Total slots |
+|---|---|---:|---:|
+| Issued before onset | `max(0, K−F)` | 5/9 | 83 |
+| Completed strictly before onset | `max(0, K−F−1)` | 5/9 | 78 |
+
+With a one-decision lead (`K=F+1`), one command could be issued early but would finish exactly at onset. None of the nine runs had that lead. Both counts are zero when `K≤F`. Under either definition, **0/3** drivers whose first stall began in section 1 and **5/6** in section 3 had a slot. Sections refer to onset; the table does not locate the first flag.
+
+We had already examined this table. We made no intervention, and the slots are not independent samples. All nine runs stalled, so these counts cannot establish prediction accuracy, a false-positive rate, causation or whether a response could have prevented a stall.
+
 ## Reproduce offline
 
 The nine runs covered 3,016 decisions and 3,025 checked observations including
