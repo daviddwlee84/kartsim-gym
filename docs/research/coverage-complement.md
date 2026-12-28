@@ -53,6 +53,31 @@ not constitute replication within a family.
 successes on `mine_R02` came from the first panel and cannot supply the
 missing side of the test.
 
+## What can one fixed PPO driver add?
+
+Across both panels, select the 33 directions where no Student finished
+strictly, using Student results alone. Filtering for failures by all nine
+drivers would exclude every PPO success. The six PPO drivers together
+covered 10 of the 33 after the fact: exactly one driver finished strictly
+on six directions, two on three and three on one.
+
+Each row keeps one driver for all 59 starts. Count its additions above,
+then subtract them from its [strict total](rescue-coverage.md) to find
+how many of the 26 Student-covered directions it also finished strictly.
+
+| Fixed driver | Added / 33 | Shared / 26 | Strict / 59 |
+|---|---:|---:|---:|
+| Eight 151 | 3 | 20 | 23 |
+| Eight 152 | 2 | 18 | 20 |
+| Eight 153 | 2 | 19 | 21 |
+| Sixteen 151 | 2 | 19 | 21 |
+| Sixteen 152 | 2 | 14 | 16 |
+| Sixteen 153 | 4 | 21 | 25 |
+
+These counts reuse the same exposed directions and training seeds. No
+single driver covered all ten additions, and the union gives no way to
+choose a driver before a start.
+
 ## Where the gaps overlap
 
 - **Only assisted finishes:** `mine_R06`, `china_R09`, `china_R01`,
