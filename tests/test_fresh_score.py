@@ -166,6 +166,33 @@ def test_reject_direction_with_training_bytes(score, inputs, monkeypatch):
         score.run(**inputs)
 
 
+def test_mirror_normalizes_each_raw_view_before_averaging(score, monkeypatch):
+    import numpy as np
+
+    from kartsim_gym import observation
+
+    torch = score.torch
+    lateral = observation.index("lateral_speed")
+    with torch.random.fork_rng(devices=[]), torch.no_grad():
+        model = score.ppo.Policy()
+        for param in model.actor.parameters():
+            param.zero_()
+        model.obs_mean[lateral] = 2
+        model.actor[0].weight[0, lateral] = 1
+        model.actor[2].weight[0, 0] = 1
+        model.actor[-1].weight[1, 0] = 1
+        model.actor[-1].bias[1:3] = 2
+        monkeypatch.setattr(torch, "load", lambda *args, **kwargs: model.state_dict())
+        act = score.policy(Path("synthetic.pt"), mirror=True)
+
+    # Left and Right scores are 2 + h(x)/2 and 2 + h(-x)/2, respectively,
+    # where h is the increasing two-tanh path through the normalizer.
+    obs = np.zeros((3, len(observation.NAMES)), dtype=np.float32)
+    obs[:, lateral] = [1, -1, 0]
+    # At zero the scores tie; argmax takes Left (the lower index).
+    assert act(obs)[:, 0].tolist() == [1, 2, 1]
+
+
 def test_reject_nonflat_and_nonfinite(score, tmp_path):
     path = tmp_path / "actor.pt"
     state = score.ppo.Policy().state_dict()

@@ -172,6 +172,28 @@ across policies does not guarantee one effective ensemble.
 just scratch-blend --screened runs/fold-screen-a --baseline runs/fold-drive-a --out runs/scratch-blend
 ```
 
+## Did the blend or mirror finish new directions?
+
+The blend drove once per direction. Its 25 finishes matched the mean of
+the three unreflected Eight drivers: `(26 + 21 + 28) / 3 = 25`. It gained
+two directions over 143 and lost five. Either gain could already belong to
+141 or 142, so the blend added **zero to two** directions beyond the three
+drivers' combined coverage.
+
+[Reflection](mirror-probe.md#what-is-reflected) ran the same weights twice
+per decision. Across the three Eight seeds, finishes rose from 75 to 81 in
+177 starts. Matching by seed and direction reveals **at least 12 gains
+and at least six losses**. Seed 142 gained seven and lost four, yet
+its weakest fold fell from 25.00% to 11.11%. Seed 143's net gain requires
+at least five gains, and 141's net loss requires at least two losses.
+
+Mirrored 143 alone and the three unreflected drivers' post-hoc union each
+covered 33 directions. Both missed all four code 5–6 directions, so they
+shared at least `33 + 33 − 55 = 11` finishes and at most 33. Identifying
+the overlap requires results by direction. These exposed-road comparisons
+count finishes even with rescues. The tables give no rescue-free comparison
+or timing measurements for the extra forward passes.
+
 ## Reproduce after training
 
 Use a completed local scratch study and a new output directory. Keep plans,
