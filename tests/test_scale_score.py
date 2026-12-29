@@ -272,6 +272,37 @@ def test_all_three_pairs_require_more_finishes_but_allow_equal_minimum(score):
         score.study_pass(summaries[:2] + summaries[:1])
 
 
+def test_three_direction_proxy_regression_blocks_one_seed(score):
+    groups = {
+        t: {"fold": i, "proxy": t, "code": 3, "reverse": False} for i, t in enumerate("cdefg", 1)
+    }
+    for t in ("a", "a_rvs", "b"):
+        groups[t] = {**groups["c"], "proxy": "a", "reverse": t == "a_rvs"}
+
+    summaries = []
+    for seed in (151, 152, 153):
+        # Seed 152 loses a singleton and gains two directions in one proxy.
+        wins = {"parent": {"c" if seed == 152 else "a"}, "candidate": {"a", "a_rvs"}}
+        rows = [
+            {
+                "model": model,
+                "track": t,
+                "status": "evaluated",
+                "outcome": "finished" if g["fold"] > 1 or t in won else "stuck",
+            }
+            for model, won in wins.items()
+            for t, g in groups.items()
+        ]
+        metrics = score.metrics(rows, groups)
+        assert (metrics["parent"]["finishes"], metrics["candidate"]["finishes"]) == (5, 6)
+        assert metrics["parent"]["primary"] == (1 / 2 if seed == 152 else 1 / 6)
+        assert metrics["candidate"]["primary"] == 1 / 3
+        summaries.append({"training_seed": seed, "metrics": metrics})
+
+    # Every pair gains a finish and the mean minimum rises, but seed 152 regresses.
+    assert not score.study_pass(summaries)
+
+
 def test_hard_selection(score):
     from hard_draws import select
 
